@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- UniFFI C# bindings (Generated/*.cs, from scripts/build-windows.ps1) plus the native ferry_ffi.dll. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Platforms>AnyCPU;x64;ARM64</Platforms>
+    <!-- The generated bindings use unsafe pointer code. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RustRid Condition="'$(Platform)' == 'x64'">win-x64</RustRid>
+    <RustRid Condition="'$(Platform)' == 'ARM64'">win-arm64</RustRid>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Generated bindings are `internal`. -->
+    <InternalsVisibleTo Include="Ferry" />
+  </ItemGroup>
+
+  <!-- No Exists() check: a missing dll must fail the build, not the first FFI call. -->
+  <ItemGroup Condition="'$(RustRid)' != ''">
+    <None Include="native\$(RustRid)\ferry_ffi.dll" Link="ferry_ffi.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
+  <!-- Pre-build: Rust core for x64 + ARM64, C# bindings, dll copy. Pass -p:SkipRustBuild=true to skip. -->
+  <Target Name="BuildRustCore" BeforeTargets="BeforeBuild" Condition="'$(OS)' == 'Windows_NT' And '$(RustRid)' != '' And '$(SkipRustBuild)' != 'true'">
+    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildThisFileDirectory)..\..\..\scripts\build-windows.ps1&quot;" />
+  </Target>
+</Project>
