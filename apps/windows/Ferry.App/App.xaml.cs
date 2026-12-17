@@ -14,6 +14,7 @@ public partial class App : Application
     private CoreBridge? _core;
     private MainWindow? _main;
     private TrayFlyoutWindow? _flyout;
+    private SettingsWindow? _settings;
     private TaskbarIcon? _tray;
 
     public App() => InitializeComponent();
@@ -22,15 +23,17 @@ public partial class App : Application
     {
         _core = new CoreBridge(DispatcherQueue.GetForCurrentThread());
         _main = new MainWindow(_core);
-        _flyout = new TrayFlyoutWindow();
+        _flyout = new TrayFlyoutWindow(_core, ShowSettings, Quit);
         _tray = CreateTray();
-        _main.Activate();
+        // The Run entry passes --background so a login start stays in the tray.
+        if (!Environment.GetCommandLineArgs().Contains(Startup.BackgroundArg)) _main.Activate();
     }
 
     private TaskbarIcon CreateTray()
     {
         var menu = new MenuFlyout();
         menu.Items.Add(new MenuFlyoutItem { Text = Strings.Get("TrayOpen"), Command = new RelayCommand(ShowMain) });
+        menu.Items.Add(new MenuFlyoutItem { Text = Strings.Get("TraySettings"), Command = new RelayCommand(ShowSettings) });
         menu.Items.Add(new MenuFlyoutItem { Text = Strings.Get("TrayQuit"), Command = new RelayCommand(Quit) });
 
         var tray = new TaskbarIcon
@@ -57,9 +60,13 @@ public partial class App : Application
         _main?.Activate();
     }
 
-    private void Quit()
+    private void ShowSettings() => (_settings ??= new SettingsWindow(_core!)).Show();
+
+    private async void Quit()
     {
         _tray?.Dispose();
+        // Let an in-flight refresh finish writing the cache before the core goes away.
+        if (_core is not null) await _core.Shutdown();
         _core?.Dispose();
         Exit();
     }

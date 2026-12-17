@@ -10,8 +10,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Generated bindings are `internal`. -->
+    <!-- Generated bindings are `internal`; the tests construct records directly. -->
     <InternalsVisibleTo Include="Ferry" />
+    <InternalsVisibleTo Include="Ferry.App.Tests" />
   </ItemGroup>
 
   <!-- No Exists() check: a missing dll must fail the build, not the first FFI call. -->

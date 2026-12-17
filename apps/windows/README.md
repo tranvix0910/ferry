@@ -40,8 +40,11 @@ Pass `-p:SkipRustBuild=true` to skip the Rust pre-build when only C# or XAML cha
 
 Done for M0 (#5): the main window shows "Hello, Windows!" from Rust `FerryCore.hello`, and the tray icon opens the flyout.
 
+v0.1 (#22, #23): the tray flyout searches hosts (Recent, then EC2 / SSH config groups), shows the SSM status, and connects with Enter (Ctrl+Enter: connect with, Ctrl+C: copy command, Esc: hide). An InfoBar offers "Sign in" when an SSO session expires. Settings (tray menu or the flyout's gear) has General (launch at login via `HKCU\...\Run`, refresh on open), AWS (profiles to scan), SSH (terminal, resolve on demand) and Advanced.
+
 ## Notes
 
 - NuGet lock files (`packages.lock.json`) are committed. After changing a package, run `dotnet restore apps/windows/Ferry.sln --force-evaluate` and commit the updated lock files.
+- `Ferry.App.Tests` (xUnit, plain `net8.0`) covers the flyout grouping, keyboard selection and settings logic: `dotnet test apps/windows/Ferry.App.Tests`. It runs on any OS.
 - `Ferry.Core` builds on macOS or Linux with any .NET 8+ SDK (`dotnet build apps/windows/Ferry.Core`). `Ferry.App` restores there but needs Windows to compile XAML.
 - `.ico` is still missing (issue #7). Until it lands, the exe has no embedded icon, and the window and tray use the PNGs.

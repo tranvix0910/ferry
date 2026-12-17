@@ -44,7 +44,208 @@
   <data name="QuickSearchBox.PlaceholderText" xml:space="preserve">
     <value>Search hosts</value>
   </data>
-  <data name="FlyoutEmptyText.Text" xml:space="preserve">
+  <data name="TraySettings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="FlyoutEmptyText" xml:space="preserve">
     <value>Hosts from your AWS profiles and SSH config will appear here.</value>
+  </data>
+  <data name="FlyoutNoMatchesText" xml:space="preserve">
+    <value>No hosts match your search.</value>
+  </data>
+  <data name="QuickSearchBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Search hosts</value>
+  </data>
+  <data name="HostList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Hosts</value>
+  </data>
+  <data name="GroupRecent" xml:space="preserve">
+    <value>Recent</value>
+  </data>
+  <data name="GroupEc2" xml:space="preserve">
+    <value>EC2</value>
+  </data>
+  <data name="GroupSsh" xml:space="preserve">
+    <value>SSH config</value>
+  </data>
+  <data name="GroupManual" xml:space="preserve">
+    <value>Manual</value>
+  </data>
+  <data name="HostKindEc2" xml:space="preserve">
+    <value>EC2 instance</value>
+  </data>
+  <data name="HostKindSsh" xml:space="preserve">
+    <value>SSH host</value>
+  </data>
+  <data name="SsmOnline" xml:space="preserve">
+    <value>SSM online</value>
+  </data>
+  <data name="SsmConnectionLost" xml:space="preserve">
+    <value>SSM connection lost</value>
+  </data>
+  <data name="SsmNotManaged" xml:space="preserve">
+    <value>Not managed by SSM</value>
+  </data>
+  <data name="ConnectWithSsm" xml:space="preserve">
+    <value>Connect with Session Manager</value>
+  </data>
+  <data name="ConnectWithSsh" xml:space="preserve">
+    <value>Connect with SSH</value>
+  </data>
+  <data name="CopyCommand" xml:space="preserve">
+    <value>Copy command</value>
+  </data>
+  <data name="RefreshingText.Text" xml:space="preserve">
+    <value>Refreshing…</value>
+  </data>
+  <data name="RefreshButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Refresh hosts</value>
+  </data>
+  <data name="SettingsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="QuitButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Quit Ferry</value>
+  </data>
+  <data name="SignInButton.Content" xml:space="preserve">
+    <value>Sign in</value>
+  </data>
+  <data name="SsoExpiredFormat" xml:space="preserve">
+    <value>SSO session for {0} expired. Sign in again?</value>
+  </data>
+  <data name="SourceErrorFormat" xml:space="preserve">
+    <value>Couldn't refresh {0}. Showing cached hosts.</value>
+  </data>
+  <data name="NotReachableViaSsmFormat" xml:space="preserve">
+    <value>{0} isn't reachable via SSM. Try Connect with SSH (Ctrl+Enter).</value>
+  </data>
+  <data name="MissingBinaryFormat" xml:space="preserve">
+    <value>{0} isn't installed. Install it, then try again.</value>
+  </data>
+  <data name="AwsConfigErrorText" xml:space="preserve">
+    <value>Couldn't read your AWS config. Check ~/.aws/config.</value>
+  </data>
+  <data name="ConnectFailedFormat" xml:space="preserve">
+    <value>Couldn't connect to {0}.</value>
+  </data>
+  <data name="SettingsWindowTitle" xml:space="preserve">
+    <value>Ferry settings</value>
+  </data>
+  <data name="SettingsTitle.Text" xml:space="preserve">
+    <value>Ferry settings</value>
+  </data>
+  <data name="NavGeneral.Content" xml:space="preserve">
+    <value>General</value>
+  </data>
+  <data name="NavAws.Content" xml:space="preserve">
+    <value>AWS</value>
+  </data>
+  <data name="NavSsh.Content" xml:space="preserve">
+    <value>SSH</value>
+  </data>
+  <data name="NavAdvanced.Content" xml:space="preserve">
+    <value>Advanced</value>
+  </data>
+  <data name="LaunchAtLoginTitle.Text" xml:space="preserve">
+    <value>Launch at login</value>
+  </data>
+  <data name="LaunchAtLoginDescription.Text" xml:space="preserve">
+    <value>Start Ferry in the tray when you sign in to Windows.</value>
+  </data>
+  <data name="LaunchAtLoginToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Launch at login</value>
+  </data>
+  <data name="LaunchAtLoginErrorText" xml:space="preserve">
+    <value>Couldn't change launch at login. Your organization may manage this setting.</value>
+  </data>
+  <data name="RefreshOnOpenTitle.Text" xml:space="preserve">
+    <value>Refresh when the flyout opens</value>
+  </data>
+  <data name="RefreshOnOpenDescription.Text" xml:space="preserve">
+    <value>Scan your AWS profiles and SSH config each time you open Ferry from the tray.</value>
+  </data>
+  <data name="RefreshOnOpenToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Refresh when the flyout opens</value>
+  </data>
+  <data name="ProfilesHeader.Text" xml:space="preserve">
+    <value>Profiles</value>
+  </data>
+  <data name="ProfilesDescription.Text" xml:space="preserve">
+    <value>Ferry reads profiles from ~/.aws/config and ~/.aws/credentials. Turn off the ones you don't want scanned.</value>
+  </data>
+  <data name="NoProfilesText.Text" xml:space="preserve">
+    <value>No AWS profiles found. Run aws configure sso to add one.</value>
+  </data>
+  <data name="RegionsTitle.Text" xml:space="preserve">
+    <value>Regions</value>
+  </data>
+  <data name="RegionsDescription.Text" xml:space="preserve">
+    <value>Ferry scans every region enabled for each account.</value>
+  </data>
+  <data name="ProfileKindSsoSession" xml:space="preserve">
+    <value>SSO</value>
+  </data>
+  <data name="ProfileKindSso" xml:space="preserve">
+    <value>SSO (legacy)</value>
+  </data>
+  <data name="ProfileKindCredentialProcess" xml:space="preserve">
+    <value>Credential process</value>
+  </data>
+  <data name="ProfileKindAssumeRole" xml:space="preserve">
+    <value>Assume role</value>
+  </data>
+  <data name="ProfileKindStatic" xml:space="preserve">
+    <value>Access key</value>
+  </data>
+  <data name="ProfileKindUnknown" xml:space="preserve">
+    <value>Other</value>
+  </data>
+  <data name="TerminalTitle.Text" xml:space="preserve">
+    <value>Terminal</value>
+  </data>
+  <data name="TerminalDescription.Text" xml:space="preserve">
+    <value>Where Ferry opens SSH and Session Manager sessions.</value>
+  </data>
+  <data name="TerminalBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Terminal</value>
+  </data>
+  <data name="TerminalWindowsTerminal" xml:space="preserve">
+    <value>Windows Terminal</value>
+  </data>
+  <data name="TerminalConsole" xml:space="preserve">
+    <value>Console window</value>
+  </data>
+  <data name="ResolveOnDemandTitle.Text" xml:space="preserve">
+    <value>Resolve SSH hosts on demand</value>
+  </data>
+  <data name="ResolveOnDemandDescription.Text" xml:space="preserve">
+    <value>Run ssh -G only when you connect. Turn on if your SSH config uses Match exec.</value>
+  </data>
+  <data name="ResolveOnDemandToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Resolve SSH hosts on demand</value>
+  </data>
+  <data name="DataFolderTitle.Text" xml:space="preserve">
+    <value>Data folder</value>
+  </data>
+  <data name="OpenDataFolderButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Open data folder</value>
+  </data>
+  <data name="VersionTitle.Text" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="SettingsSaveErrorText" xml:space="preserve">
+    <value>Couldn't save the setting. Try again.</value>
+  </data>
+  <data name="RefreshButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Refresh hosts</value>
+  </data>
+  <data name="SettingsButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="QuitButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Quit Ferry</value>
+  </data>
+  <data name="OpenDataFolderButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Open data folder</value>
   </data>
 </root>
