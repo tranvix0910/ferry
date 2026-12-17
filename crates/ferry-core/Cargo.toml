@@ -1,0 +1,11 @@
+[package]
+name = "ferry-core"
+description = "Ferry core: config, AWS, inventory, connect, tunnels, storage"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+thiserror.workspace = true

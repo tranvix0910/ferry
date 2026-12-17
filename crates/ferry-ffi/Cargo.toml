@@ -1,0 +1,16 @@
+[package]
+name = "ferry-ffi"
+description = "UniFFI bindings for the Swift and C# shells"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+crate-type = ["lib", "staticlib", "cdylib"]
+
+[dependencies]
+ferry-core.workspace = true
+# uniffi is added in M0 ("UniFFI hello from Swift and C#"), pinned to the version uniffi-bindgen-cs supports.

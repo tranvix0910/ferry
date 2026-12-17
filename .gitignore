@@ -1,0 +1,12 @@
+/target
+.DS_Store
+# Xcode
+xcuserdata/
+DerivedData/
+*.xcframework
+# .NET
+bin/
+obj/
+.vs/
+*.user
+# generated bindings live in apps/*/Core; commit them (CI checks drift)
