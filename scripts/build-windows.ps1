@@ -26,7 +26,7 @@ try {
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
     # Committed bindings: copy only on change so MSBuild does not recompile every build.
-    $out = 'apps/windows/Ferry.Core/Generated'
+    $out = Join-Path (Get-Location) 'apps/windows/Ferry.Core/Generated'
     New-Item -ItemType Directory -Force $out | Out-Null
     foreach ($f in Get-ChildItem $gen -Filter *.cs) {
         $existing = Join-Path $out $f.Name
