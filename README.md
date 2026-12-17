@@ -32,7 +32,7 @@ One Rust core, two thin native shells. See [docs/PLAN.md](docs/PLAN.md).
 
 ## Building
 
-Requires Rust (stable, 1.85+). Ferry reads `~/.aws` and `~/.ssh/config` and stores no credentials.
+Requires Rust (stable, 1.88+). Ferry reads `~/.aws` and `~/.ssh/config` and stores no credentials.
 
 ### CLI
 
