@@ -153,7 +153,13 @@ mod tests {
 
     #[test]
     fn connect_argv_checks() {
-        let ok = s(&["/Applications/Ferry.app/ferry", "connect", "ssh:prod"]);
+        // "/x" is not absolute on Windows.
+        let abs = if cfg!(windows) {
+            r"C:\x\ferry.exe"
+        } else {
+            "/x/ferry"
+        };
+        let ok = s(&[abs, "connect", "ssh:prod"]);
         assert!(connect_argv(&ok).is_ok());
         for bad in [
             s(&["ferry", "connect", "ssh:prod"]),
