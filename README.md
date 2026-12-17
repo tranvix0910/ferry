@@ -26,7 +26,7 @@ One Rust core, two thin native shells. See [docs/PLAN.md](docs/PLAN.md).
 
 ## Building
 
-Requires Rust 1.85+.
+Requires Rust 1.88+.
 
 ```bash
 cargo build

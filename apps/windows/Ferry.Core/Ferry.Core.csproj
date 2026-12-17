@@ -21,6 +21,6 @@
 
   <!-- Pre-build: Rust core for x64 + ARM64, C# bindings, dll copy. Pass -p:SkipRustBuild=true to skip. -->
   <Target Name="BuildRustCore" BeforeTargets="BeforeBuild" Condition="'$(OS)' == 'Windows_NT' And '$(RustRid)' != '' And '$(SkipRustBuild)' != 'true'">
-    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildThisFileDirectory)..\..\..\scripts\build-windows.ps1&quot;" />
+    <Exec Command="pwsh -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildThisFileDirectory)..\..\..\scripts\build-windows.ps1&quot;" />
   </Target>
 </Project>
