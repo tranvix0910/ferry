@@ -351,7 +351,7 @@ pub trait EventListener: Send + Sync {
 
 ### 6.1. App icon
 
-- Concept: a simple ferry/boat or crossing-arc glyph, readable at 16 px. One brand color plus white. No AWS logos (trademark).
+- Concept: the letter F standing on a wave, teal `#2EC4B6` tile, white F, navy `#0E4D7A` wave. Files and colors: `design/app-icon/README.md`. No AWS logos (trademark).
 - Master vector in `design/app-icon/`, 1024×1024 grid, plus a 16 px-safe variant.
 - macOS: layered `.icon` from Icon Composer. Windows: `.ico` (16–256) and tray light/dark variants at 16/20/24/32 px.
 - Menu bar / tray glyph: monochrome template with idle / tunnels active / error variants.
@@ -554,5 +554,5 @@ Estimates assume ~8–10 hours per week and are deliberately padded; revision 1 
 | 3 | Windows 11 22H2+ only | Decided |
 | 4 | First terminals: Terminal.app (macOS), Windows Terminal (Windows) | Decided |
 | 5 | Name Ferry, ID `io.github.tranvix0910.ferry`, license MIT, repo public | Decided |
-| 6 | Brand color | Open (M0 icon task) |
+| 6 | Icon: F on a wave. Brand colors teal `#2EC4B6`, navy `#0E4D7A` | Decided |
 | 7 | C# binding strategy: `uniffi-bindgen-cs` vs fallback | Open (decided in M0) |

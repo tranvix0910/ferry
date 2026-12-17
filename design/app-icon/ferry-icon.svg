@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>Ferry</title>
+  <rect width="1024" height="1024" rx="230" fill="#2EC4B6"/>
+  <rect x="307" y="205" width="115" height="589" rx="26" fill="#FFFFFF"/><rect x="307" y="205" width="422" height="115" rx="26" fill="#FFFFFF"/><rect x="307" y="448" width="294" height="102" rx="26" fill="#FFFFFF"/>
+  <path d="M154 883 q90 -58 179 0 t179 0 t179 0 t179 0" fill="none" stroke="#0E4D7A" stroke-width="45" stroke-linecap="round"/>
+</svg>
