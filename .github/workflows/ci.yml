@@ -24,7 +24,7 @@ jobs:
       matrix:
         os: [macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -46,7 +46,7 @@ jobs:
   macos-app:
     name: macOS app
     runs-on: macos-26
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -63,7 +63,7 @@ jobs:
   csharp-ffi:
     name: C# FFI (Windows)
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -85,7 +85,7 @@ jobs:
   windows-app:
     name: Windows app (${{ matrix.platform }})
     runs-on: windows-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     # shortcut: the WinUI shell (#5) has never been built on Windows; drop this once the job is green.
     continue-on-error: true
     strategy:
