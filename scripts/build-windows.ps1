@@ -30,7 +30,7 @@ try {
     New-Item -ItemType Directory -Force $out | Out-Null
     foreach ($f in Get-ChildItem $gen -Filter *.cs) {
         $existing = Join-Path $out $f.Name
-        if (-not (Test-Path $existing) -or (Get-FileHash $existing).Hash -ne (Get-FileHash $f.FullName).Hash) {
+        if (-not (Test-Path $existing) -or [IO.File]::ReadAllText($existing) -ne [IO.File]::ReadAllText($f.FullName)) {
             Copy-Item $f.FullName $existing -Force
         }
     }
