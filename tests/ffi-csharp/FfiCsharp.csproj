@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- FFI spike proof (issue #2). Compiles the generated bindings in and loads libferry_ffi from target/debug. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RollForward>Major</RollForward>
+    <Nullable>disable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../apps/windows/Ferry.Core/Generated/*.cs" />
+    <None Include="../../target/debug/libferry_ffi.dylib" Condition="$([MSBuild]::IsOSPlatform('OSX'))" CopyToOutputDirectory="PreserveNewest" Link="libferry_ffi.dylib" />
+    <None Include="../../target/debug/ferry_ffi.dll" Condition="$([MSBuild]::IsOSPlatform('Windows'))" CopyToOutputDirectory="PreserveNewest" Link="ferry_ffi.dll" />
+  </ItemGroup>
+</Project>
