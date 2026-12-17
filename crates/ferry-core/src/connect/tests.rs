@@ -137,12 +137,17 @@ fn ssh_manual_argv() {
     let inv = ssh_inv(&manual("10.0.0.5", Some("ec2-user"), 2222), &[]).unwrap();
     assert_eq!(inv.args, ["-p", "2222", "ec2-user@10.0.0.5"]);
     let mut m = manual("box.example.com", None, 22);
+    let key = if cfg!(windows) {
+        r"C:\Users\a\.ssh\id_ed25519"
+    } else {
+        "/Users/a/.ssh/id_ed25519"
+    };
     if let HostSource::Manual { identity, .. } = &mut m.source {
-        *identity = Some("/Users/a/.ssh/id_ed25519".into());
+        *identity = Some(key.into());
     }
     assert_eq!(
         ssh_inv(&m, &[]).unwrap().args,
-        ["-p", "22", "-i", "/Users/a/.ssh/id_ed25519", "box.example.com"]
+        ["-p", "22", "-i", key, "box.example.com"]
     );
 }
 
