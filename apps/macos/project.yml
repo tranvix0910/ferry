@@ -1,0 +1,81 @@
+# Regenerate Ferry.xcodeproj with `xcodegen` from this directory. Do not edit the .xcodeproj by hand.
+name: Ferry
+options:
+  bundleIdPrefix: io.github.tranvix0910
+  deploymentTarget:
+    macOS: "26.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    MACOSX_DEPLOYMENT_TARGET: "26.0"
+targets:
+  Ferry:
+    type: application
+    platform: macOS
+    sources:
+      - path: Ferry
+        excludes:
+          # The header and modulemap ship inside FerryCore.xcframework.
+          - "Core/Generated/*.h"
+          - "Core/Generated/*.modulemap"
+    dependencies:
+      - target: RustCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.tranvix0910.ferry
+        PRODUCT_NAME: Ferry
+        # Link the xcframework slice by path, not as a framework dependency: Xcode resolves those while
+        # planning the build, before RustCore has created it on a clean clone.
+        FERRY_CORE_SLICE: $(SRCROOT)/Frameworks/FerryCore.xcframework/macos-arm64_x86_64
+        SWIFT_INCLUDE_PATHS: $(FERRY_CORE_SLICE)/Headers
+        LIBRARY_SEARCH_PATHS: $(FERRY_CORE_SLICE)
+        OTHER_LDFLAGS: -lferry_ffi
+        MARKETING_VERSION: "0.0.1"
+        CURRENT_PROJECT_VERSION: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_LSUIElement: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Ferry
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.developer-tools
+        INFOPLIST_KEY_NSHumanReadableCopyright: "Copyright © 2026 Ferry contributors. MIT License."
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_HARDENED_RUNTIME: YES
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: "-"
+        DEVELOPMENT_TEAM: ""
+        # Run Script phases call cargo and write outside the sandboxed paths.
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        DEAD_CODE_STRIPPING: YES
+      configs:
+        # Xcode drops Hardened Runtime for ad-hoc ("-") signing. Release has no debug dylib, so force it there;
+        # in Debug it would break loading Ferry.debug.dylib (library validation, no Team ID).
+        Release:
+          OTHER_CODE_SIGN_FLAGS: "--options=runtime"
+    postBuildScripts:
+      - name: Copy ferry CLI into Helpers
+        basedOnDependencyAnalysis: false
+        script: |
+          set -euo pipefail
+          helpers="$TARGET_BUILD_DIR/$CONTENTS_FOLDER_PATH/Helpers"
+          mkdir -p "$helpers"
+          cp "$SRCROOT/../../target/universal/release/ferry" "$helpers/ferry"
+          codesign --force --options runtime --timestamp=none --sign "${EXPANDED_CODE_SIGN_IDENTITY:--}" "$helpers/ferry"
+aggregateTargets:
+  # Separate target so the xcframework exists before the app target processes it (avoids a build cycle).
+  RustCore:
+    buildScripts:
+      - name: Build Rust core
+        script: '"$SRCROOT/../../scripts/build-apple.sh"'
+        basedOnDependencyAnalysis: false
+    settings:
+      ENABLE_USER_SCRIPT_SANDBOXING: NO
+schemes:
+  Ferry:
+    build:
+      targets:
+        Ferry: all
+    run:
+      config: Debug
+    archive:
+      config: Release

@@ -1,0 +1,523 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXAggregateTarget section */
+		04890EEC3C40CF4A9C093100 /* RustCore */ = {
+			isa = PBXAggregateTarget;
+			buildConfigurationList = E062E392BF2968B863FBA55D /* Build configuration list for PBXAggregateTarget "RustCore" */;
+			buildPhases = (
+				C77FA728228157D376A310A4 /* Build Rust core */,
+			);
+			dependencies = (
+			);
+			name = RustCore;
+			packageProductDependencies = (
+			);
+			productName = RustCore;
+		};
+/* End PBXAggregateTarget section */
+
+/* Begin PBXBuildFile section */
+		2181CA5775A25C53CF746B2B /* PanelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 417847902A9DDEF8E1BF9E1B /* PanelView.swift */; };
+		3DA973E24DFC2F883F4CBE98 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7B6467FC6F0F0A6D059344C /* Theme.swift */; };
+		61E550F6EFEA466A7C08FFA6 /* CoreBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = E733363F05C420EE3DDC82D4 /* CoreBridge.swift */; };
+		68941FD53B92ABAA3B79F630 /* PanelModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 420DB39BBBFF0771EE94FA63 /* PanelModel.swift */; };
+		8DE5598DC7FB17FE50F46CC9 /* IconMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6967EA4EC638D7B569B78056 /* IconMap.swift */; };
+		9F7B31B23286EDD5FC516C17 /* FerryApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BBF5507E1D775853431DEE2 /* FerryApp.swift */; };
+		A14D3AC96BFF24684722CDD2 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 517DC657D62C9A02309F6C21 /* Assets.xcassets */; };
+		DE025968B0F57589492844B9 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91086759C5EB79FDF0B436F4 /* SettingsView.swift */; };
+		DEA8660F1351E9DBA1FB97CD /* ferry_ffi.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF53D9ECF3A3AC01261C1422 /* ferry_ffi.swift */; };
+		E2091668F6D44DC5D593522D /* Glass.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52117BE403483D4CEFDA73AC /* Glass.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		DCD15CE5236CBD8DAEE867C0 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1090D252864087CBF52BB642 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 04890EEC3C40CF4A9C093100;
+			remoteInfo = RustCore;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		3BBF5507E1D775853431DEE2 /* FerryApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FerryApp.swift; sourceTree = "<group>"; };
+		417847902A9DDEF8E1BF9E1B /* PanelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanelView.swift; sourceTree = "<group>"; };
+		420DB39BBBFF0771EE94FA63 /* PanelModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanelModel.swift; sourceTree = "<group>"; };
+		517DC657D62C9A02309F6C21 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		52117BE403483D4CEFDA73AC /* Glass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Glass.swift; sourceTree = "<group>"; };
+		6967EA4EC638D7B569B78056 /* IconMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IconMap.swift; sourceTree = "<group>"; };
+		91086759C5EB79FDF0B436F4 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		A7B6467FC6F0F0A6D059344C /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		DB55C01B85819F5B1E23ED0E /* Ferry.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Ferry.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		DF53D9ECF3A3AC01261C1422 /* ferry_ffi.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ferry_ffi.swift; sourceTree = "<group>"; };
+		E733363F05C420EE3DDC82D4 /* CoreBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreBridge.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		06D615519C3535A144865DEA /* DesignSystem */ = {
+			isa = PBXGroup;
+			children = (
+				52117BE403483D4CEFDA73AC /* Glass.swift */,
+				6967EA4EC638D7B569B78056 /* IconMap.swift */,
+				A7B6467FC6F0F0A6D059344C /* Theme.swift */,
+			);
+			path = DesignSystem;
+			sourceTree = "<group>";
+		};
+		10C16DE4EC9B2945B00F1B24 = {
+			isa = PBXGroup;
+			children = (
+				931C4E6D4B9507869861019D /* Ferry */,
+				DA4A792F3495AD3D71B767E5 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		43C6C48767DEADD4BC461DD6 /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				E733363F05C420EE3DDC82D4 /* CoreBridge.swift */,
+				F5ED29C4E07909D7475FEBDC /* Generated */,
+			);
+			path = Core;
+			sourceTree = "<group>";
+		};
+		445D614B652DF9D394181E4A /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				517DC657D62C9A02309F6C21 /* Assets.xcassets */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		931C4E6D4B9507869861019D /* Ferry */ = {
+			isa = PBXGroup;
+			children = (
+				E112174597D1383E0B8F0F7B /* App */,
+				43C6C48767DEADD4BC461DD6 /* Core */,
+				06D615519C3535A144865DEA /* DesignSystem */,
+				EEAED4DB86C96261FE7192F4 /* Features */,
+				445D614B652DF9D394181E4A /* Resources */,
+			);
+			path = Ferry;
+			sourceTree = "<group>";
+		};
+		DA4A792F3495AD3D71B767E5 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				DB55C01B85819F5B1E23ED0E /* Ferry.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		E112174597D1383E0B8F0F7B /* App */ = {
+			isa = PBXGroup;
+			children = (
+				3BBF5507E1D775853431DEE2 /* FerryApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		EEAED4DB86C96261FE7192F4 /* Features */ = {
+			isa = PBXGroup;
+			children = (
+				91086759C5EB79FDF0B436F4 /* SettingsView.swift */,
+				F44F7322BA36AEFA438D80AA /* Panel */,
+			);
+			path = Features;
+			sourceTree = "<group>";
+		};
+		F44F7322BA36AEFA438D80AA /* Panel */ = {
+			isa = PBXGroup;
+			children = (
+				420DB39BBBFF0771EE94FA63 /* PanelModel.swift */,
+				417847902A9DDEF8E1BF9E1B /* PanelView.swift */,
+			);
+			path = Panel;
+			sourceTree = "<group>";
+		};
+		F5ED29C4E07909D7475FEBDC /* Generated */ = {
+			isa = PBXGroup;
+			children = (
+				DF53D9ECF3A3AC01261C1422 /* ferry_ffi.swift */,
+			);
+			path = Generated;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		47968F6FCA83AD5FAD423056 /* Ferry */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 69C7A6005D152CC336E8B0BF /* Build configuration list for PBXNativeTarget "Ferry" */;
+			buildPhases = (
+				2E673119DEDD5180A0A8EDE9 /* Sources */,
+				191CE1EB1C71A24947C50624 /* Resources */,
+				DBF4DE706ACC67A61644760D /* Copy ferry CLI into Helpers */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				E0CDE198729EA2E5B7641A40 /* PBXTargetDependency */,
+			);
+			name = Ferry;
+			packageProductDependencies = (
+			);
+			productName = Ferry;
+			productReference = DB55C01B85819F5B1E23ED0E /* Ferry.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		1090D252864087CBF52BB642 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					47968F6FCA83AD5FAD423056 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Manual;
+					};
+				};
+			};
+			buildConfigurationList = 2B4DCD4B3FA34E4216A42330 /* Build configuration list for PBXProject "Ferry" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 10C16DE4EC9B2945B00F1B24;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = DA4A792F3495AD3D71B767E5 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				47968F6FCA83AD5FAD423056 /* Ferry */,
+				04890EEC3C40CF4A9C093100 /* RustCore */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		191CE1EB1C71A24947C50624 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A14D3AC96BFF24684722CDD2 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		C77FA728228157D376A310A4 /* Build Rust core */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Build Rust core";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"$SRCROOT/../../scripts/build-apple.sh\"";
+		};
+		DBF4DE706ACC67A61644760D /* Copy ferry CLI into Helpers */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Copy ferry CLI into Helpers";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -euo pipefail\nhelpers=\"$TARGET_BUILD_DIR/$CONTENTS_FOLDER_PATH/Helpers\"\nmkdir -p \"$helpers\"\ncp \"$SRCROOT/../../target/universal/release/ferry\" \"$helpers/ferry\"\ncodesign --force --options runtime --timestamp=none --sign \"${EXPANDED_CODE_SIGN_IDENTITY:--}\" \"$helpers/ferry\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		2E673119DEDD5180A0A8EDE9 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				61E550F6EFEA466A7C08FFA6 /* CoreBridge.swift in Sources */,
+				9F7B31B23286EDD5FC516C17 /* FerryApp.swift in Sources */,
+				E2091668F6D44DC5D593522D /* Glass.swift in Sources */,
+				8DE5598DC7FB17FE50F46CC9 /* IconMap.swift in Sources */,
+				68941FD53B92ABAA3B79F630 /* PanelModel.swift in Sources */,
+				2181CA5775A25C53CF746B2B /* PanelView.swift in Sources */,
+				DE025968B0F57589492844B9 /* SettingsView.swift in Sources */,
+				3DA973E24DFC2F883F4CBE98 /* Theme.swift in Sources */,
+				DEA8660F1351E9DBA1FB97CD /* ferry_ffi.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		E0CDE198729EA2E5B7641A40 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 04890EEC3C40CF4A9C093100 /* RustCore */;
+			targetProxy = DCD15CE5236CBD8DAEE867C0 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		13478F017FF113FFA6F2B2F5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+			};
+			name = Debug;
+		};
+		49DB9C027C10D48893C7D052 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				FERRY_CORE_SLICE = "$(SRCROOT)/Frameworks/FerryCore.xcframework/macos-arm64_x86_64";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Ferry;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
+				INFOPLIST_KEY_LSUIElement = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Ferry contributors. MIT License.";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				LIBRARY_SEARCH_PATHS = "$(FERRY_CORE_SLICE)";
+				MARKETING_VERSION = 0.0.1;
+				OTHER_CODE_SIGN_FLAGS = "--options=runtime";
+				OTHER_LDFLAGS = "-lferry_ffi";
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.tranvix0910.ferry;
+				PRODUCT_NAME = Ferry;
+				SDKROOT = macosx;
+				SWIFT_INCLUDE_PATHS = "$(FERRY_CORE_SLICE)/Headers";
+			};
+			name = Release;
+		};
+		716C58753081A57E153C2077 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				FERRY_CORE_SLICE = "$(SRCROOT)/Frameworks/FerryCore.xcframework/macos-arm64_x86_64";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Ferry;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
+				INFOPLIST_KEY_LSUIElement = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Ferry contributors. MIT License.";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				LIBRARY_SEARCH_PATHS = "$(FERRY_CORE_SLICE)";
+				MARKETING_VERSION = 0.0.1;
+				OTHER_LDFLAGS = "-lferry_ffi";
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.tranvix0910.ferry;
+				PRODUCT_NAME = Ferry;
+				SDKROOT = macosx;
+				SWIFT_INCLUDE_PATHS = "$(FERRY_CORE_SLICE)/Headers";
+			};
+			name = Debug;
+		};
+		C148553C0E55B6AE5B2360D6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		C95D99A5D022678A0A3EB891 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		CF2AB7808756D0D42E0EC7BE /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		2B4DCD4B3FA34E4216A42330 /* Build configuration list for PBXProject "Ferry" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C95D99A5D022678A0A3EB891 /* Debug */,
+				C148553C0E55B6AE5B2360D6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		69C7A6005D152CC336E8B0BF /* Build configuration list for PBXNativeTarget "Ferry" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				716C58753081A57E153C2077 /* Debug */,
+				49DB9C027C10D48893C7D052 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		E062E392BF2968B863FBA55D /* Build configuration list for PBXAggregateTarget "RustCore" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				13478F017FF113FFA6F2B2F5 /* Debug */,
+				CF2AB7808756D0D42E0EC7BE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 1090D252864087CBF52BB642 /* Project object */;
+}
