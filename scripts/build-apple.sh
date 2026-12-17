@@ -6,6 +6,9 @@ cd "$(dirname "$0")/.."
 export PATH="$HOME/.cargo/bin:$PATH"
 # Xcode exports these for the app target; they must not leak into cargo's builds.
 unset SDKROOT ARCHS PLATFORM_NAME
+# C deps (bundled sqlite, aws-lc) need the macOS SDK headers; Xcode's toolchain clang has no default SDK.
+SDKROOT="$(xcrun --sdk macosx --show-sdk-path)"
+export SDKROOT
 export MACOSX_DEPLOYMENT_TARGET=26.0
 
 targets=(aarch64-apple-darwin x86_64-apple-darwin)

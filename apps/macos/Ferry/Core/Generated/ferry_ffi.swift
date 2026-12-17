@@ -471,6 +471,38 @@ private let UNIFFI_CALLBACK_UNEXPECTED_ERROR: Int32 = 2
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterUInt16: FfiConverterPrimitive {
+    typealias FfiType = UInt16
+    typealias SwiftType = UInt16
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> UInt16 {
+        return try lift(readInt(&buf))
+    }
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterUInt32: FfiConverterPrimitive {
+    typealias FfiType = UInt32
+    typealias SwiftType = UInt32
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> UInt32 {
+        return try lift(readInt(&buf))
+    }
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterUInt64: FfiConverterPrimitive {
     typealias FfiType = UInt64
     typealias SwiftType = UInt64
@@ -480,6 +512,22 @@ fileprivate struct FfiConverterUInt64: FfiConverterPrimitive {
     }
 
     public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterInt64: FfiConverterPrimitive {
+    typealias FfiType = Int64
+    typealias SwiftType = Int64
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> Int64 {
+        return try lift(readInt(&buf))
+    }
+
+    public static func write(_ value: Int64, into buf: inout [UInt8]) {
         writeInt(&buf, lower(value))
     }
 }
@@ -734,14 +782,61 @@ public func FfiConverterTypeEventListener_lower(_ value: EventListener) -> UInt6
 public protocol FerryCoreProtocol: AnyObject, Sendable {
     
     /**
+     * Opens the configured terminal running `ferry connect <id> --method <m>`.
+     */
+    func connect(id: String, method: ConnectMethod?) async throws 
+    
+    /**
+     * The command `connect` would run, with session values redacted. Never calls StartSession.
+     */
+    func connectCommand(id: String, method: ConnectMethod?) throws  -> String
+    
+    /**
      * Spike: greets `name`, fires one `HostsChanged` event. Rejects empty names.
      */
     func hello(name: String) throws  -> String
+    
+    func hostDetail(id: String)  -> HostDetail?
     
     /**
      * Spike: proves async across the FFI on the tokio runtime.
      */
     func ping(delayMs: UInt64) async  -> String
+    
+    /**
+     * AWS profiles from `~/.aws/config` and `~/.aws/credentials`, sorted by name.
+     */
+    func profiles() async throws  -> [AwsProfile]
+    
+    /**
+     * Recently connected hosts, newest first.
+     */
+    func recentHosts(limit: UInt32)  -> [HostSummary]
+    
+    /**
+     * Scans `scope` into the cache. Failing sources are reported in the summary and as
+     * `CoreEvent::Error`; only a broken store or config fails the call.
+     */
+    func refresh(scope: RefreshScope) async throws  -> ScanSummary
+    
+    /**
+     * Fuzzy search over cached hosts, best first. An empty query lists recent hosts first.
+     */
+    func search(query: String, filter: HostFilter, limit: UInt32)  -> [HostSummary]
+    
+    func setSetting(key: String, value: String) throws 
+    
+    func setting(key: String) throws  -> String?
+    
+    /**
+     * Waits for an in-flight refresh. Tunnels (v0.2) will stop here too.
+     */
+    func shutdown() async 
+    
+    /**
+     * Runs `aws sso login --profile <profile>`; the AWS CLI opens the browser.
+     */
+    func ssoLogin(profile: String) async throws 
     
 }
 open class FerryCore: FerryCoreProtocol, @unchecked Sendable {
@@ -783,9 +878,12 @@ open class FerryCore: FerryCoreProtocol, @unchecked Sendable {
     public func uniffiCloneHandle() -> UInt64 {
         return try! rustCall { uniffi_ferry_ffi_fn_clone_ferrycore(self.handle, $0) }
     }
-public convenience init(listener: EventListener) {
+    /**
+     * Opens the store in the platform data dir and loads the cached hosts.
+     */
+public convenience init(listener: EventListener)throws  {
     let handle =
-        try! rustCall() {
+        try rustCallWithError(FfiConverterTypeFfiError_lift) {
         uniffiCallStatus in
     uniffi_ferry_ffi_fn_constructor_ferrycore_new(
         FfiConverterTypeEventListener_lower(listener),uniffiCallStatus
@@ -807,6 +905,39 @@ public convenience init(listener: EventListener) {
 
     
     /**
+     * Opens the configured terminal running `ferry connect <id> --method <m>`.
+     */
+open func connect(id: String, method: ConnectMethod?)async throws   {
+    return
+        try  await uniffiRustCallAsync(
+            rustFutureFunc: {
+                uniffi_ferry_ffi_fn_method_ferrycore_connect(
+                        self.uniffiCloneHandle(),FfiConverterString.lower(id),FfiConverterOptionTypeConnectMethod.lower(method)
+                )
+            },
+            pollFunc: ffi_ferry_ffi_rust_future_poll_void,
+            completeFunc: ffi_ferry_ffi_rust_future_complete_void,
+            freeFunc: ffi_ferry_ffi_rust_future_free_void,
+            liftFunc: { $0 },
+            errorHandler: FfiConverterTypeFfiError_lift
+        )
+}
+    
+    /**
+     * The command `connect` would run, with session values redacted. Never calls StartSession.
+     */
+open func connectCommand(id: String, method: ConnectMethod?)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeFfiError_lift) {
+        uniffiCallStatus in
+    uniffi_ferry_ffi_fn_method_ferrycore_connect_command(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterOptionTypeConnectMethod.lower(method),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * Spike: greets `name`, fires one `HostsChanged` event. Rejects empty names.
      */
 open func hello(name: String)throws  -> String  {
@@ -815,6 +946,16 @@ open func hello(name: String)throws  -> String  {
     uniffi_ferry_ffi_fn_method_ferrycore_hello(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(name),uniffiCallStatus
+    )
+})
+}
+    
+open func hostDetail(id: String) -> HostDetail?  {
+    return try!  FfiConverterOptionTypeHostDetail.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_ferry_ffi_fn_method_ferrycore_host_detail(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
     )
 })
 }
@@ -836,6 +977,132 @@ open func ping(delayMs: UInt64)async  -> String  {
             liftFunc: FfiConverterString.lift,
             errorHandler: nil
             
+        )
+}
+    
+    /**
+     * AWS profiles from `~/.aws/config` and `~/.aws/credentials`, sorted by name.
+     */
+open func profiles()async throws  -> [AwsProfile]  {
+    return
+        try  await uniffiRustCallAsync(
+            rustFutureFunc: {
+                uniffi_ferry_ffi_fn_method_ferrycore_profiles(
+                        self.uniffiCloneHandle()
+                )
+            },
+            pollFunc: ffi_ferry_ffi_rust_future_poll_rust_buffer,
+            completeFunc: ffi_ferry_ffi_rust_future_complete_rust_buffer,
+            freeFunc: ffi_ferry_ffi_rust_future_free_rust_buffer,
+            liftFunc: FfiConverterSequenceTypeAwsProfile.lift,
+            errorHandler: FfiConverterTypeFfiError_lift
+        )
+}
+    
+    /**
+     * Recently connected hosts, newest first.
+     */
+open func recentHosts(limit: UInt32) -> [HostSummary]  {
+    return try!  FfiConverterSequenceTypeHostSummary.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_ferry_ffi_fn_method_ferrycore_recent_hosts(
+            self.uniffiCloneHandle(),
+        FfiConverterUInt32.lower(limit),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Scans `scope` into the cache. Failing sources are reported in the summary and as
+     * `CoreEvent::Error`; only a broken store or config fails the call.
+     */
+open func refresh(scope: RefreshScope)async throws  -> ScanSummary  {
+    return
+        try  await uniffiRustCallAsync(
+            rustFutureFunc: {
+                uniffi_ferry_ffi_fn_method_ferrycore_refresh(
+                        self.uniffiCloneHandle(),FfiConverterTypeRefreshScope_lower(scope)
+                )
+            },
+            pollFunc: ffi_ferry_ffi_rust_future_poll_rust_buffer,
+            completeFunc: ffi_ferry_ffi_rust_future_complete_rust_buffer,
+            freeFunc: ffi_ferry_ffi_rust_future_free_rust_buffer,
+            liftFunc: FfiConverterTypeScanSummary_lift,
+            errorHandler: FfiConverterTypeFfiError_lift
+        )
+}
+    
+    /**
+     * Fuzzy search over cached hosts, best first. An empty query lists recent hosts first.
+     */
+open func search(query: String, filter: HostFilter, limit: UInt32) -> [HostSummary]  {
+    return try!  FfiConverterSequenceTypeHostSummary.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_ferry_ffi_fn_method_ferrycore_search(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(query),
+        FfiConverterTypeHostFilter_lower(filter),
+        FfiConverterUInt32.lower(limit),uniffiCallStatus
+    )
+})
+}
+    
+open func setSetting(key: String, value: String)throws   {try rustCallWithError(FfiConverterTypeFfiError_lift) {
+        uniffiCallStatus in
+    uniffi_ferry_ffi_fn_method_ferrycore_set_setting(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(key),
+        FfiConverterString.lower(value),uniffiCallStatus
+    )
+}
+}
+    
+open func setting(key: String)throws  -> String?  {
+    return try  FfiConverterOptionString.lift(try rustCallWithError(FfiConverterTypeFfiError_lift) {
+        uniffiCallStatus in
+    uniffi_ferry_ffi_fn_method_ferrycore_setting(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(key),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Waits for an in-flight refresh. Tunnels (v0.2) will stop here too.
+     */
+open func shutdown()async   {
+    return
+        try!  await uniffiRustCallAsync(
+            rustFutureFunc: {
+                uniffi_ferry_ffi_fn_method_ferrycore_shutdown(
+                        self.uniffiCloneHandle()
+                )
+            },
+            pollFunc: ffi_ferry_ffi_rust_future_poll_void,
+            completeFunc: ffi_ferry_ffi_rust_future_complete_void,
+            freeFunc: ffi_ferry_ffi_rust_future_free_void,
+            liftFunc: { $0 },
+            errorHandler: nil
+            
+        )
+}
+    
+    /**
+     * Runs `aws sso login --profile <profile>`; the AWS CLI opens the browser.
+     */
+open func ssoLogin(profile: String)async throws   {
+    return
+        try  await uniffiRustCallAsync(
+            rustFutureFunc: {
+                uniffi_ferry_ffi_fn_method_ferrycore_sso_login(
+                        self.uniffiCloneHandle(),FfiConverterString.lower(profile)
+                )
+            },
+            pollFunc: ffi_ferry_ffi_rust_future_poll_void,
+            completeFunc: ffi_ferry_ffi_rust_future_complete_void,
+            freeFunc: ffi_ferry_ffi_rust_future_free_void,
+            liftFunc: { $0 },
+            errorHandler: FfiConverterTypeFfiError_lift
         )
 }
     
@@ -887,6 +1154,559 @@ public func FfiConverterTypeFerryCore_lower(_ value: FerryCore) -> UInt64 {
 
 
 
+public struct AwsProfile: Equatable, Hashable {
+    public var name: String
+    public var kind: ProfileKind
+    public var region: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(name: String, kind: ProfileKind, region: String?) {
+        self.name = name
+        self.kind = kind
+        self.region = region
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension AwsProfile: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeAwsProfile: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> AwsProfile {
+        return
+            try AwsProfile(
+                name: FfiConverterString.read(from: &buf), 
+                kind: FfiConverterTypeProfileKind.read(from: &buf), 
+                region: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: AwsProfile, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterTypeProfileKind.write(value.kind, into: &buf)
+        FfiConverterOptionString.write(value.region, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeAwsProfile_lift(_ buf: RustBuffer) throws -> AwsProfile {
+    return try FfiConverterTypeAwsProfile.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeAwsProfile_lower(_ value: AwsProfile) -> RustBuffer {
+    return FfiConverterTypeAwsProfile.lower(value)
+}
+
+
+/**
+ * Kind and parameters of a failure; shells own the English copy (PLAN §7).
+ */
+public struct ErrorInfo: Equatable, Hashable {
+    /**
+     * `SsoExpired`, `AwsConfig`, `Storage`, `Invalid`, or the AWS error code.
+     */
+    public var code: String
+    public var message: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `SsoExpired`, `AwsConfig`, `Storage`, `Invalid`, or the AWS error code.
+         */code: String, message: String) {
+        self.code = code
+        self.message = message
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ErrorInfo: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeErrorInfo: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ErrorInfo {
+        return
+            try ErrorInfo(
+                code: FfiConverterString.read(from: &buf), 
+                message: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ErrorInfo, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.code, into: &buf)
+        FfiConverterString.write(value.message, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeErrorInfo_lift(_ buf: RustBuffer) throws -> ErrorInfo {
+    return try FfiConverterTypeErrorInfo.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeErrorInfo_lower(_ value: ErrorInfo) -> RustBuffer {
+    return FfiConverterTypeErrorInfo.lower(value)
+}
+
+
+public struct HostDetail: Equatable, Hashable {
+    public var summary: HostSummary
+    public var accountId: String?
+    public var instanceId: String?
+    public var vpcId: String?
+    public var subnetId: String?
+    public var alias: String?
+    public var hostname: String?
+    public var user: String?
+    public var port: UInt16?
+    public var privateIp: String?
+    public var publicIp: String?
+    public var publicDns: String?
+    public var tags: [Tag]
+    public var lastSeenUnix: Int64
+    /**
+     * `None` means "Not reachable via SSM" (PLAN §4.6).
+     */
+    public var defaultMethod: ConnectMethod?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(summary: HostSummary, accountId: String?, instanceId: String?, vpcId: String?, subnetId: String?, alias: String?, hostname: String?, user: String?, port: UInt16?, privateIp: String?, publicIp: String?, publicDns: String?, tags: [Tag], lastSeenUnix: Int64, 
+        /**
+         * `None` means "Not reachable via SSM" (PLAN §4.6).
+         */defaultMethod: ConnectMethod?) {
+        self.summary = summary
+        self.accountId = accountId
+        self.instanceId = instanceId
+        self.vpcId = vpcId
+        self.subnetId = subnetId
+        self.alias = alias
+        self.hostname = hostname
+        self.user = user
+        self.port = port
+        self.privateIp = privateIp
+        self.publicIp = publicIp
+        self.publicDns = publicDns
+        self.tags = tags
+        self.lastSeenUnix = lastSeenUnix
+        self.defaultMethod = defaultMethod
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HostDetail: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHostDetail: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HostDetail {
+        return
+            try HostDetail(
+                summary: FfiConverterTypeHostSummary.read(from: &buf), 
+                accountId: FfiConverterOptionString.read(from: &buf), 
+                instanceId: FfiConverterOptionString.read(from: &buf), 
+                vpcId: FfiConverterOptionString.read(from: &buf), 
+                subnetId: FfiConverterOptionString.read(from: &buf), 
+                alias: FfiConverterOptionString.read(from: &buf), 
+                hostname: FfiConverterOptionString.read(from: &buf), 
+                user: FfiConverterOptionString.read(from: &buf), 
+                port: FfiConverterOptionUInt16.read(from: &buf), 
+                privateIp: FfiConverterOptionString.read(from: &buf), 
+                publicIp: FfiConverterOptionString.read(from: &buf), 
+                publicDns: FfiConverterOptionString.read(from: &buf), 
+                tags: FfiConverterSequenceTypeTag.read(from: &buf), 
+                lastSeenUnix: FfiConverterInt64.read(from: &buf), 
+                defaultMethod: FfiConverterOptionTypeConnectMethod.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HostDetail, into buf: inout [UInt8]) {
+        FfiConverterTypeHostSummary.write(value.summary, into: &buf)
+        FfiConverterOptionString.write(value.accountId, into: &buf)
+        FfiConverterOptionString.write(value.instanceId, into: &buf)
+        FfiConverterOptionString.write(value.vpcId, into: &buf)
+        FfiConverterOptionString.write(value.subnetId, into: &buf)
+        FfiConverterOptionString.write(value.alias, into: &buf)
+        FfiConverterOptionString.write(value.hostname, into: &buf)
+        FfiConverterOptionString.write(value.user, into: &buf)
+        FfiConverterOptionUInt16.write(value.port, into: &buf)
+        FfiConverterOptionString.write(value.privateIp, into: &buf)
+        FfiConverterOptionString.write(value.publicIp, into: &buf)
+        FfiConverterOptionString.write(value.publicDns, into: &buf)
+        FfiConverterSequenceTypeTag.write(value.tags, into: &buf)
+        FfiConverterInt64.write(value.lastSeenUnix, into: &buf)
+        FfiConverterOptionTypeConnectMethod.write(value.defaultMethod, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHostDetail_lift(_ buf: RustBuffer) throws -> HostDetail {
+    return try FfiConverterTypeHostDetail.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHostDetail_lower(_ value: HostDetail) -> RustBuffer {
+    return FfiConverterTypeHostDetail.lower(value)
+}
+
+
+public struct HostSummary: Equatable, Hashable {
+    public var id: String
+    public var name: String
+    public var kind: HostKind
+    public var state: HostState
+    public var ssm: SsmStatus
+    public var os: HostOs
+    /**
+     * Private IP, else public DNS, else public IP.
+     */
+    public var address: String?
+    public var profile: String?
+    public var region: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, name: String, kind: HostKind, state: HostState, ssm: SsmStatus, os: HostOs, 
+        /**
+         * Private IP, else public DNS, else public IP.
+         */address: String?, profile: String?, region: String?) {
+        self.id = id
+        self.name = name
+        self.kind = kind
+        self.state = state
+        self.ssm = ssm
+        self.os = os
+        self.address = address
+        self.profile = profile
+        self.region = region
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HostSummary: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHostSummary: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HostSummary {
+        return
+            try HostSummary(
+                id: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                kind: FfiConverterTypeHostKind.read(from: &buf), 
+                state: FfiConverterTypeHostState.read(from: &buf), 
+                ssm: FfiConverterTypeSsmStatus.read(from: &buf), 
+                os: FfiConverterTypeHostOs.read(from: &buf), 
+                address: FfiConverterOptionString.read(from: &buf), 
+                profile: FfiConverterOptionString.read(from: &buf), 
+                region: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HostSummary, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterTypeHostKind.write(value.kind, into: &buf)
+        FfiConverterTypeHostState.write(value.state, into: &buf)
+        FfiConverterTypeSsmStatus.write(value.ssm, into: &buf)
+        FfiConverterTypeHostOs.write(value.os, into: &buf)
+        FfiConverterOptionString.write(value.address, into: &buf)
+        FfiConverterOptionString.write(value.profile, into: &buf)
+        FfiConverterOptionString.write(value.region, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHostSummary_lift(_ buf: RustBuffer) throws -> HostSummary {
+    return try FfiConverterTypeHostSummary.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHostSummary_lower(_ value: HostSummary) -> RustBuffer {
+    return FfiConverterTypeHostSummary.lower(value)
+}
+
+
+public struct ScanSummary: Equatable, Hashable {
+    public var hostCount: UInt32
+    public var sources: [SourceStatus]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(hostCount: UInt32, sources: [SourceStatus]) {
+        self.hostCount = hostCount
+        self.sources = sources
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ScanSummary: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeScanSummary: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ScanSummary {
+        return
+            try ScanSummary(
+                hostCount: FfiConverterUInt32.read(from: &buf), 
+                sources: FfiConverterSequenceTypeSourceStatus.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ScanSummary, into buf: inout [UInt8]) {
+        FfiConverterUInt32.write(value.hostCount, into: &buf)
+        FfiConverterSequenceTypeSourceStatus.write(value.sources, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeScanSummary_lift(_ buf: RustBuffer) throws -> ScanSummary {
+    return try FfiConverterTypeScanSummary.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeScanSummary_lower(_ value: ScanSummary) -> RustBuffer {
+    return FfiConverterTypeScanSummary.lower(value)
+}
+
+
+public struct SourceStatus: Equatable, Hashable {
+    public var source: String
+    public var hostCount: UInt32
+    public var error: ErrorInfo?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(source: String, hostCount: UInt32, error: ErrorInfo?) {
+        self.source = source
+        self.hostCount = hostCount
+        self.error = error
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SourceStatus: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSourceStatus: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SourceStatus {
+        return
+            try SourceStatus(
+                source: FfiConverterString.read(from: &buf), 
+                hostCount: FfiConverterUInt32.read(from: &buf), 
+                error: FfiConverterOptionTypeErrorInfo.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SourceStatus, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.source, into: &buf)
+        FfiConverterUInt32.write(value.hostCount, into: &buf)
+        FfiConverterOptionTypeErrorInfo.write(value.error, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSourceStatus_lift(_ buf: RustBuffer) throws -> SourceStatus {
+    return try FfiConverterTypeSourceStatus.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSourceStatus_lower(_ value: SourceStatus) -> RustBuffer {
+    return FfiConverterTypeSourceStatus.lower(value)
+}
+
+
+public struct Tag: Equatable, Hashable {
+    public var key: String
+    public var value: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(key: String, value: String) {
+        self.key = key
+        self.value = value
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension Tag: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeTag: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> Tag {
+        return
+            try Tag(
+                key: FfiConverterString.read(from: &buf), 
+                value: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: Tag, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.key, into: &buf)
+        FfiConverterString.write(value.value, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTag_lift(_ buf: RustBuffer) throws -> Tag {
+    return try FfiConverterTypeTag.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTag_lower(_ value: Tag) -> RustBuffer {
+    return FfiConverterTypeTag.lower(value)
+}
+
+
+
+public enum ConnectMethod: Equatable, Hashable {
+    
+    case ssmShell
+    case ssh
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension ConnectMethod: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeConnectMethod: FfiConverterRustBuffer {
+    typealias SwiftType = ConnectMethod
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ConnectMethod {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .ssmShell
+        
+        case 2: return .ssh
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: ConnectMethod, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .ssmShell:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .ssh:
+            writeInt(&buf, Int32(2))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeConnectMethod_lift(_ buf: RustBuffer) throws -> ConnectMethod {
+    return try FfiConverterTypeConnectMethod.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeConnectMethod_lower(_ value: ConnectMethod) -> RustBuffer {
+    return FfiConverterTypeConnectMethod.lower(value)
+}
+
+
+
 /**
  * Events pushed from the core to the shell. Delivered on Rust threads.
  */
@@ -894,7 +1714,15 @@ public func FfiConverterTypeFerryCore_lower(_ value: FerryCore) -> UInt64 {
 public enum CoreEvent: Equatable, Hashable {
     
     case hostsChanged
-    case error(kind: String
+    /**
+     * `done` of `total` refresh sources finished (SSH config counts as one, each AWS profile as one).
+     */
+    case scanProgress(done: UInt32, total: UInt32
+    )
+    /**
+     * A source failed during refresh. `source` is `ssh`, `<profile>` or `<profile>/<region>`.
+     */
+    case error(source: String, error: ErrorInfo
     )
 
 
@@ -919,7 +1747,10 @@ public struct FfiConverterTypeCoreEvent: FfiConverterRustBuffer {
         
         case 1: return .hostsChanged
         
-        case 2: return .error(kind: try FfiConverterString.read(from: &buf)
+        case 2: return .scanProgress(done: try FfiConverterUInt32.read(from: &buf), total: try FfiConverterUInt32.read(from: &buf)
+        )
+        
+        case 3: return .error(source: try FfiConverterString.read(from: &buf), error: try FfiConverterTypeErrorInfo.read(from: &buf)
         )
         
         default: throw UniffiInternalError.unexpectedEnumCase
@@ -934,9 +1765,16 @@ public struct FfiConverterTypeCoreEvent: FfiConverterRustBuffer {
             writeInt(&buf, Int32(1))
         
         
-        case let .error(kind):
+        case let .scanProgress(done,total):
             writeInt(&buf, Int32(2))
-            FfiConverterString.write(kind, into: &buf)
+            FfiConverterUInt32.write(done, into: &buf)
+            FfiConverterUInt32.write(total, into: &buf)
+            
+        
+        case let .error(source,error):
+            writeInt(&buf, Int32(3))
+            FfiConverterString.write(source, into: &buf)
+            FfiConverterTypeErrorInfo.write(error, into: &buf)
             
         }
     }
@@ -968,6 +1806,25 @@ enum FfiError: Swift.Error, Equatable, Hashable, Foundation.LocalizedError {
     
     
     case Invalid(field: String, value: String
+    )
+    case SsoExpired(profile: String
+    )
+    case Aws(code: String, message: String
+    )
+    case AwsConfig(message: String
+    )
+    case Storage(message: String
+    )
+    case UnknownHost(id: String
+    )
+    case NotReachableViaSsm(id: String
+    )
+    /**
+     * `ssh`, `session-manager-plugin`, `aws`, `ferry` or `terminal`.
+     */
+    case MissingBinary(binary: String
+    )
+    case Io(message: String
     )
 
     
@@ -1002,6 +1859,31 @@ public struct FfiConverterTypeFfiError: FfiConverterRustBuffer {
             field: try FfiConverterString.read(from: &buf), 
             value: try FfiConverterString.read(from: &buf)
             )
+        case 2: return .SsoExpired(
+            profile: try FfiConverterString.read(from: &buf)
+            )
+        case 3: return .Aws(
+            code: try FfiConverterString.read(from: &buf), 
+            message: try FfiConverterString.read(from: &buf)
+            )
+        case 4: return .AwsConfig(
+            message: try FfiConverterString.read(from: &buf)
+            )
+        case 5: return .Storage(
+            message: try FfiConverterString.read(from: &buf)
+            )
+        case 6: return .UnknownHost(
+            id: try FfiConverterString.read(from: &buf)
+            )
+        case 7: return .NotReachableViaSsm(
+            id: try FfiConverterString.read(from: &buf)
+            )
+        case 8: return .MissingBinary(
+            binary: try FfiConverterString.read(from: &buf)
+            )
+        case 9: return .Io(
+            message: try FfiConverterString.read(from: &buf)
+            )
 
          default: throw UniffiInternalError.unexpectedEnumCase
         }
@@ -1018,6 +1900,47 @@ public struct FfiConverterTypeFfiError: FfiConverterRustBuffer {
             writeInt(&buf, Int32(1))
             FfiConverterString.write(field, into: &buf)
             FfiConverterString.write(value, into: &buf)
+            
+        
+        case let .SsoExpired(profile):
+            writeInt(&buf, Int32(2))
+            FfiConverterString.write(profile, into: &buf)
+            
+        
+        case let .Aws(code,message):
+            writeInt(&buf, Int32(3))
+            FfiConverterString.write(code, into: &buf)
+            FfiConverterString.write(message, into: &buf)
+            
+        
+        case let .AwsConfig(message):
+            writeInt(&buf, Int32(4))
+            FfiConverterString.write(message, into: &buf)
+            
+        
+        case let .Storage(message):
+            writeInt(&buf, Int32(5))
+            FfiConverterString.write(message, into: &buf)
+            
+        
+        case let .UnknownHost(id):
+            writeInt(&buf, Int32(6))
+            FfiConverterString.write(id, into: &buf)
+            
+        
+        case let .NotReachableViaSsm(id):
+            writeInt(&buf, Int32(7))
+            FfiConverterString.write(id, into: &buf)
+            
+        
+        case let .MissingBinary(binary):
+            writeInt(&buf, Int32(8))
+            FfiConverterString.write(binary, into: &buf)
+            
+        
+        case let .Io(message):
+            writeInt(&buf, Int32(9))
+            FfiConverterString.write(message, into: &buf)
             
         }
     }
@@ -1036,6 +1959,810 @@ public func FfiConverterTypeFfiError_lift(_ buf: RustBuffer) throws -> FfiError 
 #endif
 public func FfiConverterTypeFfiError_lower(_ value: FfiError) -> RustBuffer {
     return FfiConverterTypeFfiError.lower(value)
+}
+
+
+
+public enum HostFilter: Equatable, Hashable {
+    
+    case all
+    case recent
+    case ec2
+    case ssh
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension HostFilter: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHostFilter: FfiConverterRustBuffer {
+    typealias SwiftType = HostFilter
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HostFilter {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .all
+        
+        case 2: return .recent
+        
+        case 3: return .ec2
+        
+        case 4: return .ssh
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: HostFilter, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .all:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .recent:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .ec2:
+            writeInt(&buf, Int32(3))
+        
+        
+        case .ssh:
+            writeInt(&buf, Int32(4))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHostFilter_lift(_ buf: RustBuffer) throws -> HostFilter {
+    return try FfiConverterTypeHostFilter.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHostFilter_lower(_ value: HostFilter) -> RustBuffer {
+    return FfiConverterTypeHostFilter.lower(value)
+}
+
+
+
+
+public enum HostKind: Equatable, Hashable {
+    
+    case ec2
+    case ssh
+    case manual
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension HostKind: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHostKind: FfiConverterRustBuffer {
+    typealias SwiftType = HostKind
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HostKind {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .ec2
+        
+        case 2: return .ssh
+        
+        case 3: return .manual
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: HostKind, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .ec2:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .ssh:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .manual:
+            writeInt(&buf, Int32(3))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHostKind_lift(_ buf: RustBuffer) throws -> HostKind {
+    return try FfiConverterTypeHostKind.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHostKind_lower(_ value: HostKind) -> RustBuffer {
+    return FfiConverterTypeHostKind.lower(value)
+}
+
+
+
+
+public enum HostOs: Equatable, Hashable {
+    
+    case linux
+    case windows
+    case macOs
+    case unknown
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension HostOs: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHostOs: FfiConverterRustBuffer {
+    typealias SwiftType = HostOs
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HostOs {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .linux
+        
+        case 2: return .windows
+        
+        case 3: return .macOs
+        
+        case 4: return .unknown
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: HostOs, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .linux:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .windows:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .macOs:
+            writeInt(&buf, Int32(3))
+        
+        
+        case .unknown:
+            writeInt(&buf, Int32(4))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHostOs_lift(_ buf: RustBuffer) throws -> HostOs {
+    return try FfiConverterTypeHostOs.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHostOs_lower(_ value: HostOs) -> RustBuffer {
+    return FfiConverterTypeHostOs.lower(value)
+}
+
+
+
+
+public enum HostState: Equatable, Hashable {
+    
+    case running
+    case stopped
+    case pending
+    case unknown
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension HostState: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHostState: FfiConverterRustBuffer {
+    typealias SwiftType = HostState
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HostState {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .running
+        
+        case 2: return .stopped
+        
+        case 3: return .pending
+        
+        case 4: return .unknown
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: HostState, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .running:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .stopped:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .pending:
+            writeInt(&buf, Int32(3))
+        
+        
+        case .unknown:
+            writeInt(&buf, Int32(4))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHostState_lift(_ buf: RustBuffer) throws -> HostState {
+    return try FfiConverterTypeHostState.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHostState_lower(_ value: HostState) -> RustBuffer {
+    return FfiConverterTypeHostState.lower(value)
+}
+
+
+
+
+public enum ProfileKind: Equatable, Hashable {
+    
+    case ssoSession
+    case sso
+    case credentialProcess
+    case assumeRole
+    case `static`
+    case unknown
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension ProfileKind: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeProfileKind: FfiConverterRustBuffer {
+    typealias SwiftType = ProfileKind
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ProfileKind {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .ssoSession
+        
+        case 2: return .sso
+        
+        case 3: return .credentialProcess
+        
+        case 4: return .assumeRole
+        
+        case 5: return .`static`
+        
+        case 6: return .unknown
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: ProfileKind, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .ssoSession:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .sso:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .credentialProcess:
+            writeInt(&buf, Int32(3))
+        
+        
+        case .assumeRole:
+            writeInt(&buf, Int32(4))
+        
+        
+        case .`static`:
+            writeInt(&buf, Int32(5))
+        
+        
+        case .unknown:
+            writeInt(&buf, Int32(6))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeProfileKind_lift(_ buf: RustBuffer) throws -> ProfileKind {
+    return try FfiConverterTypeProfileKind.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeProfileKind_lower(_ value: ProfileKind) -> RustBuffer {
+    return FfiConverterTypeProfileKind.lower(value)
+}
+
+
+
+
+public enum RefreshScope: Equatable, Hashable {
+    
+    case all
+    case ssh
+    /**
+     * Empty `profiles` scans every configured profile.
+     */
+    case aws(profiles: [String]
+    )
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension RefreshScope: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeRefreshScope: FfiConverterRustBuffer {
+    typealias SwiftType = RefreshScope
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> RefreshScope {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .all
+        
+        case 2: return .ssh
+        
+        case 3: return .aws(profiles: try FfiConverterSequenceString.read(from: &buf)
+        )
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: RefreshScope, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .all:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .ssh:
+            writeInt(&buf, Int32(2))
+        
+        
+        case let .aws(profiles):
+            writeInt(&buf, Int32(3))
+            FfiConverterSequenceString.write(profiles, into: &buf)
+            
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeRefreshScope_lift(_ buf: RustBuffer) throws -> RefreshScope {
+    return try FfiConverterTypeRefreshScope.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeRefreshScope_lower(_ value: RefreshScope) -> RustBuffer {
+    return FfiConverterTypeRefreshScope.lower(value)
+}
+
+
+
+
+public enum SsmStatus: Equatable, Hashable {
+    
+    case online
+    case connectionLost
+    case notManaged
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension SsmStatus: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSsmStatus: FfiConverterRustBuffer {
+    typealias SwiftType = SsmStatus
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SsmStatus {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .online
+        
+        case 2: return .connectionLost
+        
+        case 3: return .notManaged
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: SsmStatus, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .online:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .connectionLost:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .notManaged:
+            writeInt(&buf, Int32(3))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSsmStatus_lift(_ buf: RustBuffer) throws -> SsmStatus {
+    return try FfiConverterTypeSsmStatus.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSsmStatus_lower(_ value: SsmStatus) -> RustBuffer {
+    return FfiConverterTypeSsmStatus.lower(value)
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionUInt16: FfiConverterRustBuffer {
+    typealias SwiftType = UInt16?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterUInt16.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterUInt16.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionString: FfiConverterRustBuffer {
+    typealias SwiftType = String?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterString.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterString.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeErrorInfo: FfiConverterRustBuffer {
+    typealias SwiftType = ErrorInfo?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeErrorInfo.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeErrorInfo.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeHostDetail: FfiConverterRustBuffer {
+    typealias SwiftType = HostDetail?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeHostDetail.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeHostDetail.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeConnectMethod: FfiConverterRustBuffer {
+    typealias SwiftType = ConnectMethod?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeConnectMethod.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeConnectMethod.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceString: FfiConverterRustBuffer {
+    typealias SwiftType = [String]
+
+    public static func write(_ value: [String], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterString.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [String] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [String]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterString.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeAwsProfile: FfiConverterRustBuffer {
+    typealias SwiftType = [AwsProfile]
+
+    public static func write(_ value: [AwsProfile], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeAwsProfile.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [AwsProfile] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [AwsProfile]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeAwsProfile.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeHostSummary: FfiConverterRustBuffer {
+    typealias SwiftType = [HostSummary]
+
+    public static func write(_ value: [HostSummary], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHostSummary.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HostSummary] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HostSummary]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHostSummary.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeSourceStatus: FfiConverterRustBuffer {
+    typealias SwiftType = [SourceStatus]
+
+    public static func write(_ value: [SourceStatus], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeSourceStatus.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SourceStatus] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [SourceStatus]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeSourceStatus.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeTag: FfiConverterRustBuffer {
+    typealias SwiftType = [Tag]
+
+    public static func write(_ value: [Tag], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeTag.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [Tag] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [Tag]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeTag.read(from: &buf))
+        }
+        return seq
+    }
 }
 private let UNIFFI_RUST_FUTURE_POLL_READY: Int8 = 0
 private let UNIFFI_RUST_FUTURE_POLL_WAKE: Int8 = 1
@@ -1104,13 +2831,46 @@ private let initializationResult: InitializationResult = {
     if (uniffi_ferry_ffi_checksum_method_eventlistener_on_event() != 64828) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_ferry_ffi_checksum_method_ferrycore_connect() != 13606) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_ferry_ffi_checksum_method_ferrycore_connect_command() != 52405) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_ferry_ffi_checksum_method_ferrycore_hello() != 25260) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_ferry_ffi_checksum_method_ferrycore_host_detail() != 58605) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_ferry_ffi_checksum_method_ferrycore_ping() != 103) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_ferry_ffi_checksum_constructor_ferrycore_new() != 37726) {
+    if (uniffi_ferry_ffi_checksum_method_ferrycore_profiles() != 36999) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_ferry_ffi_checksum_method_ferrycore_recent_hosts() != 47538) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_ferry_ffi_checksum_method_ferrycore_refresh() != 21616) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_ferry_ffi_checksum_method_ferrycore_search() != 54220) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_ferry_ffi_checksum_method_ferrycore_set_setting() != 56992) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_ferry_ffi_checksum_method_ferrycore_setting() != 50499) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_ferry_ffi_checksum_method_ferrycore_shutdown() != 5321) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_ferry_ffi_checksum_method_ferrycore_sso_login() != 61910) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_ferry_ffi_checksum_constructor_ferrycore_new() != 26214) {
         return InitializationResult.apiChecksumMismatch
     }
 

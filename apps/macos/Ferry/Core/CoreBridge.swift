@@ -4,10 +4,27 @@ import Foundation
 actor CoreBridge {
     static let shared = CoreBridge()
 
-    private let core = FerryCore(listener: EventForwarder())
+    /// Nil when the store cannot be opened; calls then throw `openError`.
+    private let core: FerryCore?
+    private let openError: Error?
+
+    init() {
+        do {
+            core = try FerryCore(listener: EventForwarder())
+            openError = nil
+        } catch {
+            core = nil
+            openError = error
+        }
+    }
+
+    private func ready() throws -> FerryCore {
+        guard let core else { throw openError ?? CancellationError() }
+        return core
+    }
 
     func hello(_ name: String) throws -> String {
-        try core.hello(name: name)
+        try ready().hello(name: name)
     }
 }
 
