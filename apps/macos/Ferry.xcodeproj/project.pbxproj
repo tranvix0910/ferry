@@ -24,13 +24,20 @@
 
 /* Begin PBXBuildFile section */
 		2181CA5775A25C53CF746B2B /* PanelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 417847902A9DDEF8E1BF9E1B /* PanelView.swift */; };
+		27DA14D213B463C934CFF6A9 /* CoreCopy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8678FDBB90763E4FE8FE745B /* CoreCopy.swift */; };
 		3DA973E24DFC2F883F4CBE98 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7B6467FC6F0F0A6D059344C /* Theme.swift */; };
+		43A1BCF930BBC833F39395A2 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 1287DBF4A4292383EE6796FD /* Localizable.xcstrings */; };
+		58C128B21F931E6CC1321642 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4CE4478803E3E6F6EB4FF8F /* SettingsView.swift */; };
 		61E550F6EFEA466A7C08FFA6 /* CoreBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = E733363F05C420EE3DDC82D4 /* CoreBridge.swift */; };
 		68941FD53B92ABAA3B79F630 /* PanelModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 420DB39BBBFF0771EE94FA63 /* PanelModel.swift */; };
 		8DE5598DC7FB17FE50F46CC9 /* IconMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6967EA4EC638D7B569B78056 /* IconMap.swift */; };
+		97CE52C9B514F5031E2B3BBD /* SettingKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB4AB912691C286E63A95244 /* SettingKey.swift */; };
+		984D204E96159B098C11AC48 /* SettingsModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 536A21558959698CEF80D7D3 /* SettingsModel.swift */; };
+		99A5BD5138897E5159F34FDF /* FerryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68EA15F97469F223A4093BB5 /* FerryTests.swift */; };
 		9F7B31B23286EDD5FC516C17 /* FerryApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BBF5507E1D775853431DEE2 /* FerryApp.swift */; };
+		9FDFEC8D0C9D04FF70481349 /* ScreenshotRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E888E671A886DB564988015 /* ScreenshotRenderer.swift */; };
 		A14D3AC96BFF24684722CDD2 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 517DC657D62C9A02309F6C21 /* Assets.xcassets */; };
-		DE025968B0F57589492844B9 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91086759C5EB79FDF0B436F4 /* SettingsView.swift */; };
+		A4FE9EB18AF6A4BFC49E7A7B /* SampleData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BDBB7C85473D4541C85E86A /* SampleData.swift */; };
 		DEA8660F1351E9DBA1FB97CD /* ferry_ffi.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF53D9ECF3A3AC01261C1422 /* ferry_ffi.swift */; };
 		E2091668F6D44DC5D593522D /* Glass.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52117BE403483D4CEFDA73AC /* Glass.swift */; };
 /* End PBXBuildFile section */
@@ -43,19 +50,34 @@
 			remoteGlobalIDString = 04890EEC3C40CF4A9C093100;
 			remoteInfo = RustCore;
 		};
+		FA9E31E62CA729BB44AFC1EA /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1090D252864087CBF52BB642 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 47968F6FCA83AD5FAD423056;
+			remoteInfo = Ferry;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		1287DBF4A4292383EE6796FD /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		3BBF5507E1D775853431DEE2 /* FerryApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FerryApp.swift; sourceTree = "<group>"; };
 		417847902A9DDEF8E1BF9E1B /* PanelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanelView.swift; sourceTree = "<group>"; };
 		420DB39BBBFF0771EE94FA63 /* PanelModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanelModel.swift; sourceTree = "<group>"; };
 		517DC657D62C9A02309F6C21 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		52117BE403483D4CEFDA73AC /* Glass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Glass.swift; sourceTree = "<group>"; };
+		536A21558959698CEF80D7D3 /* SettingsModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsModel.swift; sourceTree = "<group>"; };
+		68EA15F97469F223A4093BB5 /* FerryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FerryTests.swift; sourceTree = "<group>"; };
 		6967EA4EC638D7B569B78056 /* IconMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IconMap.swift; sourceTree = "<group>"; };
-		91086759C5EB79FDF0B436F4 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		6EF70CFFC458227B56D9A062 /* FerryTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FerryTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		7BDBB7C85473D4541C85E86A /* SampleData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleData.swift; sourceTree = "<group>"; };
+		8678FDBB90763E4FE8FE745B /* CoreCopy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreCopy.swift; sourceTree = "<group>"; };
+		9E888E671A886DB564988015 /* ScreenshotRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotRenderer.swift; sourceTree = "<group>"; };
 		A7B6467FC6F0F0A6D059344C /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		CB4AB912691C286E63A95244 /* SettingKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingKey.swift; sourceTree = "<group>"; };
 		DB55C01B85819F5B1E23ED0E /* Ferry.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Ferry.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		DF53D9ECF3A3AC01261C1422 /* ferry_ffi.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ferry_ffi.swift; sourceTree = "<group>"; };
+		E4CE4478803E3E6F6EB4FF8F /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		E733363F05C420EE3DDC82D4 /* CoreBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreBridge.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -74,14 +96,25 @@
 			isa = PBXGroup;
 			children = (
 				931C4E6D4B9507869861019D /* Ferry */,
+				299A30099812C9B079CFDD7D /* FerryTests */,
 				DA4A792F3495AD3D71B767E5 /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		299A30099812C9B079CFDD7D /* FerryTests */ = {
+			isa = PBXGroup;
+			children = (
+				68EA15F97469F223A4093BB5 /* FerryTests.swift */,
+			);
+			path = FerryTests;
 			sourceTree = "<group>";
 		};
 		43C6C48767DEADD4BC461DD6 /* Core */ = {
 			isa = PBXGroup;
 			children = (
 				E733363F05C420EE3DDC82D4 /* CoreBridge.swift */,
+				8678FDBB90763E4FE8FE745B /* CoreCopy.swift */,
+				CB4AB912691C286E63A95244 /* SettingKey.swift */,
 				F5ED29C4E07909D7475FEBDC /* Generated */,
 			);
 			path = Core;
@@ -91,8 +124,27 @@
 			isa = PBXGroup;
 			children = (
 				517DC657D62C9A02309F6C21 /* Assets.xcassets */,
+				1287DBF4A4292383EE6796FD /* Localizable.xcstrings */,
 			);
 			path = Resources;
+			sourceTree = "<group>";
+		};
+		4EE6767CF7BCB3832CFFA407 /* Preview */ = {
+			isa = PBXGroup;
+			children = (
+				7BDBB7C85473D4541C85E86A /* SampleData.swift */,
+				9E888E671A886DB564988015 /* ScreenshotRenderer.swift */,
+			);
+			path = Preview;
+			sourceTree = "<group>";
+		};
+		8C3986BE32DFBD5283CD3861 /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				536A21558959698CEF80D7D3 /* SettingsModel.swift */,
+				E4CE4478803E3E6F6EB4FF8F /* SettingsView.swift */,
+			);
+			path = Settings;
 			sourceTree = "<group>";
 		};
 		931C4E6D4B9507869861019D /* Ferry */ = {
@@ -102,6 +154,7 @@
 				43C6C48767DEADD4BC461DD6 /* Core */,
 				06D615519C3535A144865DEA /* DesignSystem */,
 				EEAED4DB86C96261FE7192F4 /* Features */,
+				4EE6767CF7BCB3832CFFA407 /* Preview */,
 				445D614B652DF9D394181E4A /* Resources */,
 			);
 			path = Ferry;
@@ -111,6 +164,7 @@
 			isa = PBXGroup;
 			children = (
 				DB55C01B85819F5B1E23ED0E /* Ferry.app */,
+				6EF70CFFC458227B56D9A062 /* FerryTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -126,8 +180,8 @@
 		EEAED4DB86C96261FE7192F4 /* Features */ = {
 			isa = PBXGroup;
 			children = (
-				91086759C5EB79FDF0B436F4 /* SettingsView.swift */,
 				F44F7322BA36AEFA438D80AA /* Panel */,
+				8C3986BE32DFBD5283CD3861 /* Settings */,
 			);
 			path = Features;
 			sourceTree = "<group>";
@@ -152,6 +206,24 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		2E6B2CD53287D6B3B33815A7 /* FerryTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 889A015112CC79D7774E22C9 /* Build configuration list for PBXNativeTarget "FerryTests" */;
+			buildPhases = (
+				6B0695E2F0B2AA1461DDA937 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				F444AFDA290F0A4B66B00F72 /* PBXTargetDependency */,
+			);
+			name = FerryTests;
+			packageProductDependencies = (
+			);
+			productName = FerryTests;
+			productReference = 6EF70CFFC458227B56D9A062 /* FerryTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 		47968F6FCA83AD5FAD423056 /* Ferry */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 69C7A6005D152CC336E8B0BF /* Build configuration list for PBXNativeTarget "Ferry" */;
@@ -202,6 +274,7 @@
 			projectRoot = "";
 			targets = (
 				47968F6FCA83AD5FAD423056 /* Ferry */,
+				2E6B2CD53287D6B3B33815A7 /* FerryTests */,
 				04890EEC3C40CF4A9C093100 /* RustCore */,
 			);
 		};
@@ -213,6 +286,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A14D3AC96BFF24684722CDD2 /* Assets.xcassets in Resources */,
+				43A1BCF930BBC833F39395A2 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -265,14 +339,27 @@
 			buildActionMask = 2147483647;
 			files = (
 				61E550F6EFEA466A7C08FFA6 /* CoreBridge.swift in Sources */,
+				27DA14D213B463C934CFF6A9 /* CoreCopy.swift in Sources */,
 				9F7B31B23286EDD5FC516C17 /* FerryApp.swift in Sources */,
 				E2091668F6D44DC5D593522D /* Glass.swift in Sources */,
 				8DE5598DC7FB17FE50F46CC9 /* IconMap.swift in Sources */,
 				68941FD53B92ABAA3B79F630 /* PanelModel.swift in Sources */,
 				2181CA5775A25C53CF746B2B /* PanelView.swift in Sources */,
-				DE025968B0F57589492844B9 /* SettingsView.swift in Sources */,
+				A4FE9EB18AF6A4BFC49E7A7B /* SampleData.swift in Sources */,
+				9FDFEC8D0C9D04FF70481349 /* ScreenshotRenderer.swift in Sources */,
+				97CE52C9B514F5031E2B3BBD /* SettingKey.swift in Sources */,
+				984D204E96159B098C11AC48 /* SettingsModel.swift in Sources */,
+				58C128B21F931E6CC1321642 /* SettingsView.swift in Sources */,
 				3DA973E24DFC2F883F4CBE98 /* Theme.swift in Sources */,
 				DEA8660F1351E9DBA1FB97CD /* ferry_ffi.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6B0695E2F0B2AA1461DDA937 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				99A5BD5138897E5159F34FDF /* FerryTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -284,6 +371,11 @@
 			target = 04890EEC3C40CF4A9C093100 /* RustCore */;
 			targetProxy = DCD15CE5236CBD8DAEE867C0 /* PBXContainerItemProxy */;
 		};
+		F444AFDA290F0A4B66B00F72 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 47968F6FCA83AD5FAD423056 /* Ferry */;
+			targetProxy = FA9E31E62CA729BB44AFC1EA /* PBXContainerItemProxy */;
+		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
@@ -293,6 +385,25 @@
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 			};
 			name = Debug;
+		};
+		29EAFE7EBF423AB76CF96E47 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_IDENTITY = "-";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.tranvix0910.FerryTests;
+				SDKROOT = macosx;
+				SWIFT_INCLUDE_PATHS = "$(SRCROOT)/Frameworks/FerryCore.xcframework/macos-arm64_x86_64/Headers";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Ferry.app/Contents/MacOS/Ferry";
+			};
+			name = Release;
 		};
 		49DB9C027C10D48893C7D052 /* Release */ = {
 			isa = XCBuildConfiguration;
@@ -317,12 +428,14 @@
 					"@executable_path/../Frameworks",
 				);
 				LIBRARY_SEARCH_PATHS = "$(FERRY_CORE_SLICE)";
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MARKETING_VERSION = 0.0.1;
 				OTHER_CODE_SIGN_FLAGS = "--options=runtime";
 				OTHER_LDFLAGS = "-lferry_ffi";
 				PRODUCT_BUNDLE_IDENTIFIER = io.github.tranvix0910.ferry;
 				PRODUCT_NAME = Ferry;
 				SDKROOT = macosx;
+				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_INCLUDE_PATHS = "$(FERRY_CORE_SLICE)/Headers";
 			};
 			name = Release;
@@ -350,12 +463,33 @@
 					"@executable_path/../Frameworks",
 				);
 				LIBRARY_SEARCH_PATHS = "$(FERRY_CORE_SLICE)";
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MARKETING_VERSION = 0.0.1;
 				OTHER_LDFLAGS = "-lferry_ffi";
 				PRODUCT_BUNDLE_IDENTIFIER = io.github.tranvix0910.ferry;
 				PRODUCT_NAME = Ferry;
 				SDKROOT = macosx;
+				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_INCLUDE_PATHS = "$(FERRY_CORE_SLICE)/Headers";
+			};
+			name = Debug;
+		};
+		A78BD39E8BCA350CBFA9DC8E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_IDENTITY = "-";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.tranvix0910.FerryTests;
+				SDKROOT = macosx;
+				SWIFT_INCLUDE_PATHS = "$(SRCROOT)/Frameworks/FerryCore.xcframework/macos-arm64_x86_64/Headers";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Ferry.app/Contents/MacOS/Ferry";
 			};
 			name = Debug;
 		};
@@ -504,6 +638,15 @@
 			buildConfigurations = (
 				716C58753081A57E153C2077 /* Debug */,
 				49DB9C027C10D48893C7D052 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		889A015112CC79D7774E22C9 /* Build configuration list for PBXNativeTarget "FerryTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A78BD39E8BCA350CBFA9DC8E /* Debug */,
+				29EAFE7EBF423AB76CF96E47 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

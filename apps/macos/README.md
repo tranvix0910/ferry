@@ -29,7 +29,19 @@ cd apps/macos && xcodegen
 | `Ferry/Features/` | Screens: menu bar panel, Settings |
 | `Ferry/Core/` | `CoreBridge` actor (the only caller of the Rust core) and `Generated/` UniFFI bindings |
 | `Ferry/DesignSystem/` | `Glass.swift` (all Liquid Glass usage), `Theme.swift` (brand colors), `IconMap.swift` (`IconKey` to SF Symbols, from design/icon-map.md) |
-| `Ferry/Resources/` | Asset catalog: `AppIcon` and the `MenuBarIcon` template image |
+| `Ferry/Resources/` | Asset catalog (`AppIcon`, `MenuBarIcon` template image) and `Localizable.xcstrings` |
+| `Ferry/Preview/` | Debug-only sample data for previews, and `ScreenshotRenderer` |
+| `FerryTests/` | Swift Testing unit tests (`xcodebuild ... test`) |
+
+## Screenshots
+
+`docs/screenshots/` is rendered from sample data by the Debug app, no screen recording permission needed:
+
+```sh
+Ferry.app/Contents/MacOS/Ferry --render-screenshots docs/screenshots
+```
+
+Offscreen windows cannot composite Liquid Glass, so these renders draw a material stand-in for glass controls.
 
 ## Icons
 
