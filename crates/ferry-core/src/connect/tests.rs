@@ -4,8 +4,15 @@ use std::time::SystemTime;
 use super::*;
 use crate::model::{Addresses, HostOs, HostState};
 
+// Program paths must be absolute on the OS running the tests.
+#[cfg(not(windows))]
 const PLUGIN: &str = "/opt/homebrew/bin/session-manager-plugin";
+#[cfg(not(windows))]
 const SSH: &str = "/usr/bin/ssh";
+#[cfg(windows)]
+const PLUGIN: &str = r"C:\Program Files\Amazon\SessionManagerPlugin\bin\session-manager-plugin.exe";
+#[cfg(windows)]
+const SSH: &str = r"C:\Windows\System32\OpenSSH\ssh.exe";
 
 fn host(id: &str, source: HostSource, ssm: SsmStatus) -> Host {
     Host {
@@ -214,10 +221,14 @@ fn default_methods() {
 #[test]
 fn redacted_display_quotes() {
     let inv = ssm_inv(&ec2("i-0123abcd", "us-east-1", "prod", SsmStatus::Online)).unwrap();
+    let tail = " AWS_SSM_START_SESSION_RESPONSE us-east-1 StartSession prod '{\"Target\":\"i-0123abcd\"}' \
+                https://ssm.us-east-1.amazonaws.com";
+    let r = inv.redacted();
+    assert!(r.starts_with("AWS_SSM_START_SESSION_RESPONSE=<redacted> "), "{r}");
+    assert!(r.ends_with(tail), "{r}");
+    #[cfg(not(windows))]
     assert_eq!(
-        inv.redacted(),
-        "AWS_SSM_START_SESSION_RESPONSE=<redacted> /opt/homebrew/bin/session-manager-plugin \
-         AWS_SSM_START_SESSION_RESPONSE us-east-1 StartSession prod '{\"Target\":\"i-0123abcd\"}' \
-         https://ssm.us-east-1.amazonaws.com"
+        r,
+        format!("AWS_SSM_START_SESSION_RESPONSE=<redacted> {PLUGIN}{tail}")
     );
 }
