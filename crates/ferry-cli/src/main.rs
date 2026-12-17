@@ -27,4 +27,5 @@ fn doctor() {
             None => println!("{kind:?}: not found"),
         }
     }
+    println!("terminals: {:?}", p.installed_terminals());
 }

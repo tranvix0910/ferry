@@ -1,8 +1,42 @@
 #!/usr/bin/env bash
-# Builds the Rust core for macOS. M0 adds: lipo, UniFFI Swift bindings, xcframework.
+# Builds the Rust core for macOS: both arches -> lipo -> UniFFI Swift bindings -> FerryCore.xcframework,
+# plus a universal `ferry` CLI at target/universal/release/ferry (copied into Contents/Helpers by Xcode).
 set -euo pipefail
 cd "$(dirname "$0")/.."
-for target in aarch64-apple-darwin x86_64-apple-darwin; do
+export PATH="$HOME/.cargo/bin:$PATH"
+# Xcode exports these for the app target; they must not leak into cargo's builds.
+unset SDKROOT ARCHS PLATFORM_NAME
+export MACOSX_DEPLOYMENT_TARGET=26.0
+
+targets=(aarch64-apple-darwin x86_64-apple-darwin)
+for target in "${targets[@]}"; do
   rustup target add "$target" >/dev/null
   cargo build --release --target "$target" -p ferry-ffi -p ferry-cli
 done
+
+uni=target/universal/release
+mkdir -p "$uni"
+lipo -create -output "$uni/libferry_ffi.a" target/{aarch64,x86_64}-apple-darwin/release/libferry_ffi.a
+lipo -create -output "$uni/ferry" target/{aarch64,x86_64}-apple-darwin/release/ferry
+
+host_lib="target/$(uname -m | sed 's/arm64/aarch64/')-apple-darwin/release/libferry_ffi.dylib"
+gen=$(mktemp -d)
+trap 'rm -rf "$gen"' EXIT
+cargo run --quiet -p ferry-ffi --features bindgen --bin uniffi-bindgen -- \
+  generate --library "$host_lib" --language swift --out-dir "$gen"
+
+# Committed bindings: copy only on change so Xcode does not recompile every build.
+out=apps/macos/Ferry/Core/Generated
+mkdir -p "$out"
+for f in ferry_ffi.swift ferry_ffiFFI.h ferry_ffiFFI.modulemap; do
+  cmp -s "$gen/$f" "$out/$f" || cp "$gen/$f" "$out/$f"
+done
+
+headers="$gen/headers"
+mkdir -p "$headers"
+cp "$gen/ferry_ffiFFI.h" "$headers/"
+cp "$gen/ferry_ffiFFI.modulemap" "$headers/module.modulemap"
+xcf=apps/macos/Frameworks/FerryCore.xcframework
+rm -rf "$xcf"
+xcodebuild -create-xcframework -library "$uni/libferry_ffi.a" -headers "$headers" -output "$xcf" >/dev/null
+echo "built $xcf and $uni/ferry"

@@ -48,6 +48,28 @@ pub fn port(p: u32) -> Result<u16, CoreError> {
         .ok_or_else(|| invalid("port", &p.to_string()))
 }
 
+/// `aws:<12 digits>:<region>:<instance-id>`, `ssh:<alias>` or `manual:<uuid>`.
+pub fn host_id(s: &str) -> Result<&str, CoreError> {
+    let ok = match s.split_once(':') {
+        Some(("aws", rest)) => {
+            let p: Vec<&str> = rest.split(':').collect();
+            p.len() == 3
+                && p[0].len() == 12
+                && p[0].bytes().all(|b| b.is_ascii_digit())
+                && region(p[1]).is_ok()
+                && instance_id(p[2]).is_ok()
+        }
+        Some(("ssh", alias)) => ssh_alias(alias).is_ok(),
+        Some(("manual", id)) => {
+            let groups: Vec<&str> = id.split('-').collect();
+            groups.iter().map(|g| g.len()).eq([8, 4, 4, 4, 12])
+                && groups.iter().all(|g| g.bytes().all(|b| b.is_ascii_hexdigit()))
+        }
+        _ => false,
+    };
+    if ok { Ok(s) } else { Err(invalid("host id", s)) }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -98,5 +120,30 @@ mod tests {
         assert_eq!(port(5433), Ok(5433));
         assert!(port(0).is_err());
         assert!(port(65536).is_err());
+    }
+
+    #[test]
+    fn host_ids() {
+        for ok in [
+            "aws:123456789012:us-east-1:i-0123abcd",
+            "ssh:prod-db",
+            "manual:3f2504e0-4f89-11d3-9a0c-0305e82c3301",
+        ] {
+            assert!(host_id(ok).is_ok(), "{ok}");
+        }
+        for bad in [
+            "",
+            "aws:12345678901:us-east-1:i-0123abcd",
+            "aws:123456789012:us-east-1:i-0123abcd:x",
+            "aws:123456789012:us-east-1",
+            "ssh:",
+            "ssh:-oProxyCommand=x",
+            "ssh:a b",
+            "manual:3f2504e0-4f89-11d3-9a0c-0305e82c330",
+            "manual:3f2504e0-4f89-11d3-9a0c-0305e82c330z",
+            "local:x",
+        ] {
+            assert!(host_id(bad).is_err(), "{bad:?}");
+        }
     }
 }
