@@ -24,6 +24,7 @@ jobs:
       matrix:
         os: [macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -37,6 +38,68 @@ jobs:
 
   deny:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: EmbarkStudios/cargo-deny-action@v2
+
+  macos-app:
+    name: macOS app
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin, x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+      - run: scripts/build-apple.sh
+      - name: Swift bindings drift
+        run: git diff --exit-code -- apps/macos/Ferry/Core/Generated
+      - run: sh tests/ffi-swift/run.sh
+      # No test target yet; switch to `xcodebuild test` once one exists.
+      - run: xcodebuild -project apps/macos/Ferry.xcodeproj -scheme Ferry -configuration Debug -derivedDataPath build/dd build
+
+  csharp-ffi:
+    name: C# FFI (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: cargo install --locked uniffi-bindgen-cs --git https://github.com/NordSecurity/uniffi-bindgen-cs --tag v0.12.1+v0.32.2
+      - run: cargo build --locked -p ferry-ffi --lib
+      - name: C# bindings drift
+        shell: bash
+        run: |
+          gen=$(mktemp -d)
+          uniffi-bindgen-cs --library target/debug/ferry_ffi.dll --crate ferry_ffi --out-dir "$gen"
+          cp "$gen"/*.cs apps/windows/Ferry.Core/Generated/
+          git diff --exit-code -- apps/windows/Ferry.Core/Generated
+      - run: dotnet run --project tests/ffi-csharp
+
+  windows-app:
+    name: Windows app (${{ matrix.platform }})
+    runs-on: windows-latest
+    timeout-minutes: 40
+    # shortcut: the WinUI shell (#5) has never been built on Windows; drop this once the job is green.
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [x64, ARM64]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc, aarch64-pc-windows-msvc
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: cargo install --locked uniffi-bindgen-cs --git https://github.com/NordSecurity/uniffi-bindgen-cs --tag v0.12.1+v0.32.2
+      - run: dotnet build apps/windows/Ferry.sln -c Debug -p:Platform=${{ matrix.platform }}
