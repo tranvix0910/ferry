@@ -59,6 +59,8 @@ jobs:
       - run: sh tests/ffi-swift/run.sh
       # No test target yet; switch to `xcodebuild test` once one exists.
       - run: xcodebuild -project apps/macos/Ferry.xcodeproj -scheme Ferry -configuration Debug -derivedDataPath build/dd build
+        env:
+          FERRY_SKIP_RUST: "1"
 
   csharp-ffi:
     name: C# FFI (Windows)
@@ -103,3 +105,5 @@ jobs:
           dotnet-version: '8.0.x'
       - run: cargo install --locked uniffi-bindgen-cs --git https://github.com/NordSecurity/uniffi-bindgen-cs --tag v0.12.1+v0.32.2
       - run: dotnet build apps/windows/Ferry.sln -c Debug -p:Platform=${{ matrix.platform }}
+        env:
+          FERRY_TARGETS: ${{ matrix.platform == 'x64' && 'x86_64-pc-windows-msvc' || 'x86_64-pc-windows-msvc,aarch64-pc-windows-msvc' }}

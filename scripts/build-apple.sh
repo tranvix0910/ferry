@@ -2,6 +2,8 @@
 # Builds the Rust core for macOS: both arches -> lipo -> UniFFI Swift bindings -> FerryCore.xcframework,
 # plus a universal `ferry` CLI at target/universal/release/ferry (copied into Contents/Helpers by Xcode).
 set -euo pipefail
+# CI builds the core in its own step, then sets this so the Xcode phase does not rebuild it.
+if [[ "${FERRY_SKIP_RUST:-}" == 1 ]]; then exit 0; fi
 cd "$(dirname "$0")/.."
 export PATH="$HOME/.cargo/bin:$PATH"
 # Xcode exports these for the app target; they must not leak into cargo's builds.
