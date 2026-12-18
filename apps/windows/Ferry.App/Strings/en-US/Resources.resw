@@ -13,22 +13,6 @@
     <value>Ferry</value>
     <comment>Title bar caption</comment>
   </data>
-  <data name="WelcomeTitle.Text" xml:space="preserve">
-    <value>Connect to your hosts</value>
-  </data>
-  <data name="SayHelloButtonText.Text" xml:space="preserve">
-    <value>Ask the core again</value>
-  </data>
-  <data name="LastEventFormat" xml:space="preserve">
-    <value>Last core event: {0}</value>
-    <comment>{0} is an event name</comment>
-  </data>
-  <data name="EventHostsChanged" xml:space="preserve">
-    <value>hosts changed</value>
-  </data>
-  <data name="EventError" xml:space="preserve">
-    <value>error</value>
-  </data>
   <data name="CoreErrorText" xml:space="preserve">
     <value>The Ferry core returned an error.</value>
   </data>
@@ -247,5 +231,344 @@
   </data>
   <data name="OpenDataFolderButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
     <value>Open data folder</value>
+  </data>
+  <data name="QuickSearchWindowTitle" xml:space="preserve">
+    <value>Quick Search</value>
+  </data>
+  <data name="QuickSearchHints.Text" xml:space="preserve">
+    <value>Enter to connect  ·  Ctrl+Enter to connect with  ·  Ctrl+C to copy command  ·  Esc to close</value>
+  </data>
+  <data name="NavAllHosts" xml:space="preserve">
+    <value>All hosts</value>
+  </data>
+  <data name="NavSources" xml:space="preserve">
+    <value>Sources</value>
+  </data>
+  <data name="NavSourceFormat" xml:space="preserve">
+    <value>{0}, {1} hosts</value>
+  </data>
+  <data name="NavTunnels.Content" xml:space="preserve">
+    <value>Tunnels</value>
+  </data>
+  <data name="MainSearchBox.PlaceholderText" xml:space="preserve">
+    <value>Search hosts (Ctrl+F)</value>
+  </data>
+  <data name="MainSearchBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Search hosts</value>
+  </data>
+  <data name="MainHostList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Hosts</value>
+  </data>
+  <data name="MainRefreshButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Refresh hosts (F5)</value>
+  </data>
+  <data name="MainRefreshButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Refresh hosts (F5)</value>
+  </data>
+  <data name="DetailsToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Show details (Ctrl+I)</value>
+  </data>
+  <data name="DetailsToggle.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Show details (Ctrl+I)</value>
+  </data>
+  <data name="MainSettingsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Settings (Ctrl+,)</value>
+  </data>
+  <data name="MainSettingsButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Settings (Ctrl+,)</value>
+  </data>
+  <data name="ColumnName.Text" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="ColumnKind.Text" xml:space="preserve">
+    <value>Kind</value>
+  </data>
+  <data name="ColumnInstance.Text" xml:space="preserve">
+    <value>Instance / host</value>
+  </data>
+  <data name="ColumnPrivateIp.Text" xml:space="preserve">
+    <value>Private IP</value>
+  </data>
+  <data name="ColumnRegion.Text" xml:space="preserve">
+    <value>Region</value>
+  </data>
+  <data name="ColumnState.Text" xml:space="preserve">
+    <value>State</value>
+  </data>
+  <data name="ColumnSsm.Text" xml:space="preserve">
+    <value>SSM</value>
+  </data>
+  <data name="ConnectButtonText.Text" xml:space="preserve">
+    <value>Connect</value>
+  </data>
+  <data name="ConnectWithButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Connect with (Ctrl+Enter)</value>
+  </data>
+  <data name="ConnectWithButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Connect with (Ctrl+Enter)</value>
+  </data>
+  <data name="CopyCommandButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Copy command (Ctrl+C)</value>
+  </data>
+  <data name="CopyCommandButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Copy command (Ctrl+C)</value>
+  </data>
+  <data name="DefaultMethodSsm" xml:space="preserve">
+    <value>Enter connects with an SSM session.</value>
+  </data>
+  <data name="DefaultMethodSsh" xml:space="preserve">
+    <value>Enter connects with SSH.</value>
+  </data>
+  <data name="DefaultMethodNone" xml:space="preserve">
+    <value>Not reachable via SSM. Add a matching SSH config entry to connect.</value>
+  </data>
+  <data name="DetailContextHeader.Text" xml:space="preserve">
+    <value>Source</value>
+  </data>
+  <data name="DetailAddressesHeader.Text" xml:space="preserve">
+    <value>Addresses</value>
+  </data>
+  <data name="DetailTagsHeader.Text" xml:space="preserve">
+    <value>Tags</value>
+  </data>
+  <data name="FieldAccount" xml:space="preserve">
+    <value>Account</value>
+  </data>
+  <data name="FieldProfile" xml:space="preserve">
+    <value>Profile</value>
+  </data>
+  <data name="FieldRegion" xml:space="preserve">
+    <value>Region</value>
+  </data>
+  <data name="FieldInstance" xml:space="preserve">
+    <value>Instance ID</value>
+  </data>
+  <data name="FieldVpc" xml:space="preserve">
+    <value>VPC</value>
+  </data>
+  <data name="FieldSubnet" xml:space="preserve">
+    <value>Subnet</value>
+  </data>
+  <data name="FieldAlias" xml:space="preserve">
+    <value>SSH alias</value>
+  </data>
+  <data name="FieldPrivateIp" xml:space="preserve">
+    <value>Private IP</value>
+  </data>
+  <data name="FieldPublicIp" xml:space="preserve">
+    <value>Public IP</value>
+  </data>
+  <data name="FieldPublicDns" xml:space="preserve">
+    <value>Public DNS</value>
+  </data>
+  <data name="FieldHostname" xml:space="preserve">
+    <value>Hostname</value>
+  </data>
+  <data name="FieldUser" xml:space="preserve">
+    <value>User</value>
+  </data>
+  <data name="FieldPort" xml:space="preserve">
+    <value>Port</value>
+  </data>
+  <data name="StateRunning" xml:space="preserve">
+    <value>Running</value>
+  </data>
+  <data name="StateStopped" xml:space="preserve">
+    <value>Stopped</value>
+  </data>
+  <data name="StatePending" xml:space="preserve">
+    <value>Pending</value>
+  </data>
+  <data name="StateUnknown" xml:space="preserve">
+    <value>Unknown</value>
+  </data>
+  <data name="TunnelsEmptyTitle.Text" xml:space="preserve">
+    <value>No tunnels yet</value>
+  </data>
+  <data name="TunnelsEmptyText.Text" xml:space="preserve">
+    <value>Add a preset to forward a local port to a database or service through a host.</value>
+  </data>
+  <data name="HotkeyTitle.Text" xml:space="preserve">
+    <value>Quick Search shortcut</value>
+  </data>
+  <data name="HotkeyDescription.Text" xml:space="preserve">
+    <value>Opens Quick Search from any app. Select the button, then press the new keys.</value>
+  </data>
+  <data name="HotkeyButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Change Quick Search shortcut</value>
+  </data>
+  <data name="HotkeyButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Change Quick Search shortcut</value>
+  </data>
+  <data name="HotkeyResetButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Reset to Ctrl+Alt+Space</value>
+  </data>
+  <data name="HotkeyResetButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Reset to Ctrl+Alt+Space</value>
+  </data>
+  <data name="HotkeyRecordingText" xml:space="preserve">
+    <value>Press keys…</value>
+  </data>
+  <data name="HotkeyTakenFormat" xml:space="preserve">
+    <value>{0} is used by another app. Choose a different shortcut.</value>
+  </data>
+  <data name="TunnelsTitle.Text" xml:space="preserve">
+    <value>Tunnels</value>
+  </data>
+  <data name="TunnelNewText.Text" xml:space="preserve">
+    <value>New tunnel</value>
+  </data>
+  <data name="TunnelList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Tunnels</value>
+  </data>
+  <data name="TunnelStopped" xml:space="preserve">
+    <value>Stopped</value>
+  </data>
+  <data name="TunnelStarting" xml:space="preserve">
+    <value>Starting…</value>
+  </data>
+  <data name="TunnelUp" xml:space="preserve">
+    <value>Up</value>
+  </data>
+  <data name="TunnelUpFormat" xml:space="preserve">
+    <value>Up · {0}</value>
+  </data>
+  <data name="TunnelReconnecting" xml:space="preserve">
+    <value>Reconnecting</value>
+  </data>
+  <data name="TunnelReconnectingFormat" xml:space="preserve">
+    <value>Reconnecting (attempt {0}, in {1}s)</value>
+  </data>
+  <data name="TunnelPortInUse" xml:space="preserve">
+    <value>Local port in use</value>
+  </data>
+  <data name="TunnelPortInUseFormat" xml:space="preserve">
+    <value>Local port in use by {0}</value>
+  </data>
+  <data name="TunnelSsoExpired" xml:space="preserve">
+    <value>SSO session expired. Sign in again.</value>
+  </data>
+  <data name="TunnelFailed" xml:space="preserve">
+    <value>Failed</value>
+  </data>
+  <data name="TunnelMethodSsm" xml:space="preserve">
+    <value>SSM</value>
+  </data>
+  <data name="TunnelMethodSsh" xml:space="preserve">
+    <value>SSH</value>
+  </data>
+  <data name="TunnelToggleFormat" xml:space="preserve">
+    <value>Run {0}</value>
+  </data>
+  <data name="TunnelEditFormat" xml:space="preserve">
+    <value>Edit {0}</value>
+  </data>
+  <data name="TunnelDeleteFormat" xml:space="preserve">
+    <value>Delete {0}</value>
+  </data>
+  <data name="TunnelNewTitle" xml:space="preserve">
+    <value>New tunnel</value>
+  </data>
+  <data name="TunnelEditTitle" xml:space="preserve">
+    <value>Edit tunnel</value>
+  </data>
+  <data name="TunnelSaveButton" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="CancelButton" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="TunnelDeleteTitleFormat" xml:space="preserve">
+    <value>Delete {0}?</value>
+  </data>
+  <data name="TunnelDeleteText" xml:space="preserve">
+    <value>The preset is removed. This can't be undone.</value>
+  </data>
+  <data name="TunnelDeleteRunningText" xml:space="preserve">
+    <value>The tunnel stops and the preset is removed. This can't be undone.</value>
+  </data>
+  <data name="TunnelDeleteButton" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="TunnelInvalidFormat" xml:space="preserve">
+    <value>Check the {0} field.</value>
+  </data>
+  <data name="TunnelStartFailedFormat" xml:space="preserve">
+    <value>Couldn't start {0}.</value>
+  </data>
+  <data name="TunnelNameBox.Header" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="TunnelNameBox.PlaceholderText" xml:space="preserve">
+    <value>Prod database</value>
+  </data>
+  <data name="TunnelHostBox.Header" xml:space="preserve">
+    <value>Through host</value>
+  </data>
+  <data name="TunnelHostBox.PlaceholderText" xml:space="preserve">
+    <value>Choose a host</value>
+  </data>
+  <data name="TunnelMethodBox.Header" xml:space="preserve">
+    <value>Method</value>
+  </data>
+  <data name="TunnelLocalPortBox.Header" xml:space="preserve">
+    <value>Local port</value>
+  </data>
+  <data name="TunnelRemoteHostBox.Header" xml:space="preserve">
+    <value>Remote host</value>
+  </data>
+  <data name="TunnelRemoteHostBox.PlaceholderText" xml:space="preserve">
+    <value>Empty: the host itself</value>
+  </data>
+  <data name="TunnelRemotePortBox.Header" xml:space="preserve">
+    <value>Remote port</value>
+  </data>
+  <data name="TunnelAutoReconnectBox.Content" xml:space="preserve">
+    <value>Reconnect automatically</value>
+  </data>
+  <data name="TunnelStartOnLaunchBox.Content" xml:space="preserve">
+    <value>Start when Ferry starts</value>
+  </data>
+  <data name="TunnelPortTakenFormat" xml:space="preserve">
+    <value>Port is in use by {0} (PID {1}). The tunnel can't start until it's free.</value>
+  </data>
+  <data name="TunnelNameRequired" xml:space="preserve">
+    <value>Enter a name.</value>
+  </data>
+  <data name="TunnelHostRequired" xml:space="preserve">
+    <value>Choose a host.</value>
+  </data>
+  <data name="TunnelMethodInvalid" xml:space="preserve">
+    <value>SSM works only with EC2 hosts.</value>
+  </data>
+  <data name="TunnelLocalPortInvalid" xml:space="preserve">
+    <value>Enter a local port from 1 to 65535.</value>
+  </data>
+  <data name="TunnelRemotePortInvalid" xml:space="preserve">
+    <value>Enter a remote port from 1 to 65535.</value>
+  </data>
+  <data name="ActiveTunnelsHeader.Text" xml:space="preserve">
+    <value>Active tunnels</value>
+  </data>
+  <data name="ManageTunnelsLink.Content" xml:space="preserve">
+    <value>Manage</value>
+  </data>
+  <data name="NotifyTunnelFailedFormat" xml:space="preserve">
+    <value>Tunnel {0} failed</value>
+  </data>
+  <data name="NotifyTunnelReconnectedFormat" xml:space="preserve">
+    <value>Tunnel {0} reconnected</value>
+  </data>
+  <data name="NotifyOpenTunnels" xml:space="preserve">
+    <value>Open tunnels</value>
+  </data>
+  <data name="NotifySsoExpiringFormat" xml:space="preserve">
+    <value>SSO session for {0} expires soon</value>
+  </data>
+  <data name="NotifySsoExpiringText" xml:space="preserve">
+    <value>About {0} min left. Sign in to keep tunnels and refresh working.</value>
+  </data>
+  <data name="NotifySignIn" xml:space="preserve">
+    <value>Sign in</value>
   </data>
 </root>

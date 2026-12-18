@@ -9,10 +9,13 @@ namespace Ferry.App.ViewModels;
 internal sealed partial class SettingsViewModel : ObservableObject
 {
     private readonly CoreBridge _core;
+    private readonly HotkeyService _hotkey;
 
-    public SettingsViewModel(CoreBridge core)
+    public SettingsViewModel(CoreBridge core, HotkeyService hotkey)
     {
         _core = core;
+        _hotkey = hotkey;
+        UpdateHotkeyState();
         _launchAtLogin = Startup.IsEnabled;
         _refreshOnOpen = core.Setting(Settings.RefreshOnOpen) != "false";
         _resolveOnDemand = core.Setting(Settings.SshResolveOnDemand) == "true";
@@ -49,6 +52,72 @@ internal sealed partial class SettingsViewModel : ObservableObject
         {
             if (SetProperty(ref _refreshOnOpen, value)) Save(Settings.RefreshOnOpen, value ? "true" : "false");
         }
+    }
+
+    // Quick Search shortcut (issue #28)
+
+    private bool _isRecording;
+    /// True while the shortcut button waits for a key combination; the global hotkey is off meanwhile.
+    public bool IsRecording
+    {
+        get => _isRecording;
+        private set
+        {
+            if (SetProperty(ref _isRecording, value)) OnPropertyChanged(nameof(HotkeyText));
+        }
+    }
+
+    public string HotkeyText => IsRecording ? Strings.Get("HotkeyRecordingText") : _hotkey.Current.ToString();
+
+    private string? _hotkeyError;
+    /// Set when Windows refused the shortcut (another app owns it); null hides the warning.
+    public string? HotkeyError
+    {
+        get => _hotkeyError;
+        private set
+        {
+            if (SetProperty(ref _hotkeyError, value)) OnPropertyChanged(nameof(HasHotkeyError));
+        }
+    }
+    public bool HasHotkeyError => HotkeyError is not null;
+
+    public void BeginRecording()
+    {
+        _hotkey.Suspend();
+        IsRecording = true;
+    }
+
+    /// One key press while recording. Returns false to keep recording (a lone modifier or an unsupported key).
+    public bool Record(HotkeyModifiers modifiers, uint vk)
+    {
+        if (Hotkey.Create(modifiers, vk) is not { } key) return false;
+        IsRecording = false;
+        if (_hotkey.Register(key)) Save(Settings.QuickSearchHotkey, key.ToString());
+        UpdateHotkeyState(key);
+        return true;
+    }
+
+    public void CancelRecording()
+    {
+        if (!IsRecording) return;
+        IsRecording = false;
+        _hotkey.Resume();
+        UpdateHotkeyState();
+    }
+
+    public void ResetHotkey()
+    {
+        IsRecording = false;
+        if (_hotkey.Register(Hotkey.Default)) Save(Settings.QuickSearchHotkey, Hotkey.Default.ToString());
+        UpdateHotkeyState(Hotkey.Default);
+    }
+
+    /// `wanted` is the shortcut just asked for; when Windows refused it, the previous one stays active.
+    private void UpdateHotkeyState(Hotkey? wanted = null)
+    {
+        var refused = wanted is { } w && w != _hotkey.Current ? w : _hotkey.IsRegistered ? (Hotkey?)null : _hotkey.Current;
+        HotkeyError = refused is { } r ? string.Format(Strings.Get("HotkeyTakenFormat"), r) : null;
+        OnPropertyChanged(nameof(HotkeyText));
     }
 
     // AWS

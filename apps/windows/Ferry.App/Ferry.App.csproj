@@ -16,6 +16,8 @@
     <WindowsPackageType>None</WindowsPackageType>
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- CsWin32 P/Invoke (RegisterHotKey, window subclassing) uses pointers. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <!-- shortcut: no ApplicationIcon until design/app-icon has ferry.ico (issue #7); add <ApplicationIcon> then. -->
   </PropertyGroup>
 
@@ -27,6 +29,8 @@
     <PackageReference Include="H.NotifyIcon.WinUI" Version="2.3.2" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageReference Include="FluentIcons.WinUI" Version="2.2.345" />
+    <!-- Source generator for the Win32 calls in NativeMethods.txt; nothing ships at runtime. -->
+    <PackageReference Include="Microsoft.Windows.CsWin32" Version="0.3.374" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>

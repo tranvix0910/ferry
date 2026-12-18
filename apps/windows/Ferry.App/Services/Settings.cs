@@ -14,6 +14,8 @@ internal static class Settings
     public const string ExcludedProfiles = "aws.excluded_profiles";
     /// "false" skips the refresh when the flyout opens.
     public const string RefreshOnOpen = "windows.refresh_on_open";
+    /// Quick Search shortcut as Hotkey.ToString(), e.g. "Ctrl+Alt+Space". Unset = Hotkey.Default.
+    public const string QuickSearchHotkey = "windows.quick_search_hotkey";
 
     public static HashSet<string> ParseList(string? value) =>
         (value ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToHashSet();

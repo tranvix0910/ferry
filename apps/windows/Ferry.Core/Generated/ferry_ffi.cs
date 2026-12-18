@@ -869,6 +869,24 @@ static class _UniFFILib {
     
     
     
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
 
     static _UniFFILib() {
         _UniFFILib.uniffiCheckContractApiVersion();
@@ -1095,6 +1113,105 @@ static class _UniFFILib {
     public static extern
 #endif
      ulong uniffi_ferry_ffi_fn_method_ferrycore_sso_login(ulong @ptr,RustBuffer @profile
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ulong uniffi_ferry_ffi_fn_method_ferrycore_caller_identity(ulong @ptr,RustBuffer @profile
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ulong uniffi_ferry_ffi_fn_method_ferrycore_describe_regions(ulong @ptr,RustBuffer @profile
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     RustBuffer uniffi_ferry_ffi_fn_method_ferrycore_check_port(ulong @ptr,ushort @port,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     void uniffi_ferry_ffi_fn_method_ferrycore_delete_tunnel(ulong @ptr,RustBuffer @id,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     void uniffi_ferry_ffi_fn_method_ferrycore_on_network_change(ulong @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     RustBuffer uniffi_ferry_ffi_fn_method_ferrycore_save_tunnel(ulong @ptr,RustBuffer @preset,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ulong uniffi_ferry_ffi_fn_method_ferrycore_start_tunnel(ulong @ptr,RustBuffer @id
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ulong uniffi_ferry_ffi_fn_method_ferrycore_stop_tunnel(ulong @ptr,RustBuffer @id
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     RustBuffer uniffi_ferry_ffi_fn_method_ferrycore_tunnels(ulong @ptr,ref UniffiRustCallStatus _uniffi_out_err
     );
 
     #if NET8_0_OR_GREATER
@@ -1831,6 +1948,105 @@ static class _UniFFILib {
     [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+     ushort uniffi_ferry_ffi_checksum_method_ferrycore_caller_identity(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_ferry_ffi_checksum_method_ferrycore_describe_regions(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_ferry_ffi_checksum_method_ferrycore_check_port(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_ferry_ffi_checksum_method_ferrycore_delete_tunnel(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_ferry_ffi_checksum_method_ferrycore_on_network_change(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_ferry_ffi_checksum_method_ferrycore_save_tunnel(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_ferry_ffi_checksum_method_ferrycore_start_tunnel(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_ferry_ffi_checksum_method_ferrycore_stop_tunnel(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_ferry_ffi_checksum_method_ferrycore_tunnels(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
      ushort uniffi_ferry_ffi_checksum_constructor_ferrycore_new(
     );
 
@@ -1928,14 +2144,68 @@ static class _UniFFILib {
         }
         {
             var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_ferrycore_shutdown();
-            if (checksum != 5321) {
-                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_shutdown` checksum `5321`, library returned `{checksum}`");
+            if (checksum != 57185) {
+                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_shutdown` checksum `57185`, library returned `{checksum}`");
             }
         }
         {
             var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_ferrycore_sso_login();
             if (checksum != 61910) {
                 throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_sso_login` checksum `61910`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_ferrycore_caller_identity();
+            if (checksum != 51797) {
+                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_caller_identity` checksum `51797`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_ferrycore_describe_regions();
+            if (checksum != 33569) {
+                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_describe_regions` checksum `33569`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_ferrycore_check_port();
+            if (checksum != 57056) {
+                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_check_port` checksum `57056`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_ferrycore_delete_tunnel();
+            if (checksum != 18735) {
+                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_delete_tunnel` checksum `18735`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_ferrycore_on_network_change();
+            if (checksum != 53753) {
+                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_on_network_change` checksum `53753`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_ferrycore_save_tunnel();
+            if (checksum != 37136) {
+                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_save_tunnel` checksum `37136`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_ferrycore_start_tunnel();
+            if (checksum != 7613) {
+                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_start_tunnel` checksum `7613`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_ferrycore_stop_tunnel();
+            if (checksum != 64983) {
+                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_stop_tunnel` checksum `64983`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_ferrycore_tunnels();
+            if (checksum != 12026) {
+                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_tunnels` checksum `12026`, library returned `{checksum}`");
             }
         }
         {
@@ -2053,6 +2323,32 @@ class FfiConverterInt64: FfiConverter<long, long> {
 
     public override void Write(long value, BigEndianStream stream) {
         stream.WriteLong(value);
+    }
+}
+
+
+
+class FfiConverterBoolean: FfiConverter<bool, sbyte> {
+    public static FfiConverterBoolean INSTANCE = new FfiConverterBoolean();
+
+    public override bool Lift(sbyte value) {
+        return value != 0;
+    }
+
+    public override bool Read(BigEndianStream stream) {
+        return Lift(stream.ReadSByte());
+    }
+
+    public override sbyte Lower(bool value) {
+        return value ? (sbyte)1 : (sbyte)0;
+    }
+
+    public override int AllocationSize(bool value) {
+        return (sbyte)1;
+    }
+
+    public override void Write(bool value, BigEndianStream stream) {
+        stream.WriteSByte(Lower(value));
     }
 }
 
@@ -2413,7 +2709,7 @@ internal interface IFerryCore {
     /// <exception cref="FfiException"></exception>
     string? Setting(string @key);
     /// <summary>
-    /// Waits for an in-flight refresh. Tunnels (v0.2) will stop here too.
+    /// Stops every tunnel and waits for an in-flight refresh. Call before quitting.
     /// </summary>
     Task Shutdown();
     /// <summary>
@@ -2421,6 +2717,45 @@ internal interface IFerryCore {
     /// </summary>
     /// <exception cref="FfiException"></exception>
     Task SsoLogin(string @profile);
+    /// <summary>
+    /// `sts:GetCallerIdentity` for the profile.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    Task<AccountInfo> CallerIdentity(string @profile);
+    /// <summary>
+    /// Regions enabled for the profile's account (`ec2:DescribeRegions`), for the Settings region picker.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    Task<string[]> DescribeRegions(string @profile);
+    /// <summary>
+    /// Who holds 127.0.0.1:`port`, if anyone (pid 0 and empty name when the OS does not say).
+    /// </summary>
+    PortOwner? CheckPort(ushort @port);
+    /// <summary>
+    /// Deletes the preset and stops its tunnel (waits up to 3 s for the child).
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    void DeleteTunnel(string @id);
+    /// <summary>
+    /// Wake or network change: probe running tunnels once and retry waiting ones now.
+    /// </summary>
+    void OnNetworkChange();
+    /// <summary>
+    /// Validates and saves; an empty `id` creates a new preset. Returns the saved preset.
+    /// Takes effect on the next start of a running tunnel.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    TunnelPreset SaveTunnel(TunnelPreset @preset);
+    /// <summary>
+    /// Starts the tunnel. A busy local port fails with `PortInUse` before anything spawns.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    Task StartTunnel(string @id);
+    Task StopTunnel(string @id);
+    /// <summary>
+    /// Saved presets with their live status, sorted by name.
+    /// </summary>
+    TunnelView[] Tunnels();
 }
 internal class FerryCore : IFerryCore, IDisposable {
     protected ulong pointer;
@@ -2690,7 +3025,7 @@ internal class FerryCore : IFerryCore, IDisposable {
     
     
     /// <summary>
-    /// Waits for an in-flight refresh. Tunnels (v0.2) will stop here too.
+    /// Stops every tunnel and waits for an in-flight refresh. Call before quitting.
     /// </summary>
     public async Task Shutdown() {await _UniFFIAsync.UniffiRustCallAsync(
         // Get rust future
@@ -2731,6 +3066,155 @@ internal class FerryCore : IFerryCore, IDisposable {
     );
     }
     
+    /// <summary>
+    /// `sts:GetCallerIdentity` for the profile.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    public async Task<AccountInfo> CallerIdentity(string @profile) {
+    return await _UniFFIAsync.UniffiRustCallAsync(
+        // Get rust future
+        CallWithPointer(thisPtr => {
+            return _UniFFILib.uniffi_ferry_ffi_fn_method_ferrycore_caller_identity(thisPtr, FfiConverterString.INSTANCE.Lower(@profile));
+        }),
+        // Poll
+        (ulong future, IntPtr continuation, ulong data) => _UniFFILib.ffi_ferry_ffi_rust_future_poll_rust_buffer(future, continuation, data),
+        // Complete
+        (ulong future, ref UniffiRustCallStatus status) => {
+            return _UniFFILib.ffi_ferry_ffi_rust_future_complete_rust_buffer(future, ref status);
+        },
+        // Free
+        (ulong future) => _UniFFILib.ffi_ferry_ffi_rust_future_free_rust_buffer(future),
+        // Lift
+        (result) => FfiConverterTypeAccountInfo.INSTANCE.Lift(result),
+        // Error
+        FfiConverterTypeFfiError.INSTANCE
+    );
+    }
+    
+    /// <summary>
+    /// Regions enabled for the profile's account (`ec2:DescribeRegions`), for the Settings region picker.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    public async Task<string[]> DescribeRegions(string @profile) {
+    return await _UniFFIAsync.UniffiRustCallAsync(
+        // Get rust future
+        CallWithPointer(thisPtr => {
+            return _UniFFILib.uniffi_ferry_ffi_fn_method_ferrycore_describe_regions(thisPtr, FfiConverterString.INSTANCE.Lower(@profile));
+        }),
+        // Poll
+        (ulong future, IntPtr continuation, ulong data) => _UniFFILib.ffi_ferry_ffi_rust_future_poll_rust_buffer(future, continuation, data),
+        // Complete
+        (ulong future, ref UniffiRustCallStatus status) => {
+            return _UniFFILib.ffi_ferry_ffi_rust_future_complete_rust_buffer(future, ref status);
+        },
+        // Free
+        (ulong future) => _UniFFILib.ffi_ferry_ffi_rust_future_free_rust_buffer(future),
+        // Lift
+        (result) => FfiConverterSequenceString.INSTANCE.Lift(result),
+        // Error
+        FfiConverterTypeFfiError.INSTANCE
+    );
+    }
+    
+    /// <summary>
+    /// Who holds 127.0.0.1:`port`, if anyone (pid 0 and empty name when the OS does not say).
+    /// </summary>
+    public PortOwner? CheckPort(ushort @port) {
+        return CallWithPointer(thisPtr => FfiConverterOptionalTypePortOwner.INSTANCE.Lift(
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_ferry_ffi_fn_method_ferrycore_check_port(thisPtr, FfiConverterUInt16.INSTANCE.Lower(@port), ref _status)
+)));
+    }
+    
+    
+    /// <summary>
+    /// Deletes the preset and stops its tunnel (waits up to 3 s for the child).
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    public void DeleteTunnel(string @id) {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCallWithError(FfiConverterTypeFfiError.INSTANCE, (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_ferry_ffi_fn_method_ferrycore_delete_tunnel(thisPtr, FfiConverterString.INSTANCE.Lower(@id), ref _status)
+));
+    }
+    
+    
+    
+    /// <summary>
+    /// Wake or network change: probe running tunnels once and retry waiting ones now.
+    /// </summary>
+    public void OnNetworkChange() {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_ferry_ffi_fn_method_ferrycore_on_network_change(thisPtr,  ref _status)
+));
+    }
+    
+    
+    
+    /// <summary>
+    /// Validates and saves; an empty `id` creates a new preset. Returns the saved preset.
+    /// Takes effect on the next start of a running tunnel.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    public TunnelPreset SaveTunnel(TunnelPreset @preset) {
+        return CallWithPointer(thisPtr => FfiConverterTypeTunnelPreset.INSTANCE.Lift(
+    _UniffiHelpers.RustCallWithError(FfiConverterTypeFfiError.INSTANCE, (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_ferry_ffi_fn_method_ferrycore_save_tunnel(thisPtr, FfiConverterTypeTunnelPreset.INSTANCE.Lower(@preset), ref _status)
+)));
+    }
+    
+    
+    /// <summary>
+    /// Starts the tunnel. A busy local port fails with `PortInUse` before anything spawns.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    public async Task StartTunnel(string @id) {await _UniFFIAsync.UniffiRustCallAsync(
+        // Get rust future
+        CallWithPointer(thisPtr => {
+            return _UniFFILib.uniffi_ferry_ffi_fn_method_ferrycore_start_tunnel(thisPtr, FfiConverterString.INSTANCE.Lower(@id));
+        }),
+        // Poll
+        (ulong future, IntPtr continuation, ulong data) => _UniFFILib.ffi_ferry_ffi_rust_future_poll_void(future, continuation, data),
+        // Complete
+        (ulong future, ref UniffiRustCallStatus status) => {_UniFFILib.ffi_ferry_ffi_rust_future_complete_void(future, ref status);
+        },
+        // Free
+        (ulong future) => _UniFFILib.ffi_ferry_ffi_rust_future_free_void(future),
+        // Error
+        FfiConverterTypeFfiError.INSTANCE
+    );
+    }
+    
+    public async Task StopTunnel(string @id) {await _UniFFIAsync.UniffiRustCallAsync(
+        // Get rust future
+        CallWithPointer(thisPtr => {
+            return _UniFFILib.uniffi_ferry_ffi_fn_method_ferrycore_stop_tunnel(thisPtr, FfiConverterString.INSTANCE.Lower(@id));
+        }),
+        // Poll
+        (ulong future, IntPtr continuation, ulong data) => _UniFFILib.ffi_ferry_ffi_rust_future_poll_void(future, continuation, data),
+        // Complete
+        (ulong future, ref UniffiRustCallStatus status) => {_UniFFILib.ffi_ferry_ffi_rust_future_complete_void(future, ref status);
+        },
+        // Free
+        (ulong future) => _UniFFILib.ffi_ferry_ffi_rust_future_free_void(future),
+        // Error
+        NullCallStatusErrorHandler.INSTANCE
+        
+    );
+    }
+    
+    /// <summary>
+    /// Saved presets with their live status, sorted by name.
+    /// </summary>
+    public TunnelView[] Tunnels() {
+        return CallWithPointer(thisPtr => FfiConverterSequenceTypeTunnelView.INSTANCE.Lift(
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_ferry_ffi_fn_method_ferrycore_tunnels(thisPtr,  ref _status)
+)));
+    }
+    
+    
 
     
 }
@@ -2756,6 +3240,36 @@ class FfiConverterTypeFerryCore: FfiConverter<FerryCore, ulong> {
 
     public override void Write(FerryCore value, BigEndianStream stream) {
         stream.WriteULong(Lower(value));
+    }
+}
+
+
+
+internal record AccountInfo (
+    string AccountId, 
+    string Arn
+) {
+}
+
+class FfiConverterTypeAccountInfo: FfiConverterRustBuffer<AccountInfo> {
+    public static FfiConverterTypeAccountInfo INSTANCE = new FfiConverterTypeAccountInfo();
+
+    public override AccountInfo Read(BigEndianStream stream) {
+        return new AccountInfo(
+            AccountId: FfiConverterString.INSTANCE.Read(stream),
+            Arn: FfiConverterString.INSTANCE.Read(stream)
+        );
+    }
+
+    public override int AllocationSize(AccountInfo value) {
+        return 0
+            + FfiConverterString.INSTANCE.AllocationSize(value.AccountId)
+            + FfiConverterString.INSTANCE.AllocationSize(value.Arn);
+    }
+
+    public override void Write(AccountInfo value, BigEndianStream stream) {
+            FfiConverterString.INSTANCE.Write(value.AccountId, stream);
+            FfiConverterString.INSTANCE.Write(value.Arn, stream);
     }
 }
 
@@ -2986,6 +3500,36 @@ class FfiConverterTypeHostSummary: FfiConverterRustBuffer<HostSummary> {
 
 
 
+internal record PortOwner (
+    uint Pid, 
+    string Name
+) {
+}
+
+class FfiConverterTypePortOwner: FfiConverterRustBuffer<PortOwner> {
+    public static FfiConverterTypePortOwner INSTANCE = new FfiConverterTypePortOwner();
+
+    public override PortOwner Read(BigEndianStream stream) {
+        return new PortOwner(
+            Pid: FfiConverterUInt32.INSTANCE.Read(stream),
+            Name: FfiConverterString.INSTANCE.Read(stream)
+        );
+    }
+
+    public override int AllocationSize(PortOwner value) {
+        return 0
+            + FfiConverterUInt32.INSTANCE.AllocationSize(value.Pid)
+            + FfiConverterString.INSTANCE.AllocationSize(value.Name);
+    }
+
+    public override void Write(PortOwner value, BigEndianStream stream) {
+            FfiConverterUInt32.INSTANCE.Write(value.Pid, stream);
+            FfiConverterString.INSTANCE.Write(value.Name, stream);
+    }
+}
+
+
+
 internal record ScanSummary (
     uint HostCount, 
     SourceStatus[] Sources
@@ -3080,6 +3624,94 @@ class FfiConverterTypeTag: FfiConverterRustBuffer<Tag> {
 
 
 
+internal record TunnelPreset (
+    string Id, 
+    string Name, 
+    string ViaHostId, 
+    TunnelMethod Method, 
+    ushort LocalPort, 
+    string? RemoteHost, 
+    ushort RemotePort, 
+    bool AutoReconnect, 
+    bool StartOnLaunch
+) {
+}
+
+class FfiConverterTypeTunnelPreset: FfiConverterRustBuffer<TunnelPreset> {
+    public static FfiConverterTypeTunnelPreset INSTANCE = new FfiConverterTypeTunnelPreset();
+
+    public override TunnelPreset Read(BigEndianStream stream) {
+        return new TunnelPreset(
+            Id: FfiConverterString.INSTANCE.Read(stream),
+            Name: FfiConverterString.INSTANCE.Read(stream),
+            ViaHostId: FfiConverterString.INSTANCE.Read(stream),
+            Method: FfiConverterTypeTunnelMethod.INSTANCE.Read(stream),
+            LocalPort: FfiConverterUInt16.INSTANCE.Read(stream),
+            RemoteHost: FfiConverterOptionalString.INSTANCE.Read(stream),
+            RemotePort: FfiConverterUInt16.INSTANCE.Read(stream),
+            AutoReconnect: FfiConverterBoolean.INSTANCE.Read(stream),
+            StartOnLaunch: FfiConverterBoolean.INSTANCE.Read(stream)
+        );
+    }
+
+    public override int AllocationSize(TunnelPreset value) {
+        return 0
+            + FfiConverterString.INSTANCE.AllocationSize(value.Id)
+            + FfiConverterString.INSTANCE.AllocationSize(value.Name)
+            + FfiConverterString.INSTANCE.AllocationSize(value.ViaHostId)
+            + FfiConverterTypeTunnelMethod.INSTANCE.AllocationSize(value.Method)
+            + FfiConverterUInt16.INSTANCE.AllocationSize(value.LocalPort)
+            + FfiConverterOptionalString.INSTANCE.AllocationSize(value.RemoteHost)
+            + FfiConverterUInt16.INSTANCE.AllocationSize(value.RemotePort)
+            + FfiConverterBoolean.INSTANCE.AllocationSize(value.AutoReconnect)
+            + FfiConverterBoolean.INSTANCE.AllocationSize(value.StartOnLaunch);
+    }
+
+    public override void Write(TunnelPreset value, BigEndianStream stream) {
+            FfiConverterString.INSTANCE.Write(value.Id, stream);
+            FfiConverterString.INSTANCE.Write(value.Name, stream);
+            FfiConverterString.INSTANCE.Write(value.ViaHostId, stream);
+            FfiConverterTypeTunnelMethod.INSTANCE.Write(value.Method, stream);
+            FfiConverterUInt16.INSTANCE.Write(value.LocalPort, stream);
+            FfiConverterOptionalString.INSTANCE.Write(value.RemoteHost, stream);
+            FfiConverterUInt16.INSTANCE.Write(value.RemotePort, stream);
+            FfiConverterBoolean.INSTANCE.Write(value.AutoReconnect, stream);
+            FfiConverterBoolean.INSTANCE.Write(value.StartOnLaunch, stream);
+    }
+}
+
+
+
+internal record TunnelView (
+    TunnelPreset Preset, 
+    TunnelStatus Status
+) {
+}
+
+class FfiConverterTypeTunnelView: FfiConverterRustBuffer<TunnelView> {
+    public static FfiConverterTypeTunnelView INSTANCE = new FfiConverterTypeTunnelView();
+
+    public override TunnelView Read(BigEndianStream stream) {
+        return new TunnelView(
+            Preset: FfiConverterTypeTunnelPreset.INSTANCE.Read(stream),
+            Status: FfiConverterTypeTunnelStatus.INSTANCE.Read(stream)
+        );
+    }
+
+    public override int AllocationSize(TunnelView value) {
+        return 0
+            + FfiConverterTypeTunnelPreset.INSTANCE.AllocationSize(value.Preset)
+            + FfiConverterTypeTunnelStatus.INSTANCE.AllocationSize(value.Status);
+    }
+
+    public override void Write(TunnelView value, BigEndianStream stream) {
+            FfiConverterTypeTunnelPreset.INSTANCE.Write(value.Preset, stream);
+            FfiConverterTypeTunnelStatus.INSTANCE.Write(value.Status, stream);
+    }
+}
+
+
+
 
 
 internal enum ConnectMethod: int {
@@ -3142,6 +3774,21 @@ internal record CoreEvent {
         ErrorInfo ErrorValue
     ) : CoreEvent {}
     
+    /// <summary>
+    /// A tunnel's status changed.
+    /// </summary>
+    public record TunnelChanged (
+        TunnelView View
+    ) : CoreEvent {}
+    
+    /// <summary>
+    /// An SSO token expires within 15 minutes; sent once per token.
+    /// </summary>
+    public record SsoExpiring (
+        string Profile,
+        uint MinutesLeft
+    ) : CoreEvent {}
+    
 
     
 }
@@ -3165,6 +3812,15 @@ class FfiConverterTypeCoreEvent : FfiConverterRustBuffer<CoreEvent>{
                     FfiConverterString.INSTANCE.Read(stream),
                     FfiConverterTypeErrorInfo.INSTANCE.Read(stream)
                 );
+            case 4:
+                return new CoreEvent.TunnelChanged(
+                    FfiConverterTypeTunnelView.INSTANCE.Read(stream)
+                );
+            case 5:
+                return new CoreEvent.SsoExpiring(
+                    FfiConverterString.INSTANCE.Read(stream),
+                    FfiConverterUInt32.INSTANCE.Read(stream)
+                );
             default:
                 throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypeCoreEvent.Read()", value));
         }
@@ -3182,6 +3838,13 @@ class FfiConverterTypeCoreEvent : FfiConverterRustBuffer<CoreEvent>{
                 return 4
                     + FfiConverterString.INSTANCE.AllocationSize(variant_value.Source)
                     + FfiConverterTypeErrorInfo.INSTANCE.AllocationSize(variant_value.ErrorValue);
+            case CoreEvent.TunnelChanged variant_value:
+                return 4
+                    + FfiConverterTypeTunnelView.INSTANCE.AllocationSize(variant_value.View);
+            case CoreEvent.SsoExpiring variant_value:
+                return 4
+                    + FfiConverterString.INSTANCE.AllocationSize(variant_value.Profile)
+                    + FfiConverterUInt32.INSTANCE.AllocationSize(variant_value.MinutesLeft);
             default:
                 throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypeCoreEvent.AllocationSize()", value));
         }
@@ -3201,6 +3864,15 @@ class FfiConverterTypeCoreEvent : FfiConverterRustBuffer<CoreEvent>{
                 stream.WriteInt(3);
                 FfiConverterString.INSTANCE.Write(variant_value.Source, stream);
                 FfiConverterTypeErrorInfo.INSTANCE.Write(variant_value.ErrorValue, stream);
+                break;
+            case CoreEvent.TunnelChanged variant_value:
+                stream.WriteInt(4);
+                FfiConverterTypeTunnelView.INSTANCE.Write(variant_value.View, stream);
+                break;
+            case CoreEvent.SsoExpiring variant_value:
+                stream.WriteInt(5);
+                FfiConverterString.INSTANCE.Write(variant_value.Profile, stream);
+                FfiConverterUInt32.INSTANCE.Write(variant_value.MinutesLeft, stream);
                 break;
             default:
                 throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypeCoreEvent.Write()", value));
@@ -3362,6 +4034,33 @@ internal class FfiException: UniffiException {
         }
     }
     
+    /// <summary>
+    /// `pid` 0 and empty `by` when the OS does not say who holds the port.
+    /// </summary>
+    
+    public class PortInUse : FfiException {
+        // Members
+        public ushort @port;
+        public string @by;
+        public uint @pid;
+
+        // Constructor
+        public PortInUse(
+                ushort @port, 
+                string @by, 
+                uint @pid) : base(
+                "@port" + "=" + @port+ ", " +
+                "@by" + "=" + @by+ ", " +
+                "@pid" + "=" + @pid) {
+
+            this.@port = @port;
+
+            this.@by = @by;
+
+            this.@pid = @pid;
+        }
+    }
+    
 
     
 }
@@ -3401,6 +4100,11 @@ class FfiConverterTypeFfiError : FfiConverterRustBuffer<FfiException>, CallStatu
             case 9:
                 return new FfiException.Io(
                     FfiConverterString.INSTANCE.Read(stream));
+            case 10:
+                return new FfiException.PortInUse(
+                    FfiConverterUInt16.INSTANCE.Read(stream),
+                    FfiConverterString.INSTANCE.Read(stream),
+                    FfiConverterUInt32.INSTANCE.Read(stream));
             default:
                 throw new InternalException(String.Format("invalid error value '{0}' in FfiConverterTypeFfiError.Read()", value));
         }
@@ -3446,6 +4150,12 @@ class FfiConverterTypeFfiError : FfiConverterRustBuffer<FfiException>, CallStatu
             case FfiException.Io variant_value:
                 return 4
                     + FfiConverterString.INSTANCE.AllocationSize(variant_value.@message);
+
+            case FfiException.PortInUse variant_value:
+                return 4
+                    + FfiConverterUInt16.INSTANCE.AllocationSize(variant_value.@port)
+                    + FfiConverterString.INSTANCE.AllocationSize(variant_value.@by)
+                    + FfiConverterUInt32.INSTANCE.AllocationSize(variant_value.@pid);
             default:
                 throw new InternalException(String.Format("invalid error value '{0}' in FfiConverterTypeFfiError.AllocationSize()", value));
         }
@@ -3490,6 +4200,12 @@ class FfiConverterTypeFfiError : FfiConverterRustBuffer<FfiException>, CallStatu
             case FfiException.Io variant_value:
                 stream.WriteInt(9);
                 FfiConverterString.INSTANCE.Write(variant_value.@message, stream);
+                break;
+            case FfiException.PortInUse variant_value:
+                stream.WriteInt(10);
+                FfiConverterUInt16.INSTANCE.Write(variant_value.@port, stream);
+                FfiConverterString.INSTANCE.Write(variant_value.@by, stream);
+                FfiConverterUInt32.INSTANCE.Write(variant_value.@pid, stream);
                 break;
             default:
                 throw new InternalException(String.Format("invalid error value '{0}' in FfiConverterTypeFfiError.Write()", value));
@@ -3830,6 +4546,155 @@ class FfiConverterTypeSsmStatus: FfiConverterRustBuffer<SsmStatus> {
 
 
 
+
+internal enum TunnelMethod: int {
+    Ssm,
+    Ssh
+}
+
+class FfiConverterTypeTunnelMethod: FfiConverterRustBuffer<TunnelMethod> {
+    public static FfiConverterTypeTunnelMethod INSTANCE = new FfiConverterTypeTunnelMethod();
+
+    public override TunnelMethod Read(BigEndianStream stream) {
+        var value = stream.ReadInt();
+        switch (value) {
+            case 1: return TunnelMethod.Ssm;
+            case 2: return TunnelMethod.Ssh;
+            default: throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypeTunnelMethod.Read()", value));
+        }
+    }
+
+    public override int AllocationSize(TunnelMethod value) {
+        return 4;
+    }
+
+    public override void Write(TunnelMethod value, BigEndianStream stream) {
+        switch (value) {
+            case TunnelMethod.Ssm: stream.WriteInt(1); break;
+            case TunnelMethod.Ssh: stream.WriteInt(2); break;
+            default: throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypeTunnelMethod.Write()", value));
+        }
+    }
+}
+
+
+
+
+
+
+
+internal record TunnelStatus {
+    
+    public record Stopped: TunnelStatus {}
+    
+    
+    public record Starting: TunnelStatus {}
+    
+    
+    public record Up (
+        long SinceUnix
+    ) : TunnelStatus {}
+    
+    public record Reconnecting (
+        uint Attempt,
+        uint NextInSecs
+    ) : TunnelStatus {}
+    
+    public record Failed (
+        string Kind,
+        string Detail
+    ) : TunnelStatus {}
+    
+
+    
+}
+
+class FfiConverterTypeTunnelStatus : FfiConverterRustBuffer<TunnelStatus>{
+    public static FfiConverterRustBuffer<TunnelStatus> INSTANCE = new FfiConverterTypeTunnelStatus();
+
+    public override TunnelStatus Read(BigEndianStream stream) {
+        var value = stream.ReadInt();
+        switch (value) {
+            case 1:
+                return new TunnelStatus.Stopped(
+                );
+            case 2:
+                return new TunnelStatus.Starting(
+                );
+            case 3:
+                return new TunnelStatus.Up(
+                    FfiConverterInt64.INSTANCE.Read(stream)
+                );
+            case 4:
+                return new TunnelStatus.Reconnecting(
+                    FfiConverterUInt32.INSTANCE.Read(stream),
+                    FfiConverterUInt32.INSTANCE.Read(stream)
+                );
+            case 5:
+                return new TunnelStatus.Failed(
+                    FfiConverterString.INSTANCE.Read(stream),
+                    FfiConverterString.INSTANCE.Read(stream)
+                );
+            default:
+                throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypeTunnelStatus.Read()", value));
+        }
+    }
+
+    public override int AllocationSize(TunnelStatus value) {
+        switch (value) {
+            case TunnelStatus.Stopped variant_value:
+                return 4;
+            case TunnelStatus.Starting variant_value:
+                return 4;
+            case TunnelStatus.Up variant_value:
+                return 4
+                    + FfiConverterInt64.INSTANCE.AllocationSize(variant_value.SinceUnix);
+            case TunnelStatus.Reconnecting variant_value:
+                return 4
+                    + FfiConverterUInt32.INSTANCE.AllocationSize(variant_value.Attempt)
+                    + FfiConverterUInt32.INSTANCE.AllocationSize(variant_value.NextInSecs);
+            case TunnelStatus.Failed variant_value:
+                return 4
+                    + FfiConverterString.INSTANCE.AllocationSize(variant_value.Kind)
+                    + FfiConverterString.INSTANCE.AllocationSize(variant_value.Detail);
+            default:
+                throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypeTunnelStatus.AllocationSize()", value));
+        }
+    }
+
+    public override void Write(TunnelStatus value, BigEndianStream stream) {
+        switch (value) {
+            case TunnelStatus.Stopped variant_value:
+                stream.WriteInt(1);
+                break;
+            case TunnelStatus.Starting variant_value:
+                stream.WriteInt(2);
+                break;
+            case TunnelStatus.Up variant_value:
+                stream.WriteInt(3);
+                FfiConverterInt64.INSTANCE.Write(variant_value.SinceUnix, stream);
+                break;
+            case TunnelStatus.Reconnecting variant_value:
+                stream.WriteInt(4);
+                FfiConverterUInt32.INSTANCE.Write(variant_value.Attempt, stream);
+                FfiConverterUInt32.INSTANCE.Write(variant_value.NextInSecs, stream);
+                break;
+            case TunnelStatus.Failed variant_value:
+                stream.WriteInt(5);
+                FfiConverterString.INSTANCE.Write(variant_value.Kind, stream);
+                FfiConverterString.INSTANCE.Write(variant_value.Detail, stream);
+                break;
+            default:
+                throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypeTunnelStatus.Write()", value));
+        }
+    }
+}
+
+
+
+
+
+
 class FfiConverterOptionalUInt16: FfiConverterRustBuffer<ushort?> {
     public static FfiConverterOptionalUInt16 INSTANCE = new FfiConverterOptionalUInt16();
 
@@ -3947,6 +4812,37 @@ class FfiConverterOptionalTypeHostDetail: FfiConverterRustBuffer<HostDetail?> {
         } else {
             stream.WriteByte(1);
             FfiConverterTypeHostDetail.INSTANCE.Write((HostDetail)value, stream);
+        }
+    }
+}
+
+
+
+
+class FfiConverterOptionalTypePortOwner: FfiConverterRustBuffer<PortOwner?> {
+    public static FfiConverterOptionalTypePortOwner INSTANCE = new FfiConverterOptionalTypePortOwner();
+
+    public override PortOwner? Read(BigEndianStream stream) {
+        if (stream.ReadByte() == 0) {
+            return null;
+        }
+        return FfiConverterTypePortOwner.INSTANCE.Read(stream);
+    }
+
+    public override int AllocationSize(PortOwner? value) {
+        if (value == null) {
+            return 1;
+        } else {
+            return 1 + FfiConverterTypePortOwner.INSTANCE.AllocationSize((PortOwner)value);
+        }
+    }
+
+    public override void Write(PortOwner? value, BigEndianStream stream) {
+        if (value == null) {
+            stream.WriteByte(0);
+        } else {
+            stream.WriteByte(1);
+            FfiConverterTypePortOwner.INSTANCE.Write((PortOwner)value, stream);
         }
     }
 }
@@ -4208,6 +5104,52 @@ class FfiConverterSequenceTypeTag: FfiConverterRustBuffer<Tag[]> {
 
         stream.WriteInt(value.Length);
         var writerFn = FfiConverterTypeTag.INSTANCE.Write;
+        value.ForEach(item => writerFn(item, stream));
+    }
+}
+
+
+
+
+class FfiConverterSequenceTypeTunnelView: FfiConverterRustBuffer<TunnelView[]> {
+    public static FfiConverterSequenceTypeTunnelView INSTANCE = new FfiConverterSequenceTypeTunnelView();
+
+    public override TunnelView[]  Read(BigEndianStream stream) {
+        var length = stream.ReadInt();
+        if (length == 0) {
+            return [];
+        }
+
+        var result = new TunnelView[length];
+        var readFn = FfiConverterTypeTunnelView.INSTANCE.Read;
+        for (int i = 0; i < length; i++) {
+            result[i] = readFn(stream);
+        }
+        return result;
+    }
+
+    public override int AllocationSize(TunnelView[]  value) {
+        var sizeForLength = 4;
+
+        // details/1-empty-list-as-default-method-parameter.md
+        if (value == null) {
+            return sizeForLength;
+        }
+
+        var allocationSizeFn = FfiConverterTypeTunnelView.INSTANCE.AllocationSize;
+        var sizeForItems = value.Sum(item => allocationSizeFn(item));
+        return sizeForLength + sizeForItems;
+    }
+
+    public override void Write(TunnelView[] value, BigEndianStream stream) {
+        // details/1-empty-list-as-default-method-parameter.md
+        if (value == null) {
+            stream.WriteInt(0);
+            return;
+        }
+
+        stream.WriteInt(value.Length);
+        var writerFn = FfiConverterTypeTunnelView.INSTANCE.Write;
         value.ForEach(item => writerFn(item, stream));
     }
 }

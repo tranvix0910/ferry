@@ -42,9 +42,13 @@ Done for M0 (#5): the main window shows "Hello, Windows!" from Rust `FerryCore.h
 
 v0.1 (#22, #23): the tray flyout searches hosts (Recent, then EC2 / SSH config groups), shows the SSM status, and connects with Enter (Ctrl+Enter: connect with, Ctrl+C: copy command, Esc: hide). An InfoBar offers "Sign in" when an SSO session expires. Settings (tray menu or the flyout's gear) has General (launch at login via `HKCU\...\Run`, refresh on open), AWS (profiles to scan), SSH (terminal, resolve on demand) and Advanced.
 
+v0.2 (#28, #29): Quick Search opens with Ctrl+Alt+Space from any app (`RegisterHotKey` via CsWin32; rebind under Settings > General) as a centered acrylic window with the flyout's search, and the same keys. The main window (Mica) has a sidebar (All hosts, Recent, Sources per AWS profile and SSH config, with counts), a host table (Name, Kind, Instance / host, Private IP, Region, State, SSM) and a detail pane (source, addresses, tags; Connect, Connect with, Copy command). Keys: Enter, Ctrl+Enter, Ctrl+C, Ctrl+I (details), F5 / Ctrl+R (refresh), Ctrl+F (search), Ctrl+, (settings).
+
+v0.2 (#27, #31): the Tunnels page lists presets with status (icon plus text, uptime) and a toggle each; "New tunnel" and the edit button open a ContentDialog form with a live port check (InfoBar names the process holding the port); delete asks first. The tray flyout shows an Active tunnels section with toggles, and the tray icon switches to the `-active` / `-error` variants for the current taskbar theme. Toasts (AppNotificationManager) report a tunnel that failed or reconnected after retrying (button: Open tunnels) and an SSO session about to expire (button: Sign in). Resume (`PowerManager.SystemSuspendStatusChanged`) and `NetworkInformation.NetworkStatusChanged` call `FerryCore.on_network_change` so tunnels reconnect right away.
+
 ## Notes
 
 - NuGet lock files (`packages.lock.json`) are committed. After changing a package, run `dotnet restore apps/windows/Ferry.sln --force-evaluate` and commit the updated lock files.
-- `Ferry.App.Tests` (xUnit, plain `net8.0`) covers the flyout grouping, keyboard selection and settings logic: `dotnet test apps/windows/Ferry.App.Tests`. It runs on any OS.
+- `Ferry.App.Tests` (xUnit, plain `net8.0`) covers the flyout grouping, keyboard selection, settings, hotkey parsing, main window filter logic, tunnel status/tray/notification rules and the tunnel editor: `dotnet test apps/windows/Ferry.App.Tests`. It runs on any OS.
 - `Ferry.Core` builds on macOS or Linux with any .NET 8+ SDK (`dotnet build apps/windows/Ferry.Core`). `Ferry.App` restores there but needs Windows to compile XAML.
 - `.ico` is still missing (issue #7). Until it lands, the exe has no embedded icon, and the window and tray use the PNGs.
