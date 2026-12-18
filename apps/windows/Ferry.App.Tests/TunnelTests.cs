@@ -20,9 +20,9 @@ public class TunnelInfoTests
 
     [Theory]
     // TrayState is internal, so theory data passes it as an int.
-    [InlineData(false, (int)TrayState.Idle, "tray-dark-theme-32.png")]
-    [InlineData(true, (int)TrayState.Active, "tray-light-theme-active-32.png")]
-    [InlineData(false, (int)TrayState.Error, "tray-dark-theme-error-32.png")]
+    [InlineData(false, (int)TrayState.Idle, "tray-dark-theme.ico")]
+    [InlineData(true, (int)TrayState.Active, "tray-light-theme-active.ico")]
+    [InlineData(false, (int)TrayState.Error, "tray-dark-theme-error.ico")]
     public void TrayIconFileMatchesDesignExports(bool light, int state, string file) =>
         Assert.Equal(file, TunnelInfo.TrayIconFile(light, (TrayState)state));
 

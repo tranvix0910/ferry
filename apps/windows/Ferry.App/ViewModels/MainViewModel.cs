@@ -48,7 +48,8 @@ internal sealed partial class MainViewModel : HostActionsViewModel
             if (!SetProperty(ref _selected, value)) return;
             OnPropertyChanged(nameof(Selected));
             OnPropertyChanged(nameof(HasSelection));
-            Detail = value is null ? null : Core.HostDetail(value.Host.Id) is { } d ? new HostDetailModel(d) : null;
+            Detail = value is null ? null : Core.HostDetail(value.Host.Id) is { } d
+                ? new HostDetailModel(d, value.IsFavorite, HostFilters.PowerActions(d.Summary, IsReadOnly)) : null;
         }
     }
     public bool HasSelection => _selected is not null;
@@ -70,10 +71,11 @@ internal sealed partial class MainViewModel : HostActionsViewModel
     {
         var all = Core.Search("", Limit);
         var recent = Core.RecentHosts(RecentLimit);
-        var sources = HostFilters.Sidebar(all, recent.Length);
-        if (!sources.Select(s => s.Key).SequenceEqual(Sources.Select(s => s.Key)) ||
-            !sources.Select(s => s.Count).SequenceEqual(Sources.Select(s => s.Count)))
-            Sources = sources;
+        var favorites = Core.Favorites();
+        var groups = Core.Groups();
+        var sources = HostFilters.Sidebar(all, recent.Length, favorites, groups);
+        // Records compare by value, so a rename or a count change rebuilds the sidebar.
+        if (!sources.SequenceEqual(Sources)) Sources = sources;
         // The source vanished (profile removed): fall back to All hosts. The setter reloads.
         if (sources.All(s => s.Key != SourceKey))
         {
@@ -82,11 +84,12 @@ internal sealed partial class MainViewModel : HostActionsViewModel
         }
 
         var ranked = Query.Length > 0;
-        var rows = HostFilters.Apply(SourceKey, ranked ? Core.Search(Query, Limit) : all, recent, ranked);
+        var rows = HostFilters.Apply(SourceKey, ranked ? Core.Search(Query, Limit) : all, recent, ranked, favorites, groups);
         var keep = _selected?.Host.Id;
         Hosts.Clear();
-        foreach (var h in rows) Hosts.Add(new HostRow(h));
+        foreach (var h in rows) Hosts.Add(new HostRow(h, favorites.Contains(h.Id)));
         // Keep the selection across refreshes; else select the first host so Enter works right away.
+        // Rows are new objects, so the setter always rebuilds the detail (favorite star, power actions).
         SelectedHost = Hosts.FirstOrDefault(r => r.Host.Id == keep) ?? Hosts.FirstOrDefault();
         IsEmpty = Hosts.Count == 0;
         EmptyText = Strings.Get(ranked ? "FlyoutNoMatchesText" : "FlyoutEmptyText");
@@ -104,16 +107,25 @@ internal sealed partial class MainViewModel : HostActionsViewModel
     {
         SourceKind.All => Strings.Get("NavAllHosts"),
         SourceKind.Recent => Strings.Get("GroupRecent"),
-        SourceKind.Aws => string.IsNullOrEmpty(s.Profile) ? Strings.Get("GroupEc2") : s.Profile,
+        SourceKind.Favorites => Strings.Get("GroupFavorites"),
+        SourceKind.Group => s.Name ?? "",
+        SourceKind.Aws => string.IsNullOrEmpty(s.Name) ? Strings.Get("GroupEc2") : s.Name,
         SourceKind.Ssh => Strings.Get("GroupSsh"),
         _ => Strings.Get("GroupManual"),
     };
 }
 
 /// Detail pane content for one host.
-internal sealed class HostDetailModel(HostDetail d)
+internal sealed class HostDetailModel(HostDetail d, bool isFavorite, PowerAction[] powerActions)
 {
-    public HostRow Row { get; } = new(d.Summary);
+    public HostRow Row { get; } = new(d.Summary, isFavorite);
+    public bool IsFavorite => isFavorite;
+    public string FavoriteLabel => Strings.Get(isFavorite ? "UnfavoriteLabel" : "FavoriteLabel");
+    /// Empty in read-only mode and for non-EC2 hosts; the Power button is hidden then.
+    public PowerAction[] PowerActions { get; } = powerActions;
+    public bool HasPower => PowerActions.Length > 0;
+    public bool IsEc2 => d.Summary.Kind == HostKind.Ec2;
+    public bool IsManual => d.Summary.Kind == HostKind.Manual;
     // Arrays: ItemsRepeater needs an IList source.
     public DetailField[] Context { get; } = Fields(HostFilters.Context(d));
     public DetailField[] Addresses { get; } = Fields(HostFilters.Addresses(d));
@@ -125,6 +137,7 @@ internal sealed class HostDetailModel(HostDetail d)
     {
         ConnectMethod.SsmShell => "DefaultMethodSsm",
         ConnectMethod.Ssh => "DefaultMethodSsh",
+        ConnectMethod.SshOverSsm => "DefaultMethodSshOverSsm",
         _ => "DefaultMethodNone",
     });
 

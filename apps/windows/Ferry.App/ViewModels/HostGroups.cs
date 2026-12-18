@@ -2,19 +2,32 @@ using uniffi.ferry_ffi;
 
 namespace Ferry.App.ViewModels;
 
-internal enum HostGroupKind { Recent, Ec2, Ssh, Manual }
+internal enum HostGroupKind { Favorites, Recent, Group, Ec2, Ssh, Manual }
 
 /// Splits the flyout list into Recent plus one group per source. No WinUI types: the test project links this file.
 internal static class HostGroups
 {
-    /// Recent hosts first, then source groups in order of their best hit, so the top result stays on top.
-    /// Hosts already in Recent are not repeated.
-    public static List<(HostGroupKind Kind, List<HostSummary> Hosts)> Build(
-        IReadOnlyList<HostSummary> recent, IReadOnlyList<HostSummary> hosts)
+    /// Favorites among the hits first, then Recent, then user groups (by name), then source groups in order of their
+    /// best hit, so the top result stays on top. A host is shown once, in the first section it belongs to.
+    /// Name is the user group's name, null for the other kinds.
+    public static List<(HostGroupKind Kind, string? Name, List<HostSummary> Hosts)> Build(
+        IReadOnlyList<HostSummary> recent, IReadOnlyList<HostSummary> hosts,
+        ISet<string>? favorites = null, IReadOnlyList<Group>? userGroups = null)
     {
-        var groups = new List<(HostGroupKind Kind, List<HostSummary> Hosts)>();
-        if (recent.Count > 0) groups.Add((HostGroupKind.Recent, recent.ToList()));
-        var seen = recent.Select(h => h.Id).ToHashSet();
+        var groups = new List<(HostGroupKind Kind, string? Name, List<HostSummary> Hosts)>();
+        var seen = new HashSet<string>();
+        void Section(HostGroupKind kind, string? name, IEnumerable<HostSummary> members)
+        {
+            var list = members.Where(h => seen.Add(h.Id)).ToList();
+            if (list.Count > 0) groups.Add((kind, name, list));
+        }
+        Section(HostGroupKind.Favorites, null, hosts.Where(h => favorites?.Contains(h.Id) == true));
+        Section(HostGroupKind.Recent, null, recent);
+        foreach (var g in (userGroups ?? []).OrderBy(g => g.Name, StringComparer.OrdinalIgnoreCase))
+        {
+            var ids = g.HostIds.ToHashSet();
+            Section(HostGroupKind.Group, g.Name, hosts.Where(h => ids.Contains(h.Id)));
+        }
         foreach (var h in hosts)
         {
             if (!seen.Add(h.Id)) continue;
@@ -25,7 +38,7 @@ internal static class HostGroups
                 _ => HostGroupKind.Manual,
             };
             var i = groups.FindIndex(g => g.Kind == kind);
-            if (i < 0) groups.Add((kind, [h]));
+            if (i < 0) groups.Add((kind, null, [h]));
             else groups[i].Hosts.Add(h);
         }
         return groups;

@@ -53,19 +53,22 @@ internal sealed partial class FlyoutViewModel : HostActionsViewModel
     {
         var keep = Selected?.Host.Id;
         var recent = string.IsNullOrEmpty(Query) ? Core.RecentHosts(RecentLimit) : [];
-        var groups = HostGroups.Build(recent, Core.Search(Query, SearchLimit));
+        var favorites = Core.Favorites();
+        var groups = HostGroups.Build(recent, Core.Search(Query, SearchLimit), favorites, Core.Groups());
 
         Rows.Clear();
-        foreach (var (kind, hosts) in groups)
+        foreach (var (kind, name, hosts) in groups)
         {
-            Rows.Add(new HeaderRow(Strings.Get($"Group{kind}"), Icons.For(kind switch
+            Rows.Add(new HeaderRow(name ?? Strings.Get($"Group{kind}"), Icons.For(kind switch
             {
+                HostGroupKind.Favorites => IconKey.Favorite,
                 HostGroupKind.Recent => IconKey.Recent,
+                HostGroupKind.Group => IconKey.Group,
                 HostGroupKind.Ec2 => IconKey.HostEc2,
                 HostGroupKind.Ssh => IconKey.HostSsh,
                 _ => IconKey.HostManual,
             })));
-            foreach (var h in hosts) Rows.Add(new HostRow(h));
+            foreach (var h in hosts) Rows.Add(new HostRow(h, favorites.Contains(h.Id)));
         }
 
         var kept = keep is null ? -1 : IndexOf(keep);

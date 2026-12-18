@@ -40,14 +40,14 @@ internal static class TunnelInfo
         return state;
     }
 
-    /// Icon file under Assets (design/app-icon/export). `lightTaskbar` = the taskbar uses the light theme.
+    /// Icon file under Assets (built from design/app-icon/export tray PNGs). `lightTaskbar` = the taskbar uses the light theme.
     public static string TrayIconFile(bool lightTaskbar, TrayState state) =>
         $"tray-{(lightTaskbar ? "light" : "dark")}-theme{state switch
         {
             TrayState.Active => "-active",
             TrayState.Error => "-error",
             _ => "",
-        }}-32.png";
+        }}.ico";
 
     /// One notification per failure, and one when a tunnel comes back after retrying. `previous` is null for an unknown tunnel.
     public static TunnelNotice Notice(TunnelStatus? previous, TunnelStatus next) => (previous, next) switch

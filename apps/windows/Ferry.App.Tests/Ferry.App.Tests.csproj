@@ -14,6 +14,7 @@
     <Compile Include="..\Ferry.App\ViewModels\HostFilters.cs" Link="HostFilters.cs" />
     <Compile Include="..\Ferry.App\ViewModels\TunnelInfo.cs" Link="TunnelInfo.cs" />
     <Compile Include="..\Ferry.App\ViewModels\TunnelEditorViewModel.cs" Link="TunnelEditorViewModel.cs" />
+    <Compile Include="..\Ferry.App\ViewModels\ManualHostEditorViewModel.cs" Link="ManualHostEditorViewModel.cs" />
   </ItemGroup>
 
   <ItemGroup>

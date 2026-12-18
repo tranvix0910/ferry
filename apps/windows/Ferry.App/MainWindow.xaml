@@ -91,6 +91,7 @@
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <AutoSuggestBox x:Name="SearchBox" x:Uid="MainSearchBox" QueryIcon="Find" VerticalAlignment="Center"
                                         Text="{x:Bind ViewModel.Query, Mode=OneWay}" TextChanged="OnSearchTextChanged"
@@ -101,16 +102,20 @@
                             <TextBlock x:Uid="RefreshingText" Style="{StaticResource CaptionTextBlockStyle}" VerticalAlignment="Center"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                         </StackPanel>
-                        <Button x:Name="MainRefreshButton" x:Uid="MainRefreshButton" Grid.Column="3" Style="{StaticResource SubtleButtonStyle}"
+                        <Button x:Name="AddHostButton" x:Uid="AddHostButton" Grid.Column="3" Style="{StaticResource SubtleButtonStyle}"
+                                Click="OnAddHostClick">
+                            <fi:FluentIcon Icon="DesktopAdd" FontSize="16" />
+                        </Button>
+                        <Button x:Name="MainRefreshButton" x:Uid="MainRefreshButton" Grid.Column="4" Style="{StaticResource SubtleButtonStyle}"
                                 Command="{x:Bind ViewModel.RefreshCommand}">
                             <fi:FluentIcon Icon="ArrowClockwise" FontSize="16" />
                         </Button>
-                        <ToggleButton x:Name="DetailsToggle" x:Uid="DetailsToggle" Grid.Column="4"
+                        <ToggleButton x:Name="DetailsToggle" x:Uid="DetailsToggle" Grid.Column="5"
                                       IsChecked="{x:Bind ViewModel.IsDetailOpen, Mode=TwoWay}">
                             <fi:FluentIcon Icon="PanelRight" FontSize="16"
                                            IconVariant="{x:Bind local:MainWindow.Variant(ViewModel.IsDetailOpen), Mode=OneWay}" />
                         </ToggleButton>
-                        <Button x:Name="MainSettingsButton" x:Uid="MainSettingsButton" Grid.Column="5" Style="{StaticResource SubtleButtonStyle}"
+                        <Button x:Name="MainSettingsButton" x:Uid="MainSettingsButton" Grid.Column="6" Style="{StaticResource SubtleButtonStyle}"
                                 Click="OnSettingsClick">
                             <fi:FluentIcon Icon="Settings" FontSize="16" />
                         </Button>
@@ -183,6 +188,9 @@
                                                         <fi:FluentIcon Icon="{x:Bind Icon}" FontSize="16" VerticalAlignment="Center"
                                                                        Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
                                                         <TextBlock Text="{x:Bind Name}" Style="{StaticResource CellStyle}" FontWeight="SemiBold" />
+                                                        <fi:FluentIcon Icon="Star" IconVariant="Filled" FontSize="12" VerticalAlignment="Center"
+                                                                       Visibility="{x:Bind FavoriteVisibility}"
+                                                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                                     </StackPanel>
                                                     <TextBlock Grid.Column="1" Text="{x:Bind KindName}" Style="{StaticResource CellStyle}"
                                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
@@ -264,6 +272,16 @@
                                     </Button>
                                     <Button x:Name="CopyCommandButton" x:Uid="CopyCommandButton" Command="{x:Bind ViewModel.CopyCommandCommand}">
                                         <fi:FluentIcon Icon="Copy" FontSize="16" />
+                                    </Button>
+                                    <!-- Star: Filled when on; the name and tooltip say which way it goes. -->
+                                    <Button x:Name="FavoriteButton" Command="{x:Bind ViewModel.ToggleFavoriteCommand}"
+                                            AutomationProperties.Name="{x:Bind ViewModel.Detail.FavoriteLabel, Mode=OneWay}"
+                                            ToolTipService.ToolTip="{x:Bind ViewModel.Detail.FavoriteLabel, Mode=OneWay}">
+                                        <fi:FluentIcon Icon="Star" FontSize="16"
+                                                       IconVariant="{x:Bind local:MainWindow.Variant(ViewModel.Detail.IsFavorite), Mode=OneWay}" />
+                                    </Button>
+                                    <Button x:Name="MoreButton" x:Uid="MoreButton" Click="OnMoreClick">
+                                        <fi:FluentIcon Icon="MoreHorizontal" FontSize="16" />
                                     </Button>
                                 </StackPanel>
                                 <TextBlock Text="{x:Bind ViewModel.Detail.DefaultMethodText, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}"

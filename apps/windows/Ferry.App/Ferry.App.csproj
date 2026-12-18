@@ -18,7 +18,10 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <!-- CsWin32 P/Invoke (RegisterHotKey, window subclassing) uses pointers. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <!-- shortcut: no ApplicationIcon until design/app-icon has ferry.ico (issue #7); add <ApplicationIcon> then. -->
+    <!-- Program.cs owns Main so Velopack's install/update hooks run before WinUI starts. -->
+    <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
+    <!-- Built from design/app-icon/export PNGs (16-256 px frames). -->
+    <ApplicationIcon>Assets\ferry.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
@@ -29,6 +32,7 @@
     <PackageReference Include="H.NotifyIcon.WinUI" Version="2.3.2" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageReference Include="FluentIcons.WinUI" Version="2.2.345" />
+    <PackageReference Include="Velopack" Version="1.2.161" />
     <!-- Source generator for the Win32 calls in NativeMethods.txt; nothing ships at runtime. -->
     <PackageReference Include="Microsoft.Windows.CsWin32" Version="0.3.374" PrivateAssets="all" />
   </ItemGroup>
@@ -37,9 +41,9 @@
     <ProjectReference Include="..\Ferry.Core\Ferry.Core.csproj" />
   </ItemGroup>
 
-  <!-- Brand icons from the shared design folder; H.NotifyIcon converts the PNG to an icon at runtime. -->
+  <!-- Brand icons: window/exe .ico and one tray .ico per taskbar theme and state; PNGs for in-app images. -->
   <ItemGroup>
-    <Content Include="..\..\..\design\app-icon\export\tray-*-theme*-32.png" Link="Assets\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\*.ico" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\..\design\app-icon\export\ferry-32.png;..\..\..\design\app-icon\export\ferry-128.png" Link="Assets\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
