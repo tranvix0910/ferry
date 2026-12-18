@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.10.0.schema.json
+PackageIdentifier: tranvix0910.Ferry
+PackageVersion: "{{VERSION}}"
+PackageLocale: en-US
+Publisher: Ferry contributors
+PublisherUrl: https://github.com/tranvix0910
+PackageName: Ferry
+PackageUrl: https://github.com/tranvix0910/ferry
+License: MIT
+LicenseUrl: https://github.com/tranvix0910/ferry/blob/main/LICENSE
+ShortDescription: Find EC2 and SSH hosts and connect in one step from the tray.
+Tags:
+  - aws
+  - ec2
+  - ssh
+  - ssm
+ReleaseNotesUrl: https://github.com/tranvix0910/ferry/releases/tag/v{{VERSION}}
+ManifestType: defaultLocale
+ManifestVersion: 1.10.0
