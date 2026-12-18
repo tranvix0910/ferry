@@ -5,7 +5,9 @@ $ErrorActionPreference = 'Stop'
 Set-Location (Join-Path $PSScriptRoot '..')
 
 $targets = @{ 'x86_64-pc-windows-msvc' = 'win-x64'; 'aarch64-pc-windows-msvc' = 'win-arm64' }
-foreach ($target in $targets.Keys) {
+# CI sets FERRY_TARGETS to build fewer arches (bindgen always needs x64).
+$selected = if ($env:FERRY_TARGETS) { $env:FERRY_TARGETS -split ',' } else { $targets.Keys }
+foreach ($target in $selected) {
     rustup target add $target | Out-Null
     cargo build --release --target $target -p ferry-ffi -p ferry-cli
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
