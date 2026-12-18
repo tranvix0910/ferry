@@ -887,6 +887,42 @@ static class _UniFFILib {
     
     
     
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
 
     static _UniFFILib() {
         _UniFFILib.uniffiCheckContractApiVersion();
@@ -1123,6 +1159,193 @@ static class _UniFFILib {
     [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+     void uniffi_ferry_ffi_fn_method_ferrycore_add_to_group(ulong @ptr,RustBuffer @groupId,RustBuffer @hostId,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     RustBuffer uniffi_ferry_ffi_fn_method_ferrycore_create_group(ulong @ptr,RustBuffer @name,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     void uniffi_ferry_ffi_fn_method_ferrycore_delete_group(ulong @ptr,RustBuffer @id,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     void uniffi_ferry_ffi_fn_method_ferrycore_delete_manual_host(ulong @ptr,RustBuffer @id,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     RustBuffer uniffi_ferry_ffi_fn_method_ferrycore_export_config(ulong @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     RustBuffer uniffi_ferry_ffi_fn_method_ferrycore_favorites(ulong @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     RustBuffer uniffi_ferry_ffi_fn_method_ferrycore_groups(ulong @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     RustBuffer uniffi_ferry_ffi_fn_method_ferrycore_history(ulong @ptr,uint @limit,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     void uniffi_ferry_ffi_fn_method_ferrycore_import_config(ulong @ptr,RustBuffer @json,sbyte @merge,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     RustBuffer uniffi_ferry_ffi_fn_method_ferrycore_manual_hosts(ulong @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     void uniffi_ferry_ffi_fn_method_ferrycore_remove_from_group(ulong @ptr,RustBuffer @groupId,RustBuffer @hostId,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     void uniffi_ferry_ffi_fn_method_ferrycore_rename_group(ulong @ptr,RustBuffer @id,RustBuffer @name,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     RustBuffer uniffi_ferry_ffi_fn_method_ferrycore_save_manual_host(ulong @ptr,RustBuffer @host,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     sbyte uniffi_ferry_ffi_fn_method_ferrycore_toggle_favorite(ulong @ptr,RustBuffer @id,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     RustBuffer uniffi_ferry_ffi_fn_method_ferrycore_console_url(ulong @ptr,RustBuffer @id,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ulong uniffi_ferry_ffi_fn_method_ferrycore_power_execute(ulong @ptr,RustBuffer @planToken,RustBuffer @typedName
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     RustBuffer uniffi_ferry_ffi_fn_method_ferrycore_power_plan(ulong @ptr,RustBuffer @id,RustBuffer @action,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
      ulong uniffi_ferry_ffi_fn_method_ferrycore_caller_identity(ulong @ptr,RustBuffer @profile
     );
 
@@ -1135,6 +1358,17 @@ static class _UniFFILib {
     public static extern
 #endif
      ulong uniffi_ferry_ffi_fn_method_ferrycore_describe_regions(ulong @ptr,RustBuffer @profile
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ulong uniffi_ferry_ffi_fn_method_ferrycore_sso_login_native(ulong @ptr,RustBuffer @profile
     );
 
     #if NET8_0_OR_GREATER
@@ -1948,6 +2182,193 @@ static class _UniFFILib {
     [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+     ushort uniffi_ferry_ffi_checksum_method_ferrycore_add_to_group(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_ferry_ffi_checksum_method_ferrycore_create_group(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_ferry_ffi_checksum_method_ferrycore_delete_group(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_ferry_ffi_checksum_method_ferrycore_delete_manual_host(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_ferry_ffi_checksum_method_ferrycore_export_config(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_ferry_ffi_checksum_method_ferrycore_favorites(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_ferry_ffi_checksum_method_ferrycore_groups(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_ferry_ffi_checksum_method_ferrycore_history(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_ferry_ffi_checksum_method_ferrycore_import_config(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_ferry_ffi_checksum_method_ferrycore_manual_hosts(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_ferry_ffi_checksum_method_ferrycore_remove_from_group(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_ferry_ffi_checksum_method_ferrycore_rename_group(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_ferry_ffi_checksum_method_ferrycore_save_manual_host(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_ferry_ffi_checksum_method_ferrycore_toggle_favorite(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_ferry_ffi_checksum_method_ferrycore_console_url(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_ferry_ffi_checksum_method_ferrycore_power_execute(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_ferry_ffi_checksum_method_ferrycore_power_plan(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
      ushort uniffi_ferry_ffi_checksum_method_ferrycore_caller_identity(
     );
 
@@ -1960,6 +2381,17 @@ static class _UniFFILib {
     public static extern
 #endif
      ushort uniffi_ferry_ffi_checksum_method_ferrycore_describe_regions(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_ferry_ffi_checksum_method_ferrycore_sso_login_native(
     );
 
     #if NET8_0_OR_GREATER
@@ -2155,6 +2587,108 @@ static class _UniFFILib {
             }
         }
         {
+            var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_ferrycore_add_to_group();
+            if (checksum != 35177) {
+                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_add_to_group` checksum `35177`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_ferrycore_create_group();
+            if (checksum != 16986) {
+                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_create_group` checksum `16986`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_ferrycore_delete_group();
+            if (checksum != 59881) {
+                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_delete_group` checksum `59881`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_ferrycore_delete_manual_host();
+            if (checksum != 16169) {
+                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_delete_manual_host` checksum `16169`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_ferrycore_export_config();
+            if (checksum != 22932) {
+                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_export_config` checksum `22932`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_ferrycore_favorites();
+            if (checksum != 52655) {
+                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_favorites` checksum `52655`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_ferrycore_groups();
+            if (checksum != 34343) {
+                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_groups` checksum `34343`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_ferrycore_history();
+            if (checksum != 51583) {
+                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_history` checksum `51583`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_ferrycore_import_config();
+            if (checksum != 2551) {
+                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_import_config` checksum `2551`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_ferrycore_manual_hosts();
+            if (checksum != 16887) {
+                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_manual_hosts` checksum `16887`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_ferrycore_remove_from_group();
+            if (checksum != 2873) {
+                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_remove_from_group` checksum `2873`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_ferrycore_rename_group();
+            if (checksum != 65348) {
+                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_rename_group` checksum `65348`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_ferrycore_save_manual_host();
+            if (checksum != 4783) {
+                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_save_manual_host` checksum `4783`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_ferrycore_toggle_favorite();
+            if (checksum != 9540) {
+                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_toggle_favorite` checksum `9540`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_ferrycore_console_url();
+            if (checksum != 43718) {
+                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_console_url` checksum `43718`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_ferrycore_power_execute();
+            if (checksum != 32672) {
+                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_power_execute` checksum `32672`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_ferrycore_power_plan();
+            if (checksum != 60414) {
+                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_power_plan` checksum `60414`, library returned `{checksum}`");
+            }
+        }
+        {
             var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_ferrycore_caller_identity();
             if (checksum != 51797) {
                 throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_caller_identity` checksum `51797`, library returned `{checksum}`");
@@ -2164,6 +2698,12 @@ static class _UniFFILib {
             var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_ferrycore_describe_regions();
             if (checksum != 33569) {
                 throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_describe_regions` checksum `33569`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_ferrycore_sso_login_native();
+            if (checksum != 26213) {
+                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_sso_login_native` checksum `26213`, library returned `{checksum}`");
             }
         }
         {
@@ -2717,6 +3257,78 @@ internal interface IFerryCore {
     /// </summary>
     /// <exception cref="FfiException"></exception>
     Task SsoLogin(string @profile);
+    /// <exception cref="FfiException"></exception>
+    void AddToGroup(string @groupId, string @hostId);
+    /// <exception cref="FfiException"></exception>
+    Group CreateGroup(string @name);
+    /// <exception cref="FfiException"></exception>
+    void DeleteGroup(string @id);
+    /// <summary>
+    /// Deletes the host and removes it from favorites and groups.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    void DeleteManualHost(string @id);
+    /// <summary>
+    /// JSON with tunnel presets, favorites, groups, manual hosts and settings. Never credentials.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    string ExportConfig();
+    /// <summary>
+    /// Favorite host ids, sorted.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    string[] Favorites();
+    /// <summary>
+    /// Groups sorted by name.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    Group[] Groups();
+    /// <summary>
+    /// Connect events, newest first.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    HistoryEntry[] History(uint @limit);
+    /// <summary>
+    /// Validates the whole document first; nothing changes on error. `merge = false` replaces.
+    /// Stop running tunnels before a replacing import.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    void ImportConfig(string @json, bool @merge);
+    /// <summary>
+    /// Manual hosts sorted by name. They also appear in `search` and `host_detail`.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    ManualHost[] ManualHosts();
+    /// <exception cref="FfiException"></exception>
+    void RemoveFromGroup(string @groupId, string @hostId);
+    /// <exception cref="FfiException"></exception>
+    void RenameGroup(string @id, string @name);
+    /// <summary>
+    /// Validates and saves; an empty `id` creates a new host. Returns the saved host.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    ManualHost SaveManualHost(ManualHost @host);
+    /// <summary>
+    /// Flips the favorite flag; returns the new state. Favorites rank above recent hosts in search.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    bool ToggleFavorite(string @id);
+    /// <summary>
+    /// AWS Console page of an EC2 host; `None` for SSH and manual hosts.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    string? ConsoleUrl(string @id);
+    /// <summary>
+    /// Step two: runs a confirmed plan. Refuses in read-only mode, when the plan is older than
+    /// 2 minutes or already used, and when a production host's typed name does not match.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    Task PowerExecute(string @planToken, string? @typedName);
+    /// <summary>
+    /// Step one: what the confirmation shows. Fails for non-EC2 hosts and in read-only mode.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    PowerPlan PowerPlan(string @id, PowerAction @action);
     /// <summary>
     /// `sts:GetCallerIdentity` for the profile.
     /// </summary>
@@ -2727,6 +3339,13 @@ internal interface IFerryCore {
     /// </summary>
     /// <exception cref="FfiException"></exception>
     Task<string[]> DescribeRegions(string @profile);
+    /// <summary>
+    /// Signs in with Ferry's own SSO device flow: sends `CoreEvent::DeviceCode`, opens the browser,
+    /// and writes the token to the AWS CLI cache. Falls back to `aws sso login` when that fails
+    /// and the AWS CLI is installed; the native error is returned if both fail.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    Task SsoLoginNative(string @profile);
     /// <summary>
     /// Who holds 127.0.0.1:`port`, if anyone (pid 0 and empty name when the OS does not say).
     /// </summary>
@@ -3066,6 +3685,212 @@ internal class FerryCore : IFerryCore, IDisposable {
     );
     }
     
+    /// <exception cref="FfiException"></exception>
+    public void AddToGroup(string @groupId, string @hostId) {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCallWithError(FfiConverterTypeFfiError.INSTANCE, (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_ferry_ffi_fn_method_ferrycore_add_to_group(thisPtr, FfiConverterString.INSTANCE.Lower(@groupId), FfiConverterString.INSTANCE.Lower(@hostId), ref _status)
+));
+    }
+    
+    
+    
+    /// <exception cref="FfiException"></exception>
+    public Group CreateGroup(string @name) {
+        return CallWithPointer(thisPtr => FfiConverterTypeGroup.INSTANCE.Lift(
+    _UniffiHelpers.RustCallWithError(FfiConverterTypeFfiError.INSTANCE, (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_ferry_ffi_fn_method_ferrycore_create_group(thisPtr, FfiConverterString.INSTANCE.Lower(@name), ref _status)
+)));
+    }
+    
+    
+    /// <exception cref="FfiException"></exception>
+    public void DeleteGroup(string @id) {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCallWithError(FfiConverterTypeFfiError.INSTANCE, (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_ferry_ffi_fn_method_ferrycore_delete_group(thisPtr, FfiConverterString.INSTANCE.Lower(@id), ref _status)
+));
+    }
+    
+    
+    
+    /// <summary>
+    /// Deletes the host and removes it from favorites and groups.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    public void DeleteManualHost(string @id) {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCallWithError(FfiConverterTypeFfiError.INSTANCE, (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_ferry_ffi_fn_method_ferrycore_delete_manual_host(thisPtr, FfiConverterString.INSTANCE.Lower(@id), ref _status)
+));
+    }
+    
+    
+    
+    /// <summary>
+    /// JSON with tunnel presets, favorites, groups, manual hosts and settings. Never credentials.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    public string ExportConfig() {
+        return CallWithPointer(thisPtr => FfiConverterString.INSTANCE.Lift(
+    _UniffiHelpers.RustCallWithError(FfiConverterTypeFfiError.INSTANCE, (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_ferry_ffi_fn_method_ferrycore_export_config(thisPtr,  ref _status)
+)));
+    }
+    
+    
+    /// <summary>
+    /// Favorite host ids, sorted.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    public string[] Favorites() {
+        return CallWithPointer(thisPtr => FfiConverterSequenceString.INSTANCE.Lift(
+    _UniffiHelpers.RustCallWithError(FfiConverterTypeFfiError.INSTANCE, (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_ferry_ffi_fn_method_ferrycore_favorites(thisPtr,  ref _status)
+)));
+    }
+    
+    
+    /// <summary>
+    /// Groups sorted by name.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    public Group[] Groups() {
+        return CallWithPointer(thisPtr => FfiConverterSequenceTypeGroup.INSTANCE.Lift(
+    _UniffiHelpers.RustCallWithError(FfiConverterTypeFfiError.INSTANCE, (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_ferry_ffi_fn_method_ferrycore_groups(thisPtr,  ref _status)
+)));
+    }
+    
+    
+    /// <summary>
+    /// Connect events, newest first.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    public HistoryEntry[] History(uint @limit) {
+        return CallWithPointer(thisPtr => FfiConverterSequenceTypeHistoryEntry.INSTANCE.Lift(
+    _UniffiHelpers.RustCallWithError(FfiConverterTypeFfiError.INSTANCE, (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_ferry_ffi_fn_method_ferrycore_history(thisPtr, FfiConverterUInt32.INSTANCE.Lower(@limit), ref _status)
+)));
+    }
+    
+    
+    /// <summary>
+    /// Validates the whole document first; nothing changes on error. `merge = false` replaces.
+    /// Stop running tunnels before a replacing import.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    public void ImportConfig(string @json, bool @merge) {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCallWithError(FfiConverterTypeFfiError.INSTANCE, (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_ferry_ffi_fn_method_ferrycore_import_config(thisPtr, FfiConverterString.INSTANCE.Lower(@json), FfiConverterBoolean.INSTANCE.Lower(@merge), ref _status)
+));
+    }
+    
+    
+    
+    /// <summary>
+    /// Manual hosts sorted by name. They also appear in `search` and `host_detail`.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    public ManualHost[] ManualHosts() {
+        return CallWithPointer(thisPtr => FfiConverterSequenceTypeManualHost.INSTANCE.Lift(
+    _UniffiHelpers.RustCallWithError(FfiConverterTypeFfiError.INSTANCE, (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_ferry_ffi_fn_method_ferrycore_manual_hosts(thisPtr,  ref _status)
+)));
+    }
+    
+    
+    /// <exception cref="FfiException"></exception>
+    public void RemoveFromGroup(string @groupId, string @hostId) {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCallWithError(FfiConverterTypeFfiError.INSTANCE, (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_ferry_ffi_fn_method_ferrycore_remove_from_group(thisPtr, FfiConverterString.INSTANCE.Lower(@groupId), FfiConverterString.INSTANCE.Lower(@hostId), ref _status)
+));
+    }
+    
+    
+    
+    /// <exception cref="FfiException"></exception>
+    public void RenameGroup(string @id, string @name) {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCallWithError(FfiConverterTypeFfiError.INSTANCE, (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_ferry_ffi_fn_method_ferrycore_rename_group(thisPtr, FfiConverterString.INSTANCE.Lower(@id), FfiConverterString.INSTANCE.Lower(@name), ref _status)
+));
+    }
+    
+    
+    
+    /// <summary>
+    /// Validates and saves; an empty `id` creates a new host. Returns the saved host.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    public ManualHost SaveManualHost(ManualHost @host) {
+        return CallWithPointer(thisPtr => FfiConverterTypeManualHost.INSTANCE.Lift(
+    _UniffiHelpers.RustCallWithError(FfiConverterTypeFfiError.INSTANCE, (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_ferry_ffi_fn_method_ferrycore_save_manual_host(thisPtr, FfiConverterTypeManualHost.INSTANCE.Lower(@host), ref _status)
+)));
+    }
+    
+    
+    /// <summary>
+    /// Flips the favorite flag; returns the new state. Favorites rank above recent hosts in search.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    public bool ToggleFavorite(string @id) {
+        return CallWithPointer(thisPtr => FfiConverterBoolean.INSTANCE.Lift(
+    _UniffiHelpers.RustCallWithError(FfiConverterTypeFfiError.INSTANCE, (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_ferry_ffi_fn_method_ferrycore_toggle_favorite(thisPtr, FfiConverterString.INSTANCE.Lower(@id), ref _status)
+)));
+    }
+    
+    
+    /// <summary>
+    /// AWS Console page of an EC2 host; `None` for SSH and manual hosts.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    public string? ConsoleUrl(string @id) {
+        return CallWithPointer(thisPtr => FfiConverterOptionalString.INSTANCE.Lift(
+    _UniffiHelpers.RustCallWithError(FfiConverterTypeFfiError.INSTANCE, (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_ferry_ffi_fn_method_ferrycore_console_url(thisPtr, FfiConverterString.INSTANCE.Lower(@id), ref _status)
+)));
+    }
+    
+    
+    /// <summary>
+    /// Step two: runs a confirmed plan. Refuses in read-only mode, when the plan is older than
+    /// 2 minutes or already used, and when a production host's typed name does not match.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    public async Task PowerExecute(string @planToken, string? @typedName) {await _UniFFIAsync.UniffiRustCallAsync(
+        // Get rust future
+        CallWithPointer(thisPtr => {
+            return _UniFFILib.uniffi_ferry_ffi_fn_method_ferrycore_power_execute(thisPtr, FfiConverterString.INSTANCE.Lower(@planToken), FfiConverterOptionalString.INSTANCE.Lower(@typedName));
+        }),
+        // Poll
+        (ulong future, IntPtr continuation, ulong data) => _UniFFILib.ffi_ferry_ffi_rust_future_poll_void(future, continuation, data),
+        // Complete
+        (ulong future, ref UniffiRustCallStatus status) => {_UniFFILib.ffi_ferry_ffi_rust_future_complete_void(future, ref status);
+        },
+        // Free
+        (ulong future) => _UniFFILib.ffi_ferry_ffi_rust_future_free_void(future),
+        // Error
+        FfiConverterTypeFfiError.INSTANCE
+    );
+    }
+    
+    /// <summary>
+    /// Step one: what the confirmation shows. Fails for non-EC2 hosts and in read-only mode.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    public PowerPlan PowerPlan(string @id, PowerAction @action) {
+        return CallWithPointer(thisPtr => FfiConverterTypePowerPlan.INSTANCE.Lift(
+    _UniffiHelpers.RustCallWithError(FfiConverterTypeFfiError.INSTANCE, (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_ferry_ffi_fn_method_ferrycore_power_plan(thisPtr, FfiConverterString.INSTANCE.Lower(@id), FfiConverterTypePowerAction.INSTANCE.Lower(@action), ref _status)
+)));
+    }
+    
+    
     /// <summary>
     /// `sts:GetCallerIdentity` for the profile.
     /// </summary>
@@ -3111,6 +3936,29 @@ internal class FerryCore : IFerryCore, IDisposable {
         (ulong future) => _UniFFILib.ffi_ferry_ffi_rust_future_free_rust_buffer(future),
         // Lift
         (result) => FfiConverterSequenceString.INSTANCE.Lift(result),
+        // Error
+        FfiConverterTypeFfiError.INSTANCE
+    );
+    }
+    
+    /// <summary>
+    /// Signs in with Ferry's own SSO device flow: sends `CoreEvent::DeviceCode`, opens the browser,
+    /// and writes the token to the AWS CLI cache. Falls back to `aws sso login` when that fails
+    /// and the AWS CLI is installed; the native error is returned if both fail.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    public async Task SsoLoginNative(string @profile) {await _UniFFIAsync.UniffiRustCallAsync(
+        // Get rust future
+        CallWithPointer(thisPtr => {
+            return _UniFFILib.uniffi_ferry_ffi_fn_method_ferrycore_sso_login_native(thisPtr, FfiConverterString.INSTANCE.Lower(@profile));
+        }),
+        // Poll
+        (ulong future, IntPtr continuation, ulong data) => _UniFFILib.ffi_ferry_ffi_rust_future_poll_void(future, continuation, data),
+        // Complete
+        (ulong future, ref UniffiRustCallStatus status) => {_UniFFILib.ffi_ferry_ffi_rust_future_complete_void(future, ref status);
+        },
+        // Free
+        (ulong future) => _UniFFILib.ffi_ferry_ffi_rust_future_free_void(future),
         // Error
         FfiConverterTypeFfiError.INSTANCE
     );
@@ -3348,6 +4196,80 @@ class FfiConverterTypeErrorInfo: FfiConverterRustBuffer<ErrorInfo> {
 
 
 
+internal record Group (
+    string Id, 
+    string Name, 
+    string[] HostIds
+) {
+}
+
+class FfiConverterTypeGroup: FfiConverterRustBuffer<Group> {
+    public static FfiConverterTypeGroup INSTANCE = new FfiConverterTypeGroup();
+
+    public override Group Read(BigEndianStream stream) {
+        return new Group(
+            Id: FfiConverterString.INSTANCE.Read(stream),
+            Name: FfiConverterString.INSTANCE.Read(stream),
+            HostIds: FfiConverterSequenceString.INSTANCE.Read(stream)
+        );
+    }
+
+    public override int AllocationSize(Group value) {
+        return 0
+            + FfiConverterString.INSTANCE.AllocationSize(value.Id)
+            + FfiConverterString.INSTANCE.AllocationSize(value.Name)
+            + FfiConverterSequenceString.INSTANCE.AllocationSize(value.HostIds);
+    }
+
+    public override void Write(Group value, BigEndianStream stream) {
+            FfiConverterString.INSTANCE.Write(value.Id, stream);
+            FfiConverterString.INSTANCE.Write(value.Name, stream);
+            FfiConverterSequenceString.INSTANCE.Write(value.HostIds, stream);
+    }
+}
+
+
+
+/// <param name="Method">
+/// `None` for connects recorded before v0.3.
+/// </param>
+internal record HistoryEntry (
+    string HostId, 
+    /// <summary>
+    /// `None` for connects recorded before v0.3.
+    /// </summary>
+    ConnectMethod? Method, 
+    long AtUnix
+) {
+}
+
+class FfiConverterTypeHistoryEntry: FfiConverterRustBuffer<HistoryEntry> {
+    public static FfiConverterTypeHistoryEntry INSTANCE = new FfiConverterTypeHistoryEntry();
+
+    public override HistoryEntry Read(BigEndianStream stream) {
+        return new HistoryEntry(
+            HostId: FfiConverterString.INSTANCE.Read(stream),
+            Method: FfiConverterOptionalTypeConnectMethod.INSTANCE.Read(stream),
+            AtUnix: FfiConverterInt64.INSTANCE.Read(stream)
+        );
+    }
+
+    public override int AllocationSize(HistoryEntry value) {
+        return 0
+            + FfiConverterString.INSTANCE.AllocationSize(value.HostId)
+            + FfiConverterOptionalTypeConnectMethod.INSTANCE.AllocationSize(value.Method)
+            + FfiConverterInt64.INSTANCE.AllocationSize(value.AtUnix);
+    }
+
+    public override void Write(HistoryEntry value, BigEndianStream stream) {
+            FfiConverterString.INSTANCE.Write(value.HostId, stream);
+            FfiConverterOptionalTypeConnectMethod.INSTANCE.Write(value.Method, stream);
+            FfiConverterInt64.INSTANCE.Write(value.AtUnix, stream);
+    }
+}
+
+
+
 /// <param name="DefaultMethod">
 /// `None` means "Not reachable via SSM" (PLAN §4.6).
 /// </param>
@@ -3500,6 +4422,61 @@ class FfiConverterTypeHostSummary: FfiConverterRustBuffer<HostSummary> {
 
 
 
+/// <summary>
+/// A host the user typed in. `id` is `manual:<uuid>`, empty when creating one.
+/// </summary>
+/// <param name="Identity">
+/// Absolute path of the private key file.
+/// </param>
+internal record ManualHost (
+    string Id, 
+    string Name, 
+    string Hostname, 
+    string? User, 
+    ushort Port, 
+    /// <summary>
+    /// Absolute path of the private key file.
+    /// </summary>
+    string? Identity
+) {
+}
+
+class FfiConverterTypeManualHost: FfiConverterRustBuffer<ManualHost> {
+    public static FfiConverterTypeManualHost INSTANCE = new FfiConverterTypeManualHost();
+
+    public override ManualHost Read(BigEndianStream stream) {
+        return new ManualHost(
+            Id: FfiConverterString.INSTANCE.Read(stream),
+            Name: FfiConverterString.INSTANCE.Read(stream),
+            Hostname: FfiConverterString.INSTANCE.Read(stream),
+            User: FfiConverterOptionalString.INSTANCE.Read(stream),
+            Port: FfiConverterUInt16.INSTANCE.Read(stream),
+            Identity: FfiConverterOptionalString.INSTANCE.Read(stream)
+        );
+    }
+
+    public override int AllocationSize(ManualHost value) {
+        return 0
+            + FfiConverterString.INSTANCE.AllocationSize(value.Id)
+            + FfiConverterString.INSTANCE.AllocationSize(value.Name)
+            + FfiConverterString.INSTANCE.AllocationSize(value.Hostname)
+            + FfiConverterOptionalString.INSTANCE.AllocationSize(value.User)
+            + FfiConverterUInt16.INSTANCE.AllocationSize(value.Port)
+            + FfiConverterOptionalString.INSTANCE.AllocationSize(value.Identity);
+    }
+
+    public override void Write(ManualHost value, BigEndianStream stream) {
+            FfiConverterString.INSTANCE.Write(value.Id, stream);
+            FfiConverterString.INSTANCE.Write(value.Name, stream);
+            FfiConverterString.INSTANCE.Write(value.Hostname, stream);
+            FfiConverterOptionalString.INSTANCE.Write(value.User, stream);
+            FfiConverterUInt16.INSTANCE.Write(value.Port, stream);
+            FfiConverterOptionalString.INSTANCE.Write(value.Identity, stream);
+    }
+}
+
+
+
 internal record PortOwner (
     uint Pid, 
     string Name
@@ -3525,6 +4502,56 @@ class FfiConverterTypePortOwner: FfiConverterRustBuffer<PortOwner> {
     public override void Write(PortOwner value, BigEndianStream stream) {
             FfiConverterUInt32.INSTANCE.Write(value.Pid, stream);
             FfiConverterString.INSTANCE.Write(value.Name, stream);
+    }
+}
+
+
+
+internal record PowerPlan (
+    string HostName, 
+    string AccountId, 
+    string Region, 
+    string InstanceId, 
+    PowerAction Action, 
+    bool RequiresTypedName, 
+    string PlanToken
+) {
+}
+
+class FfiConverterTypePowerPlan: FfiConverterRustBuffer<PowerPlan> {
+    public static FfiConverterTypePowerPlan INSTANCE = new FfiConverterTypePowerPlan();
+
+    public override PowerPlan Read(BigEndianStream stream) {
+        return new PowerPlan(
+            HostName: FfiConverterString.INSTANCE.Read(stream),
+            AccountId: FfiConverterString.INSTANCE.Read(stream),
+            Region: FfiConverterString.INSTANCE.Read(stream),
+            InstanceId: FfiConverterString.INSTANCE.Read(stream),
+            Action: FfiConverterTypePowerAction.INSTANCE.Read(stream),
+            RequiresTypedName: FfiConverterBoolean.INSTANCE.Read(stream),
+            PlanToken: FfiConverterString.INSTANCE.Read(stream)
+        );
+    }
+
+    public override int AllocationSize(PowerPlan value) {
+        return 0
+            + FfiConverterString.INSTANCE.AllocationSize(value.HostName)
+            + FfiConverterString.INSTANCE.AllocationSize(value.AccountId)
+            + FfiConverterString.INSTANCE.AllocationSize(value.Region)
+            + FfiConverterString.INSTANCE.AllocationSize(value.InstanceId)
+            + FfiConverterTypePowerAction.INSTANCE.AllocationSize(value.Action)
+            + FfiConverterBoolean.INSTANCE.AllocationSize(value.RequiresTypedName)
+            + FfiConverterString.INSTANCE.AllocationSize(value.PlanToken);
+    }
+
+    public override void Write(PowerPlan value, BigEndianStream stream) {
+            FfiConverterString.INSTANCE.Write(value.HostName, stream);
+            FfiConverterString.INSTANCE.Write(value.AccountId, stream);
+            FfiConverterString.INSTANCE.Write(value.Region, stream);
+            FfiConverterString.INSTANCE.Write(value.InstanceId, stream);
+            FfiConverterTypePowerAction.INSTANCE.Write(value.Action, stream);
+            FfiConverterBoolean.INSTANCE.Write(value.RequiresTypedName, stream);
+            FfiConverterString.INSTANCE.Write(value.PlanToken, stream);
     }
 }
 
@@ -3716,7 +4743,8 @@ class FfiConverterTypeTunnelView: FfiConverterRustBuffer<TunnelView> {
 
 internal enum ConnectMethod: int {
     SsmShell,
-    Ssh
+    Ssh,
+    SshOverSsm
 }
 
 class FfiConverterTypeConnectMethod: FfiConverterRustBuffer<ConnectMethod> {
@@ -3727,6 +4755,7 @@ class FfiConverterTypeConnectMethod: FfiConverterRustBuffer<ConnectMethod> {
         switch (value) {
             case 1: return ConnectMethod.SsmShell;
             case 2: return ConnectMethod.Ssh;
+            case 3: return ConnectMethod.SshOverSsm;
             default: throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypeConnectMethod.Read()", value));
         }
     }
@@ -3739,6 +4768,7 @@ class FfiConverterTypeConnectMethod: FfiConverterRustBuffer<ConnectMethod> {
         switch (value) {
             case ConnectMethod.SsmShell: stream.WriteInt(1); break;
             case ConnectMethod.Ssh: stream.WriteInt(2); break;
+            case ConnectMethod.SshOverSsm: stream.WriteInt(3); break;
             default: throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypeConnectMethod.Write()", value));
         }
     }
@@ -3789,6 +4819,15 @@ internal record CoreEvent {
         uint MinutesLeft
     ) : CoreEvent {}
     
+    /// <summary>
+    /// Native SSO sign-in is waiting for the user to approve `user_code` at `verification_uri`.
+    /// </summary>
+    public record DeviceCode (
+        string Profile,
+        string UserCode,
+        string VerificationUri
+    ) : CoreEvent {}
+    
 
     
 }
@@ -3821,6 +4860,12 @@ class FfiConverterTypeCoreEvent : FfiConverterRustBuffer<CoreEvent>{
                     FfiConverterString.INSTANCE.Read(stream),
                     FfiConverterUInt32.INSTANCE.Read(stream)
                 );
+            case 6:
+                return new CoreEvent.DeviceCode(
+                    FfiConverterString.INSTANCE.Read(stream),
+                    FfiConverterString.INSTANCE.Read(stream),
+                    FfiConverterString.INSTANCE.Read(stream)
+                );
             default:
                 throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypeCoreEvent.Read()", value));
         }
@@ -3845,6 +4890,11 @@ class FfiConverterTypeCoreEvent : FfiConverterRustBuffer<CoreEvent>{
                 return 4
                     + FfiConverterString.INSTANCE.AllocationSize(variant_value.Profile)
                     + FfiConverterUInt32.INSTANCE.AllocationSize(variant_value.MinutesLeft);
+            case CoreEvent.DeviceCode variant_value:
+                return 4
+                    + FfiConverterString.INSTANCE.AllocationSize(variant_value.Profile)
+                    + FfiConverterString.INSTANCE.AllocationSize(variant_value.UserCode)
+                    + FfiConverterString.INSTANCE.AllocationSize(variant_value.VerificationUri);
             default:
                 throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypeCoreEvent.AllocationSize()", value));
         }
@@ -3873,6 +4923,12 @@ class FfiConverterTypeCoreEvent : FfiConverterRustBuffer<CoreEvent>{
                 stream.WriteInt(5);
                 FfiConverterString.INSTANCE.Write(variant_value.Profile, stream);
                 FfiConverterUInt32.INSTANCE.Write(variant_value.MinutesLeft, stream);
+                break;
+            case CoreEvent.DeviceCode variant_value:
+                stream.WriteInt(6);
+                FfiConverterString.INSTANCE.Write(variant_value.Profile, stream);
+                FfiConverterString.INSTANCE.Write(variant_value.UserCode, stream);
+                FfiConverterString.INSTANCE.Write(variant_value.VerificationUri, stream);
                 break;
             default:
                 throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypeCoreEvent.Write()", value));
@@ -4372,6 +5428,45 @@ class FfiConverterTypeHostState: FfiConverterRustBuffer<HostState> {
             case HostState.Pending: stream.WriteInt(3); break;
             case HostState.Unknown: stream.WriteInt(4); break;
             default: throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypeHostState.Write()", value));
+        }
+    }
+}
+
+
+
+
+
+
+
+internal enum PowerAction: int {
+    Start,
+    Stop,
+    Reboot
+}
+
+class FfiConverterTypePowerAction: FfiConverterRustBuffer<PowerAction> {
+    public static FfiConverterTypePowerAction INSTANCE = new FfiConverterTypePowerAction();
+
+    public override PowerAction Read(BigEndianStream stream) {
+        var value = stream.ReadInt();
+        switch (value) {
+            case 1: return PowerAction.Start;
+            case 2: return PowerAction.Stop;
+            case 3: return PowerAction.Reboot;
+            default: throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypePowerAction.Read()", value));
+        }
+    }
+
+    public override int AllocationSize(PowerAction value) {
+        return 4;
+    }
+
+    public override void Write(PowerAction value, BigEndianStream stream) {
+        switch (value) {
+            case PowerAction.Start: stream.WriteInt(1); break;
+            case PowerAction.Stop: stream.WriteInt(2); break;
+            case PowerAction.Reboot: stream.WriteInt(3); break;
+            default: throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypePowerAction.Write()", value));
         }
     }
 }
@@ -4973,6 +6068,98 @@ class FfiConverterSequenceTypeAwsProfile: FfiConverterRustBuffer<AwsProfile[]> {
 
 
 
+class FfiConverterSequenceTypeGroup: FfiConverterRustBuffer<Group[]> {
+    public static FfiConverterSequenceTypeGroup INSTANCE = new FfiConverterSequenceTypeGroup();
+
+    public override Group[]  Read(BigEndianStream stream) {
+        var length = stream.ReadInt();
+        if (length == 0) {
+            return [];
+        }
+
+        var result = new Group[length];
+        var readFn = FfiConverterTypeGroup.INSTANCE.Read;
+        for (int i = 0; i < length; i++) {
+            result[i] = readFn(stream);
+        }
+        return result;
+    }
+
+    public override int AllocationSize(Group[]  value) {
+        var sizeForLength = 4;
+
+        // details/1-empty-list-as-default-method-parameter.md
+        if (value == null) {
+            return sizeForLength;
+        }
+
+        var allocationSizeFn = FfiConverterTypeGroup.INSTANCE.AllocationSize;
+        var sizeForItems = value.Sum(item => allocationSizeFn(item));
+        return sizeForLength + sizeForItems;
+    }
+
+    public override void Write(Group[] value, BigEndianStream stream) {
+        // details/1-empty-list-as-default-method-parameter.md
+        if (value == null) {
+            stream.WriteInt(0);
+            return;
+        }
+
+        stream.WriteInt(value.Length);
+        var writerFn = FfiConverterTypeGroup.INSTANCE.Write;
+        value.ForEach(item => writerFn(item, stream));
+    }
+}
+
+
+
+
+class FfiConverterSequenceTypeHistoryEntry: FfiConverterRustBuffer<HistoryEntry[]> {
+    public static FfiConverterSequenceTypeHistoryEntry INSTANCE = new FfiConverterSequenceTypeHistoryEntry();
+
+    public override HistoryEntry[]  Read(BigEndianStream stream) {
+        var length = stream.ReadInt();
+        if (length == 0) {
+            return [];
+        }
+
+        var result = new HistoryEntry[length];
+        var readFn = FfiConverterTypeHistoryEntry.INSTANCE.Read;
+        for (int i = 0; i < length; i++) {
+            result[i] = readFn(stream);
+        }
+        return result;
+    }
+
+    public override int AllocationSize(HistoryEntry[]  value) {
+        var sizeForLength = 4;
+
+        // details/1-empty-list-as-default-method-parameter.md
+        if (value == null) {
+            return sizeForLength;
+        }
+
+        var allocationSizeFn = FfiConverterTypeHistoryEntry.INSTANCE.AllocationSize;
+        var sizeForItems = value.Sum(item => allocationSizeFn(item));
+        return sizeForLength + sizeForItems;
+    }
+
+    public override void Write(HistoryEntry[] value, BigEndianStream stream) {
+        // details/1-empty-list-as-default-method-parameter.md
+        if (value == null) {
+            stream.WriteInt(0);
+            return;
+        }
+
+        stream.WriteInt(value.Length);
+        var writerFn = FfiConverterTypeHistoryEntry.INSTANCE.Write;
+        value.ForEach(item => writerFn(item, stream));
+    }
+}
+
+
+
+
 class FfiConverterSequenceTypeHostSummary: FfiConverterRustBuffer<HostSummary[]> {
     public static FfiConverterSequenceTypeHostSummary INSTANCE = new FfiConverterSequenceTypeHostSummary();
 
@@ -5012,6 +6199,52 @@ class FfiConverterSequenceTypeHostSummary: FfiConverterRustBuffer<HostSummary[]>
 
         stream.WriteInt(value.Length);
         var writerFn = FfiConverterTypeHostSummary.INSTANCE.Write;
+        value.ForEach(item => writerFn(item, stream));
+    }
+}
+
+
+
+
+class FfiConverterSequenceTypeManualHost: FfiConverterRustBuffer<ManualHost[]> {
+    public static FfiConverterSequenceTypeManualHost INSTANCE = new FfiConverterSequenceTypeManualHost();
+
+    public override ManualHost[]  Read(BigEndianStream stream) {
+        var length = stream.ReadInt();
+        if (length == 0) {
+            return [];
+        }
+
+        var result = new ManualHost[length];
+        var readFn = FfiConverterTypeManualHost.INSTANCE.Read;
+        for (int i = 0; i < length; i++) {
+            result[i] = readFn(stream);
+        }
+        return result;
+    }
+
+    public override int AllocationSize(ManualHost[]  value) {
+        var sizeForLength = 4;
+
+        // details/1-empty-list-as-default-method-parameter.md
+        if (value == null) {
+            return sizeForLength;
+        }
+
+        var allocationSizeFn = FfiConverterTypeManualHost.INSTANCE.AllocationSize;
+        var sizeForItems = value.Sum(item => allocationSizeFn(item));
+        return sizeForLength + sizeForItems;
+    }
+
+    public override void Write(ManualHost[] value, BigEndianStream stream) {
+        // details/1-empty-list-as-default-method-parameter.md
+        if (value == null) {
+            stream.WriteInt(0);
+            return;
+        }
+
+        stream.WriteInt(value.Length);
+        var writerFn = FfiConverterTypeManualHost.INSTANCE.Write;
         value.ForEach(item => writerFn(item, stream));
     }
 }
