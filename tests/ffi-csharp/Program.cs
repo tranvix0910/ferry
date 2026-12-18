@@ -1,5 +1,6 @@
 // FFI proof: hello, async ping, one callback, one typed error, and the v0.1 surface (no network).
 using System;
+using System.IO;
 using System.Threading;
 using uniffi.ferry_ffi;
 
@@ -20,6 +21,8 @@ static class Program
     static async System.Threading.Tasks.Task<int> Main()
     {
         var listener = new Listener();
+        // Never touch the real per-user ferry.db.
+        Environment.SetEnvironmentVariable("FERRY_DATA_DIR", Directory.CreateTempSubdirectory("ferry-test").FullName);
         using var core = new FerryCore(listener);
 
         var greeting = core.Hello("CSharp");

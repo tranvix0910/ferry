@@ -65,6 +65,9 @@ impl Job {
 
 impl Platform for Windows {
     fn data_dir(&self) -> PathBuf {
+        if let Some(dir) = crate::data_dir_override() {
+            return dir;
+        }
         std::env::var_os("LOCALAPPDATA")
             .map(PathBuf::from)
             .unwrap_or_default()

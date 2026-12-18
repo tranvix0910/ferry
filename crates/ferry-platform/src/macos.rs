@@ -10,6 +10,9 @@ pub struct MacOs;
 
 impl Platform for MacOs {
     fn data_dir(&self) -> PathBuf {
+        if let Some(dir) = crate::data_dir_override() {
+            return dir;
+        }
         let home = std::env::var_os("HOME").map(PathBuf::from).unwrap_or_default();
         home.join("Library/Application Support/Ferry")
     }

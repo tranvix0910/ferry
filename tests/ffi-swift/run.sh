@@ -10,4 +10,5 @@ swiftc -o "$out/ffi-swift" \
   -Xcc -fmodule-map-file="$gen/ferry_ffiFFI.modulemap" -I "$gen" \
   "$gen/ferry_ffi.swift" "$root/tests/ffi-swift/main.swift" \
   "$root/target/debug/libferry_ffi.a"
-"$out/ffi-swift"
+# Never touch the real ~/Library/Application Support/Ferry/ferry.db.
+FERRY_DATA_DIR="$(mktemp -d)" "$out/ffi-swift"
