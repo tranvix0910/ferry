@@ -1,11 +1,12 @@
 import Foundation
 import Observation
 
-/// Main window sidebar rows (PLAN §5.1): All Hosts, Recent, Tunnels, then one row per source.
+/// Main window sidebar rows (PLAN §5.1): All Hosts, Recent, Favorites, Tunnels, groups, then one row per source.
 enum SidebarItem: Hashable {
-    case all, recent, tunnels
+    case all, recent, favorites, tunnels
+    case group(id: String)
     case aws(profile: String)
-    case ssh
+    case ssh, manual
 }
 
 /// One Sources row: an AWS profile or the SSH config.
@@ -32,6 +33,9 @@ final class MainWindowModel {
     var showInspector = true
     /// Cmd-Return shows the Connect With dialog for the selected host.
     var showConnectWith = false
+    /// Group being renamed in the sidebar, and the draft name.
+    var renamingGroup: String?
+    var groupDraft = ""
     private(set) var detail: HostDetail?
 
     let panel: PanelModel
@@ -53,9 +57,13 @@ final class MainWindowModel {
         let rows: [HostSummary] = switch sidebar {
         case .all: found
         case .recent: query.isEmpty ? recent : recent.filter { ids.contains($0.id) }
+        case .favorites: found.filter { panel.isFavorite($0.id) }
         case .tunnels: []
+        case let .group(id):
+            found.filter { [members = Set(panel.groups.first { $0.id == id }?.hostIds ?? [])] in members.contains($0.id) }
         case let .aws(profile): found.filter { $0.kind == .ec2 && $0.profile == profile }
         case .ssh: found.filter { $0.kind == .ssh }
+        case .manual: found.filter { $0.kind == .manual }
         }
         return rows.sorted(using: sortOrder)
     }
@@ -77,7 +85,10 @@ final class MainWindowModel {
         }
         let ssh = SourceRow(item: .ssh, title: String(localized: "SSH Config"), caption: "~/.ssh/config",
                             count: all.count { $0.kind == .ssh }, error: errors["ssh"])
-        return aws + [ssh]
+        let manual = all.count { $0.kind == .manual }
+        return aws + [ssh] + (manual == 0 ? [] : [
+            SourceRow(item: .manual, title: String(localized: "Manual Hosts"), caption: nil, count: manual, error: nil),
+        ])
     }
 
     // MARK: Loading
@@ -132,6 +143,45 @@ final class MainWindowModel {
 
     func refresh() async {
         await panel.refresh()
+    }
+
+    func toggleFavorite() {
+        if let id = selection { panel.toggleFavorite(id) }
+    }
+
+    func addHost() {
+        Task { panel.hostEditor = await panel.manualHostEditor() }
+    }
+
+    func editHost(_ id: String) {
+        Task { panel.hostEditor = await panel.manualHostEditor(editing: id) }
+    }
+
+    func newGroup() {
+        panel.createGroup(String(localized: "New Group"))
+    }
+
+    func startRename(_ group: Group) {
+        groupDraft = group.name
+        renamingGroup = group.id
+    }
+
+    func commitRename() {
+        if let id = renamingGroup { panel.renameGroup(id, groupDraft) }
+        renamingGroup = nil
+    }
+
+    func deleteGroup(_ id: String) {
+        if sidebar == .group(id: id) { sidebar = .all }
+        panel.deleteGroup(id)
+    }
+
+    /// Drop target for host ids dragged from the table.
+    func drop(_ hostIDs: [String], on groupID: String) -> Bool {
+        let known = Set(all.map(\.id))
+        let ids = hostIDs.filter(known.contains)
+        for id in ids { panel.setMember(groupID, id, true) }
+        return !ids.isEmpty
     }
 }
 

@@ -158,6 +158,7 @@ struct TunnelStatusLabel: View {
     }
 }
 
+#if DEBUG
 #Preview("Tunnels") {
     TunnelsView(model: .sample()).frame(width: 720, height: 360)
 }
@@ -165,3 +166,4 @@ struct TunnelStatusLabel: View {
 #Preview("Tunnels, Empty") {
     TunnelsView(model: TunnelsModel(bridge: nil)).frame(width: 720, height: 360)
 }
+#endif

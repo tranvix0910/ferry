@@ -1,5 +1,6 @@
 import KeyboardShortcuts
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Settings window: macOS tabbed style (PLAN §5.1).
 struct SettingsView: View {
@@ -207,8 +208,60 @@ struct AdvancedSettings: View {
                     ForEach(SettingsModel.logLevels, id: \.self) { Text($0.capitalized).tag($0) }
                 }
             }
+            Section {
+                Toggle(isOn: Binding(get: { model.panel.readOnly }, set: model.setReadOnly)) {
+                    Text("Read-Only Mode")
+                    Text("Hides Start, Stop and Reboot. Ferry refuses power actions while this is on.")
+                }
+            }
+            Section {
+                HStack {
+                    Button("Export Settings…") { exportSettings() }
+                    Button("Import Settings…") { importSettings() }
+                }
+                if let notice = model.transferNotice {
+                    Label(notice, systemImage: model.transferFailed ? IconKey.error.symbol() : "checkmark.circle")
+                        .font(.caption)
+                        .foregroundStyle(model.transferFailed ? .red : .secondary)
+                        .symbolRenderingMode(.hierarchical)
+                }
+            } header: {
+                Text("Backup")
+            } footer: {
+                Text("Includes tunnels, favorites, groups, manual hosts and settings. Never credentials or tokens.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
         }
         .formStyle(.grouped)
+    }
+
+    private func exportSettings() {
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = [.json]
+        panel.nameFieldStringValue = "Ferry Settings.json"
+        panel.canCreateDirectories = true
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        Task { await model.export(to: url) }
+    }
+
+    private func importSettings() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.json]
+        panel.allowsMultipleSelection = false
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        let alert = NSAlert()
+        alert.messageText = String(localized: "Import \(url.lastPathComponent)?")
+        alert.informativeText = String(localized: "Merge adds to what you have. Replace removes your tunnels, favorites, groups and manual hosts first and stops running tunnels.")
+        alert.addButton(withTitle: String(localized: "Merge"))
+        let replace = alert.addButton(withTitle: String(localized: "Replace"))
+        replace.hasDestructiveAction = true
+        alert.addButton(withTitle: String(localized: "Cancel"))
+        switch alert.runModal() {
+        case .alertFirstButtonReturn: Task { await model.importConfig(from: url, merge: true) }
+        case .alertSecondButtonReturn: Task { await model.importConfig(from: url, merge: false) }
+        default: break
+        }
     }
 }
 
@@ -233,7 +286,9 @@ private struct ToolPathRow: View {
             }
             .font(.callout)
             .symbolRenderingMode(.hierarchical)
-            TextField("Override Path", text: $tool.override, prompt: Text(tool.detected ?? "/path/to/\(tool.title)"))
+            TextField(text: $tool.override, prompt: Text(tool.detected ?? "/path/to/\(tool.title)")) {
+                Text("Override Path").font(.caption) // only the path itself is monospaced
+            }
                 .font(.caption.monospaced())
                 .onSubmit { invalid = !commit() }
                 .accessibilityLabel(Text("Override path for \(tool.title)"))
@@ -246,6 +301,7 @@ private struct ToolPathRow: View {
     }
 }
 
+#if DEBUG
 #Preview("Settings") {
     SettingsView(model: .sample())
 }
@@ -254,3 +310,4 @@ private struct ToolPathRow: View {
 #Preview("AWS") { AwsSettings(model: .sample()).frame(width: 520, height: 400) }
 #Preview("SSH") { SshSettings(model: .sample()).frame(width: 520, height: 400) }
 #Preview("Advanced") { AdvancedSettings(model: .sample()).frame(width: 520, height: 400) }
+#endif

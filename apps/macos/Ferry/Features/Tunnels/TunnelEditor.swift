@@ -109,6 +109,8 @@ private struct ViaHostPicker: View {
     }
 }
 
+#if DEBUG
 #Preview("Tunnel Editor, Port Conflict") {
     TunnelEditor(model: .sample())
 }
+#endif

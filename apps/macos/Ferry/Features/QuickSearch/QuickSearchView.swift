@@ -55,6 +55,7 @@ private struct KeyHints: View {
     }
 }
 
+#if DEBUG
 #Preview("Quick Search") {
     QuickSearchView(model: .sample(ssoExpired: false)) {}
 }
@@ -62,3 +63,4 @@ private struct KeyHints: View {
 #Preview("Quick Search, Query") {
     QuickSearchView(model: .sample(query: "api", ssoExpired: false)) {}
 }
+#endif

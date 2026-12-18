@@ -56,6 +56,78 @@ actor CoreBridge {
         try await ready().ssoLogin(profile: profile)
     }
 
+    func ssoLoginNative(_ profile: String) async throws {
+        try await ready().ssoLoginNative(profile: profile)
+    }
+
+    // MARK: Library (favorites, groups, manual hosts, export)
+
+    func favorites() -> [String] {
+        (try? core?.favorites()) ?? []
+    }
+
+    func toggleFavorite(_ id: String) throws -> Bool {
+        try ready().toggleFavorite(id: id)
+    }
+
+    func groups() -> [Group] {
+        (try? core?.groups()) ?? []
+    }
+
+    func createGroup(_ name: String) throws -> Group {
+        try ready().createGroup(name: name)
+    }
+
+    func renameGroup(_ id: String, _ name: String) throws {
+        try ready().renameGroup(id: id, name: name)
+    }
+
+    func deleteGroup(_ id: String) throws {
+        try ready().deleteGroup(id: id)
+    }
+
+    func setMember(_ groupID: String, _ hostID: String, _ member: Bool) throws {
+        if member {
+            try ready().addToGroup(groupId: groupID, hostId: hostID)
+        } else {
+            try ready().removeFromGroup(groupId: groupID, hostId: hostID)
+        }
+    }
+
+    func manualHosts() -> [ManualHost] {
+        (try? core?.manualHosts()) ?? []
+    }
+
+    func saveManualHost(_ host: ManualHost) throws -> ManualHost {
+        try ready().saveManualHost(host: host)
+    }
+
+    func deleteManualHost(_ id: String) throws {
+        try ready().deleteManualHost(id: id)
+    }
+
+    func exportConfig() throws -> String {
+        try ready().exportConfig()
+    }
+
+    func importConfig(_ json: String, merge: Bool) throws {
+        try ready().importConfig(json: json, merge: merge)
+    }
+
+    // MARK: Power and console
+
+    func powerPlan(_ id: String, _ action: PowerAction) throws -> PowerPlan {
+        try ready().powerPlan(id: id, action: action)
+    }
+
+    func powerExecute(_ token: String, typedName: String?) async throws {
+        try await ready().powerExecute(planToken: token, typedName: typedName)
+    }
+
+    func consoleUrl(_ id: String) -> String? {
+        (try? core?.consoleUrl(id: id)) ?? nil
+    }
+
     func profiles() async throws -> [AwsProfile] {
         try await ready().profiles()
     }
@@ -96,6 +168,11 @@ actor CoreBridge {
 
     func networkChanged() {
         core?.onNetworkChange()
+    }
+
+    /// Quit: stops every tunnel (graceful, 3 s, force) and waits for an in-flight refresh.
+    func shutdown() async {
+        await core?.shutdown()
     }
 }
 

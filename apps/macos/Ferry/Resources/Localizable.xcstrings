@@ -1,9 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "·" : {
-
-    },
     "%@ %lld" : {
       "localizations" : {
         "en" : {
@@ -14,15 +11,10 @@
         }
       }
     },
-    "%@ not found" : {
-
-    },
-    "%@ was not found. Install it or set its path in Settings > Advanced." : {
-
-    },
-    "%lld" : {
-
-    },
+    "%@ Instance…" : {},
+    "%@ not found" : {},
+    "%@ was not found. Install it or set its path in Settings > Advanced." : {},
+    "%lld" : {},
     "%lld hosts" : {
       "localizations" : {
         "en" : {
@@ -155,66 +147,34 @@
         }
       }
     },
-    "%lld sources failed to scan" : {
-
-    },
-    "1 source failed to scan" : {
-
-    },
-    "5432" : {
-
-    },
-    "5433" : {
-
-    },
-    "access denied" : {
-
-    },
-    "Access denied. Check the profile's IAM permissions." : {
-
-    },
-    "Account" : {
-
-    },
-    "Account %@" : {
-
-    },
-    "Account Unknown" : {
-
-    },
-    "Active Tunnels" : {
-
-    },
-    "Add an AWS profile in ~/.aws/config or a host in ~/.ssh/config, then refresh." : {
-
-    },
-    "Addresses" : {
-
-    },
-    "Advanced" : {
-
-    },
-    "All Enabled Regions" : {
-
-    },
-    "All Hosts" : {
-
-    },
-    "All Regions" : {
-
-    },
-    "AWS" : {
-
-    },
-    "AWS config problem" : {
-
-    },
-    "AWS config problem: %@" : {
-
-    },
-    "AWS error %@" : {
-
-    },
+    "%lld sources failed to scan" : {},
+    "1 source failed to scan" : {},
+    "10.0.0.9 or host.example.com" : {},
+    "22" : {},
+    "5432" : {},
+    "5433" : {},
+    "access denied" : {},
+    "Access denied. Check the profile's IAM permissions." : {},
+    "Account" : {},
+    "Account %@" : {},
+    "Account Unknown" : {},
+    "Active Tunnels" : {},
+    "Add an AWS profile in ~/.aws/config or a host in ~/.ssh/config, then refresh." : {},
+    "Add Host" : {},
+    "Add Host (⌘N)" : {},
+    "Add to Favorites" : {},
+    "Add to Favorites (⌘D)" : {},
+    "Add to Group" : {},
+    "Added Manually" : {},
+    "Addresses" : {},
+    "Advanced" : {},
+    "All Enabled Regions" : {},
+    "All Hosts" : {},
+    "All Regions" : {},
+    "AWS" : {},
+    "AWS config problem" : {},
+    "AWS config problem: %@" : {},
+    "AWS error %@" : {},
     "AWS error %@: %@" : {
       "localizations" : {
         "en" : {
@@ -225,129 +185,79 @@
         }
       }
     },
-    "AWS Profile %@" : {
-
-    },
-    "Bound on 127.0.0.1 only." : {
-
-    },
-    "Cancel" : {
-
-    },
-    "Change Host" : {
-
-    },
-    "Clear Search" : {
-
-    },
-    "Close" : {
-
-    },
-    "Config File" : {
-
-    },
-    "Connect" : {
-
-    },
-    "Connect (↩)" : {
-
-    },
-    "Connect With" : {
-
-    },
-    "Connect With…" : {
-
-    },
-    "connection closed" : {
-
-    },
-    "Copied connect command" : {
-
-    },
-    "Copy Command" : {
-
-    },
-    "Copy Connect Command" : {
-
-    },
-    "Copy Connect Command (⌘C)" : {
-
-    },
-    "Create Tunnel" : {
-
-    },
-    "Data Folder" : {
-
-    },
-    "Default Terminal" : {
-
-    },
-    "Delete %@?" : {
-
-    },
-    "Delete Tunnel" : {
-
-    },
-    "Delete…" : {
-
-    },
-    "Destination" : {
-
-    },
-    "EC2" : {
-
-    },
-    "Edit Tunnel" : {
-
-    },
-    "Edit…" : {
-
-    },
-    "Enter an absolute path to an executable file." : {
-
-    },
-    "Failed: %@" : {
-
-    },
-    "Ferry" : {
-
-    },
-    "Ferry could not read its cache: %@" : {
-
-    },
-    "Ferry opens a new Terminal window running `ferry connect`. macOS asks once for permission to control Terminal." : {
-
-    },
-    "Ferry reads profiles from ~/.aws and never stores credentials. Changing regions rescans that profile." : {
-
-    },
-    "Forward a local port to a database or service through an EC2 or SSH host." : {
-
-    },
-    "Found" : {
-
-    },
-    "General" : {
-
-    },
-    "host key changed" : {
-
-    },
-    "host not connected to SSM" : {
-
-    },
-    "Hostname" : {
-
-    },
-    "Include this profile in scans" : {
-
-    },
-    "Instance" : {
-
-    },
-    "Instance/Host" : {
-
-    },
+    "AWS Profile %@" : {},
+    "AWS Sign-In" : {},
+    "Backup" : {},
+    "Bound on 127.0.0.1 only." : {},
+    "Cancel" : {},
+    "Cannot contain spaces." : {},
+    "Cannot start with a dash." : {},
+    "Change Host" : {},
+    "Check for Updates…" : {},
+    "Clear Search" : {},
+    "Close" : {},
+    "Config File" : {},
+    "Confirm this code on the AWS sign-in page. Ferry saves the session where the AWS CLI looks for it." : {},
+    "Connect" : {},
+    "Connect (↩)" : {},
+    "Connect With" : {},
+    "Connect With…" : {},
+    "connection closed" : {},
+    "Copied connect command" : {},
+    "Copy Code" : {},
+    "Copy Command" : {},
+    "Copy Connect Command" : {},
+    "Copy Connect Command (⌘C)" : {},
+    "Create Tunnel" : {},
+    "Data Folder" : {},
+    "Default Terminal" : {},
+    "Delete %@?" : {},
+    "Delete Group" : {},
+    "Delete Host" : {},
+    "Delete Tunnel" : {},
+    "Delete…" : {},
+    "Destination" : {},
+    "Device code %@" : {},
+    "EC2" : {},
+    "Edit Host" : {},
+    "Edit Host…" : {},
+    "Edit Tunnel" : {},
+    "Edit…" : {},
+    "Enter a hostname or IP address." : {},
+    "Enter a name." : {},
+    "Enter a port from 1 to 65535." : {},
+    "Enter an absolute path to an executable file." : {},
+    "Enter an absolute path, e.g. /Users/me/.ssh/id_ed25519." : {},
+    "Environment" : {},
+    "Export Settings…" : {},
+    "Exported to %@." : {},
+    "Failed: %@" : {},
+    "Favorite" : {},
+    "Favorites" : {},
+    "Ferry" : {},
+    "Ferry connects with `ssh -p <port> [user@]hostname`." : {},
+    "Ferry could not read its cache: %@" : {},
+    "Ferry opens a new Terminal window running `ferry connect`. macOS asks once for permission to control Terminal." : {},
+    "Ferry reads profiles from ~/.aws and never stores credentials. Changing regions rescans that profile." : {},
+    "Forward a local port to a database or service through an EC2 or SSH host." : {},
+    "Found" : {},
+    "General" : {},
+    "Group" : {},
+    "Group Name" : {},
+    "Groups" : {},
+    "Hides Start, Stop and Reboot. Ferry refuses power actions while this is on." : {},
+    "Host" : {},
+    "host key changed" : {},
+    "Host Name" : {},
+    "host not connected to SSM" : {},
+    "Hostname" : {},
+    "Import %@?" : {},
+    "Import Settings…" : {},
+    "Imported %@." : {},
+    "Include this profile in scans" : {},
+    "Includes tunnels, favorites, groups, manual hosts and settings. Never credentials or tokens." : {},
+    "Instance" : {},
+    "Instance/Host" : {},
     "Invalid %@: %@" : {
       "localizations" : {
         "en" : {
@@ -358,27 +268,15 @@
         }
       }
     },
-    "invalid preset" : {
-
-    },
-    "Kind" : {
-
-    },
-    "Last Seen" : {
-
-    },
-    "Launch at Login" : {
-
-    },
-    "Leave Remote Host empty to forward to the via host itself." : {
-
-    },
-    "Local Port" : {
-
-    },
-    "local port in use" : {
-
-    },
+    "invalid preset" : {},
+    "Kind" : {},
+    "lab-box" : {},
+    "Last Seen" : {},
+    "Launch at Login" : {},
+    "Leave out the @ and hostname." : {},
+    "Leave Remote Host empty to forward to the via host itself." : {},
+    "Local Port" : {},
+    "local port in use" : {},
     "localhost:%@ → %@:%@ via %@" : {
       "localizations" : {
         "en" : {
@@ -389,75 +287,41 @@
         }
       }
     },
-    "Log Level" : {
-
-    },
-    "Manual" : {
-
-    },
-    "Method" : {
-
-    },
-    "Name" : {
-
-    },
-    "New Tunnel" : {
-
-    },
-    "New Tunnel (⌘N)" : {
-
-    },
-    "New Tunnel…" : {
-
-    },
-    "No Host Selected" : {
-
-    },
-    "No Hosts Yet" : {
-
-    },
-    "No profiles found in ~/.aws/config or ~/.aws/credentials." : {
-
-    },
-    "No SSM" : {
-
-    },
-    "No Tunnels Yet" : {
-
-    },
-    "Not Found" : {
-
-    },
-    "Not reachable via SSM. Use Connect With > SSH." : {
-
-    },
-    "Not Scanned" : {
-
-    },
-    "Open Ferry" : {
-
-    },
-    "Opens Quick Search from any app." : {
-
-    },
-    "Optional, e.g. db.internal" : {
-
-    },
-    "Orders DB" : {
-
-    },
-    "Override Path" : {
-
-    },
-    "Override path for %@" : {
-
-    },
-    "Pending" : {
-
-    },
-    "Port" : {
-
-    },
+    "Log Level" : {},
+    "Manual" : {},
+    "Manual Hosts" : {},
+    "Merge" : {},
+    "Merge adds to what you have. Replace removes your tunnels, favorites, groups and manual hosts first and stops running tunnels." : {},
+    "Method" : {},
+    "Name" : {},
+    "New Group" : {},
+    "New Tunnel" : {},
+    "New Tunnel (⌘N)" : {},
+    "New Tunnel…" : {},
+    "No Host Selected" : {},
+    "No Hosts Yet" : {},
+    "No profiles found in ~/.aws/config or ~/.aws/credentials." : {},
+    "No SSM" : {},
+    "No Tunnels Yet" : {},
+    "Not Favorite" : {},
+    "Not Found" : {},
+    "Not reachable via SSM. Use Connect With > SSH." : {},
+    "Not Scanned" : {},
+    "Open Browser" : {},
+    "Open Ferry" : {},
+    "Open in AWS Console" : {},
+    "Open sessions and tunnels through this host end while it restarts." : {},
+    "Open sessions and tunnels through this host end. Data on instance store volumes is lost." : {},
+    "Opens Quick Search from any app." : {},
+    "Optional, /Users/me/.ssh/id_ed25519" : {},
+    "Optional, e.g. db.internal" : {},
+    "Optional, e.g. ubuntu" : {},
+    "Orders DB" : {},
+    "Override Path" : {},
+    "Override path for %@" : {},
+    "Pending" : {},
+    "Port" : {},
+    "Port %@ is already in use." : {},
     "Port %@ is in use by %@ (PID %@)" : {
       "localizations" : {
         "en" : {
@@ -468,15 +332,12 @@
         }
       }
     },
-    "Press Return to connect" : {
-
-    },
-    "Private IP" : {
-
-    },
-    "Profile %@ needs to sign in again." : {
-
-    },
+    "Port %@ is in use by %@ (PID %@)." : {},
+    "Press Return to connect" : {},
+    "Private IP" : {},
+    "Private Key" : {},
+    "Production" : {},
+    "Profile %@ needs to sign in again." : {},
     "Profile %@ signs out in %u minutes. Sign in to keep tunnels up." : {
       "localizations" : {
         "en" : {
@@ -499,27 +360,18 @@
         }
       }
     },
-    "Profiles" : {
-
-    },
-    "Public DNS" : {
-
-    },
-    "Public IP" : {
-
-    },
-    "Quick Search" : {
-
-    },
-    "Quit Ferry" : {
-
-    },
-    "Recent" : {
-
-    },
-    "Reconnect Automatically" : {
-
-    },
+    "Profiles" : {},
+    "Public DNS" : {},
+    "Public IP" : {},
+    "Quick Search" : {},
+    "Quit Ferry" : {},
+    "Read-Only Mode" : {},
+    "Reboot" : {},
+    "Reboot %@?" : {},
+    "Rebooting %@" : {},
+    "Reboot…" : {},
+    "Recent" : {},
+    "Reconnect Automatically" : {},
     "Reconnecting in %us (attempt %u)" : {
       "localizations" : {
         "en" : {
@@ -530,45 +382,24 @@
         }
       }
     },
-    "Refresh" : {
-
-    },
-    "Refresh (⌘R)" : {
-
-    },
-    "Region" : {
-
-    },
-    "Regions to scan" : {
-
-    },
-    "Remote Host" : {
-
-    },
-    "Remote Port" : {
-
-    },
-    "Resolve Hosts on Demand" : {
-
-    },
-    "Retry" : {
-
-    },
-    "Running" : {
-
-    },
-    "Save" : {
-
-    },
-    "Scan %@" : {
-
-    },
-    "Scan Failed" : {
-
-    },
-    "Scan failed (%@)" : {
-
-    },
+    "Refresh" : {},
+    "Refresh (⌘R)" : {},
+    "Region" : {},
+    "Regions to scan" : {},
+    "Remote Host" : {},
+    "Remote Port" : {},
+    "Remove from Favorites" : {},
+    "Remove from Favorites (⌘D)" : {},
+    "Rename" : {},
+    "Rename…" : {},
+    "Replace" : {},
+    "Resolve Hosts on Demand" : {},
+    "Retry" : {},
+    "Running" : {},
+    "Save" : {},
+    "Scan %@" : {},
+    "Scan Failed" : {},
+    "Scan failed (%@)" : {},
     "Scanning %u of %u" : {
       "localizations" : {
         "en" : {
@@ -579,165 +410,76 @@
         }
       }
     },
-    "Scanning Sources" : {
-
-    },
-    "Search hosts" : {
-
-    },
-    "Search Hosts" : {
-
-    },
-    "Search hosts, instance IDs, IPs" : {
-
-    },
-    "Settings" : {
-
-    },
-    "Show Details" : {
-
-    },
-    "Show Details (⌘I)" : {
-
-    },
-    "Show in Finder" : {
-
-    },
-    "Sign In" : {
-
-    },
-    "Skips `ssh -G` for every host during scans. Turn on if your config uses `Match exec`, which runs a command on each resolve." : {
-
-    },
-    "Source" : {
-
-    },
-    "Sources" : {
-
-    },
-    "SSH" : {
-
-    },
-    "SSH authentication failed" : {
-
-    },
-    "SSH Config" : {
-
-    },
-    "SSM" : {
-
-    },
-    "SSM Lost" : {
-
-    },
-    "SSM Online" : {
-
-    },
-    "SSM Shell" : {
-
-    },
-    "SSO Expired" : {
-
-    },
-    "SSO session expired" : {
-
-    },
-    "SSO Session Expired" : {
-
-    },
-    "SSO session expired. Sign in again." : {
-
-    },
-    "SSO Session Expiring" : {
-
-    },
-    "SSO session for %@ expired. Sign in again." : {
-
-    },
-    "Start %@" : {
-
-    },
-    "Start Tunnel" : {
-
-    },
-    "Start When Ferry Opens" : {
-
-    },
-    "Starting" : {
-
-    },
-    "State" : {
-
-    },
-    "Status" : {
-
-    },
-    "Stop %@" : {
-
-    },
-    "Stop Tunnel" : {
-
-    },
-    "Stopped" : {
-
-    },
-    "Subnet" : {
-
-    },
-    "Tags" : {
-
-    },
-    "Terminal" : {
-
-    },
-    "The preset is removed." : {
-
-    },
-    "The tunnel is up again." : {
-
-    },
-    "The tunnel stops and its preset is removed." : {
-
-    },
-    "This host is no longer in the cache. Refresh and try again." : {
-
-    },
-    "This Mac" : {
-
-    },
-    "Tools" : {
-
-    },
-    "Tunnel %@ Failed" : {
-
-    },
-    "Tunnel %@ Reconnected" : {
-
-    },
-    "Tunnels" : {
-
-    },
-    "Tunnels need a newer Ferry core." : {
-
-    },
-    "Up" : {
-
-    },
-    "Up for %@" : {
-
-    },
-    "User" : {
-
-    },
-    "Version" : {
-
-    },
-    "Via Host" : {
-
-    },
-    "VPC" : {
-
-    }
+    "Scanning Sources" : {},
+    "Search hosts" : {},
+    "Search Hosts" : {},
+    "Search hosts, instance IDs, IPs" : {},
+    "Settings" : {},
+    "Show Details" : {},
+    "Show Details (⌘I)" : {},
+    "Show in Finder" : {},
+    "Sign In" : {},
+    "Sign In to %@" : {},
+    "Sign-in failed: %@ Try `aws sso login --profile %@` in Terminal." : {},
+    "Skips `ssh -G` for every host during scans. Turn on if your config uses `Match exec`, which runs a command on each resolve." : {},
+    "Source" : {},
+    "Sources" : {},
+    "SSH" : {},
+    "SSH authentication failed" : {},
+    "SSH Config" : {},
+    "SSM" : {},
+    "SSM Lost" : {},
+    "SSM Online" : {},
+    "SSM Shell" : {},
+    "SSO Expired" : {},
+    "SSO session expired" : {},
+    "SSO Session Expired" : {},
+    "SSO session expired. Sign in again." : {},
+    "SSO Session Expiring" : {},
+    "SSO session for %@ expired. Sign in again." : {},
+    "Start" : {},
+    "Start %@" : {},
+    "Start %@?" : {},
+    "Start Tunnel" : {},
+    "Start When Ferry Opens" : {},
+    "Starting" : {},
+    "Starting %@" : {},
+    "Start…" : {},
+    "State" : {},
+    "Status" : {},
+    "Stop" : {},
+    "Stop %@" : {},
+    "Stop %@?" : {},
+    "Stop Tunnel" : {},
+    "Stopped" : {},
+    "Stopping %@" : {},
+    "Stop…" : {},
+    "Subnet" : {},
+    "Tags" : {},
+    "Terminal" : {},
+    "The instance starts and is billed while it runs." : {},
+    "The key file stays where it is. Ferry stores only its path." : {},
+    "The preset is removed." : {},
+    "The tunnel is up again." : {},
+    "The tunnel stops and its preset is removed." : {},
+    "This host is no longer in the cache. Refresh and try again." : {},
+    "This Mac" : {},
+    "Toggle Favorite" : {},
+    "Tools" : {},
+    "Tunnel %@ Failed" : {},
+    "Tunnel %@ Reconnected" : {},
+    "Tunnels" : {},
+    "Tunnels need a newer Ferry core." : {},
+    "Type %@ to confirm" : {},
+    "Type %@ to confirm." : {},
+    "Up" : {},
+    "Up for %@" : {},
+    "User" : {},
+    "Version" : {},
+    "Via Host" : {},
+    "VPC" : {},
+    "Waiting for approval in the browser" : {},
+    "·" : {}
   },
   "version" : "1.0"
 }

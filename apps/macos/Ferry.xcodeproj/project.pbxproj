@@ -33,8 +33,14 @@
 		3DA973E24DFC2F883F4CBE98 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7B6467FC6F0F0A6D059344C /* Theme.swift */; };
 		43A1BCF930BBC833F39395A2 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 1287DBF4A4292383EE6796FD /* Localizable.xcstrings */; };
 		58C128B21F931E6CC1321642 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4CE4478803E3E6F6EB4FF8F /* SettingsView.swift */; };
+		59177891B3935A6AAE40D666 /* DeviceCodeController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 913FB75FD5CC2C78C3F7EA6E /* DeviceCodeController.swift */; };
 		61E550F6EFEA466A7C08FFA6 /* CoreBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = E733363F05C420EE3DDC82D4 /* CoreBridge.swift */; };
+		67725483B0CD636F04DD161A /* Updater.swift in Sources */ = {isa = PBXBuildFile; fileRef = A91F44EEE976CC31418E0457 /* Updater.swift */; };
 		68941FD53B92ABAA3B79F630 /* PanelModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 420DB39BBBFF0771EE94FA63 /* PanelModel.swift */; };
+		6CB2ED603DC67EA9CBD741E1 /* ManualHostEditorModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BB61CE352500AB9CE94B5C0 /* ManualHostEditorModel.swift */; };
+		6D4CE70750AFDC3DAAF010EA /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 2ABC2E21995CC193F9C6192F /* Sparkle */; };
+		7414051EAB25CB0BECF1D888 /* DeviceCodeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 368E5D21FF9DE11FC0CD46A6 /* DeviceCodeView.swift */; };
+		7E5FE31A1D8CD7CDF658383A /* ManualHostEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = D75B16EE0FEC7713D886B198 /* ManualHostEditor.swift */; };
 		8DE5598DC7FB17FE50F46CC9 /* IconMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6967EA4EC638D7B569B78056 /* IconMap.swift */; };
 		92473C96D5D9CCBB810DDB2C /* MainWindowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94DEAFE98E2B4287C619A7CC /* MainWindowView.swift */; };
 		97CE52C9B514F5031E2B3BBD /* SettingKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB4AB912691C286E63A95244 /* SettingKey.swift */; };
@@ -46,6 +52,7 @@
 		A4FE9EB18AF6A4BFC49E7A7B /* SampleData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BDBB7C85473D4541C85E86A /* SampleData.swift */; };
 		A82FF78D19E18940B887E116 /* QuickSearchController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0AA03841A8C9A0F65DE7070 /* QuickSearchController.swift */; };
 		B41C4E1CE6CEFF1813004A6B /* TunnelEditorModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA8D9918724E689C02738027 /* TunnelEditorModel.swift */; };
+		BDB2BA2159770CF986431A2A /* PowerConfirmSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99ED58D5C5F2DB2389374775 /* PowerConfirmSheet.swift */; };
 		C2606F7461A308DD54231E2F /* TunnelsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EDC0819F051886313EDBB21 /* TunnelsView.swift */; };
 		D775E923E7741625A60BABA7 /* TunnelEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7290B1158243EBC6977B5B01 /* TunnelEditor.swift */; };
 		DEA8660F1351E9DBA1FB97CD /* ferry_ffi.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF53D9ECF3A3AC01261C1422 /* ferry_ffi.swift */; };
@@ -71,12 +78,14 @@
 
 /* Begin PBXFileReference section */
 		1287DBF4A4292383EE6796FD /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		368E5D21FF9DE11FC0CD46A6 /* DeviceCodeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceCodeView.swift; sourceTree = "<group>"; };
 		3BBF5507E1D775853431DEE2 /* FerryApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FerryApp.swift; sourceTree = "<group>"; };
 		417847902A9DDEF8E1BF9E1B /* PanelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanelView.swift; sourceTree = "<group>"; };
 		420DB39BBBFF0771EE94FA63 /* PanelModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanelModel.swift; sourceTree = "<group>"; };
 		517DC657D62C9A02309F6C21 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		52117BE403483D4CEFDA73AC /* Glass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Glass.swift; sourceTree = "<group>"; };
 		536A21558959698CEF80D7D3 /* SettingsModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsModel.swift; sourceTree = "<group>"; };
+		5BB61CE352500AB9CE94B5C0 /* ManualHostEditorModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManualHostEditorModel.swift; sourceTree = "<group>"; };
 		67DF4C98236F3F13E693CE63 /* TunnelsModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TunnelsModel.swift; sourceTree = "<group>"; };
 		68EA15F97469F223A4093BB5 /* FerryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FerryTests.swift; sourceTree = "<group>"; };
 		6967EA4EC638D7B569B78056 /* IconMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IconMap.swift; sourceTree = "<group>"; };
@@ -86,12 +95,16 @@
 		7BDBB7C85473D4541C85E86A /* SampleData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleData.swift; sourceTree = "<group>"; };
 		8678FDBB90763E4FE8FE745B /* CoreCopy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreCopy.swift; sourceTree = "<group>"; };
 		88B33ADEBD815D90E8BC36DC /* QuickSearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickSearchView.swift; sourceTree = "<group>"; };
+		913FB75FD5CC2C78C3F7EA6E /* DeviceCodeController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceCodeController.swift; sourceTree = "<group>"; };
 		94DEAFE98E2B4287C619A7CC /* MainWindowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainWindowView.swift; sourceTree = "<group>"; };
+		99ED58D5C5F2DB2389374775 /* PowerConfirmSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PowerConfirmSheet.swift; sourceTree = "<group>"; };
 		9CBCF46E3FFDB3C91BB6B99E /* Notifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Notifier.swift; sourceTree = "<group>"; };
 		9E888E671A886DB564988015 /* ScreenshotRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotRenderer.swift; sourceTree = "<group>"; };
 		A7B6467FC6F0F0A6D059344C /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		A91F44EEE976CC31418E0457 /* Updater.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Updater.swift; sourceTree = "<group>"; };
 		B0AA03841A8C9A0F65DE7070 /* QuickSearchController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickSearchController.swift; sourceTree = "<group>"; };
 		CB4AB912691C286E63A95244 /* SettingKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingKey.swift; sourceTree = "<group>"; };
+		D75B16EE0FEC7713D886B198 /* ManualHostEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManualHostEditor.swift; sourceTree = "<group>"; };
 		DA8D9918724E689C02738027 /* TunnelEditorModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TunnelEditorModel.swift; sourceTree = "<group>"; };
 		DB55C01B85819F5B1E23ED0E /* Ferry.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Ferry.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		DF53D9ECF3A3AC01261C1422 /* ferry_ffi.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ferry_ffi.swift; sourceTree = "<group>"; };
@@ -106,6 +119,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				27348E9C2B8898C8081076CF /* KeyboardShortcuts in Frameworks */,
+				6D4CE70750AFDC3DAAF010EA /* Sparkle in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -168,6 +182,15 @@
 			path = Preview;
 			sourceTree = "<group>";
 		};
+		6C23895091DDD22EF7421331 /* SignIn */ = {
+			isa = PBXGroup;
+			children = (
+				913FB75FD5CC2C78C3F7EA6E /* DeviceCodeController.swift */,
+				368E5D21FF9DE11FC0CD46A6 /* DeviceCodeView.swift */,
+			);
+			path = SignIn;
+			sourceTree = "<group>";
+		};
 		8C3986BE32DFBD5283CD3861 /* Settings */ = {
 			isa = PBXGroup;
 			children = (
@@ -210,6 +233,16 @@
 			path = Tunnels;
 			sourceTree = "<group>";
 		};
+		C112206CC4C603E6D74CF8C3 /* Library */ = {
+			isa = PBXGroup;
+			children = (
+				D75B16EE0FEC7713D886B198 /* ManualHostEditor.swift */,
+				5BB61CE352500AB9CE94B5C0 /* ManualHostEditorModel.swift */,
+				99ED58D5C5F2DB2389374775 /* PowerConfirmSheet.swift */,
+			);
+			path = Library;
+			sourceTree = "<group>";
+		};
 		DA4A792F3495AD3D71B767E5 /* Products */ = {
 			isa = PBXGroup;
 			children = (
@@ -224,6 +257,7 @@
 			children = (
 				3BBF5507E1D775853431DEE2 /* FerryApp.swift */,
 				9CBCF46E3FFDB3C91BB6B99E /* Notifier.swift */,
+				A91F44EEE976CC31418E0457 /* Updater.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -240,10 +274,12 @@
 		EEAED4DB86C96261FE7192F4 /* Features */ = {
 			isa = PBXGroup;
 			children = (
+				C112206CC4C603E6D74CF8C3 /* Library */,
 				9B3CCA7CEB588E125F543E01 /* MainWindow */,
 				F44F7322BA36AEFA438D80AA /* Panel */,
 				E3D5BCF342380A42CA976DF8 /* QuickSearch */,
 				8C3986BE32DFBD5283CD3861 /* Settings */,
+				6C23895091DDD22EF7421331 /* SignIn */,
 				ACE9DA3DCE9D7F51F4B24EF7 /* Tunnels */,
 			);
 			path = Features;
@@ -304,6 +340,7 @@
 			name = Ferry;
 			packageProductDependencies = (
 				34B21646C3ACEA6EC4A1BA19 /* KeyboardShortcuts */,
+				2ABC2E21995CC193F9C6192F /* Sparkle */,
 			);
 			productName = Ferry;
 			productReference = DB55C01B85819F5B1E23ED0E /* Ferry.app */;
@@ -335,6 +372,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				5F495F0A0D581FD2C6E7C6ED /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */,
+				10E5D9395AB1219DF5941ED5 /* XCRemoteSwiftPackageReference "Sparkle" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = DA4A792F3495AD3D71B767E5 /* Products */;
@@ -408,14 +446,19 @@
 			files = (
 				61E550F6EFEA466A7C08FFA6 /* CoreBridge.swift in Sources */,
 				27DA14D213B463C934CFF6A9 /* CoreCopy.swift in Sources */,
+				59177891B3935A6AAE40D666 /* DeviceCodeController.swift in Sources */,
+				7414051EAB25CB0BECF1D888 /* DeviceCodeView.swift in Sources */,
 				9F7B31B23286EDD5FC516C17 /* FerryApp.swift in Sources */,
 				E2091668F6D44DC5D593522D /* Glass.swift in Sources */,
 				8DE5598DC7FB17FE50F46CC9 /* IconMap.swift in Sources */,
 				3CDA5DF0359E94E8B5965F0F /* MainWindowModel.swift in Sources */,
 				92473C96D5D9CCBB810DDB2C /* MainWindowView.swift in Sources */,
+				7E5FE31A1D8CD7CDF658383A /* ManualHostEditor.swift in Sources */,
+				6CB2ED603DC67EA9CBD741E1 /* ManualHostEditorModel.swift in Sources */,
 				1A7D2DA23B19D2B0EADDEE61 /* Notifier.swift in Sources */,
 				68941FD53B92ABAA3B79F630 /* PanelModel.swift in Sources */,
 				2181CA5775A25C53CF746B2B /* PanelView.swift in Sources */,
+				BDB2BA2159770CF986431A2A /* PowerConfirmSheet.swift in Sources */,
 				A82FF78D19E18940B887E116 /* QuickSearchController.swift in Sources */,
 				2F9F2BF7A2D61A70E0C8B8B1 /* QuickSearchView.swift in Sources */,
 				A4FE9EB18AF6A4BFC49E7A7B /* SampleData.swift in Sources */,
@@ -428,6 +471,7 @@
 				B41C4E1CE6CEFF1813004A6B /* TunnelEditorModel.swift in Sources */,
 				2C08D09640EBFC65A571C583 /* TunnelsModel.swift in Sources */,
 				C2606F7461A308DD54231E2F /* TunnelsView.swift in Sources */,
+				67725483B0CD636F04DD161A /* Updater.swift in Sources */,
 				DEA8660F1351E9DBA1FB97CD /* ferry_ffi.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -496,6 +540,7 @@
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				FERRY_CORE_SLICE = "$(SRCROOT)/Frameworks/FerryCore.xcframework/macos-arm64_x86_64";
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Ferry;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
 				INFOPLIST_KEY_LSUIElement = YES;
@@ -512,6 +557,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = io.github.tranvix0910.ferry;
 				PRODUCT_NAME = Ferry;
 				SDKROOT = macosx;
+				SPARKLE_PUBLIC_ED_KEY = "";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_INCLUDE_PATHS = "$(FERRY_CORE_SLICE)/Headers";
 			};
@@ -531,6 +577,7 @@
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				FERRY_CORE_SLICE = "$(SRCROOT)/Frameworks/FerryCore.xcframework/macos-arm64_x86_64";
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Ferry;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
 				INFOPLIST_KEY_LSUIElement = YES;
@@ -546,6 +593,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = io.github.tranvix0910.ferry;
 				PRODUCT_NAME = Ferry;
 				SDKROOT = macosx;
+				SPARKLE_PUBLIC_ED_KEY = "";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_INCLUDE_PATHS = "$(FERRY_CORE_SLICE)/Headers";
 			};
@@ -740,6 +788,14 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		10E5D9395AB1219DF5941ED5 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sparkle-project/Sparkle";
+			requirement = {
+				kind = exactVersion;
+				version = 2.11.0;
+			};
+		};
 		5F495F0A0D581FD2C6E7C6ED /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/sindresorhus/KeyboardShortcuts";
@@ -751,6 +807,11 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		2ABC2E21995CC193F9C6192F /* Sparkle */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 10E5D9395AB1219DF5941ED5 /* XCRemoteSwiftPackageReference "Sparkle" */;
+			productName = Sparkle;
+		};
 		34B21646C3ACEA6EC4A1BA19 /* KeyboardShortcuts */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 5F495F0A0D581FD2C6E7C6ED /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */;

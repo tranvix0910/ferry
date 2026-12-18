@@ -61,3 +61,71 @@ extension HostSummary: Identifiable {
         [instanceId, address].compactMap(\.self).joined(separator: " · ")
     }
 }
+
+extension PowerAction {
+    var title: String {
+        switch self {
+        case .start: String(localized: "Start")
+        case .stop: String(localized: "Stop")
+        case .reboot: String(localized: "Reboot")
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .start: "play.circle"
+        case .stop: "stop.circle"
+        case .reboot: "arrow.clockwise.circle"
+        }
+    }
+
+    /// Stop and Reboot interrupt sessions, so their buttons use the destructive style.
+    var isDestructive: Bool { self != .start }
+
+    func confirmTitle(_ host: String) -> String {
+        switch self {
+        case .start: String(localized: "Start \(host)?")
+        case .stop: String(localized: "Stop \(host)?")
+        case .reboot: String(localized: "Reboot \(host)?")
+        }
+    }
+
+    func doneMessage(_ host: String) -> String {
+        switch self {
+        case .start: String(localized: "Starting \(host)")
+        case .stop: String(localized: "Stopping \(host)")
+        case .reboot: String(localized: "Rebooting \(host)")
+        }
+    }
+}
+
+extension HostSummary {
+    var icon: IconKey {
+        switch kind {
+        case .ec2: .hostEc2
+        case .ssh: .hostSsh
+        case .manual: .hostManual
+        }
+    }
+
+    /// One VoiceOver phrase for a row: name, kind, state and SSM status (never color alone).
+    var accessibilityDescription: String {
+        var parts = [name, kindTitle]
+        switch state {
+        case .running: parts.append(String(localized: "Running"))
+        case .stopped: parts.append(String(localized: "Stopped"))
+        case .pending: parts.append(String(localized: "Pending"))
+        case .unknown: break
+        }
+        if kind == .ec2 {
+            let ssmText = switch ssm {
+            case .online: String(localized: "SSM Online")
+            case .connectionLost: String(localized: "SSM Lost")
+            case .notManaged: String(localized: "No SSM")
+            }
+            parts.append(ssmText)
+        }
+        if !detailLine.isEmpty { parts.append(detailLine) }
+        return parts.joined(separator: ", ")
+    }
+}

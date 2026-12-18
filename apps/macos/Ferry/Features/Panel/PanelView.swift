@@ -82,9 +82,9 @@ struct HostSearchField: View {
                     model.connectWithRow = model.selection
                     return .handled
                 }
-                .onKeyPress(characters: ["c"], phases: .down) { press in
+                .onKeyPress(characters: ["c", "d"], phases: .down) { press in
                     guard press.modifiers == .command else { return .ignored }
-                    model.copyCommand()
+                    if press.characters == "d" { model.toggleFavoriteSelection() } else { model.copyCommand() }
                     return .handled
                 }
                 .onKeyPress(.escape) { escape(); return .handled }
@@ -153,7 +153,8 @@ struct PanelContent: View {
                         Section {
                             ForEach(section.hosts) { host in
                                 let row = RowID(section: section.id, host: host.id)
-                                HostRow(host: host, selected: model.selection == row)
+                                HostRow(host: host, selected: model.selection == row,
+                                        favorite: model.isFavorite(host.id)) { model.toggleFavorite(host.id) }
                                     .id(row)
                                     .onTapGesture(count: 2) { model.connect(row) }
                                     .onTapGesture { model.selection = row }
@@ -239,8 +240,11 @@ private struct SectionHeader: View {
     private var icon: IconKey {
         switch section.kind {
         case .recent: .recent
+        case .favorites: .favorite
+        case .group: .group
         case .aws: .hostEc2
         case .ssh: .hostSsh
+        case .manual: .hostManual
         }
     }
 }
@@ -311,10 +315,13 @@ private struct ActiveTunnelRow: View {
 struct HostRow: View {
     let host: HostSummary
     let selected: Bool
+    var favorite = false
+    var toggleFavorite: (() -> Void)?
+    @State private var hovering = false
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(icon: host.kind == .ec2 ? .hostEc2 : host.kind == .ssh ? .hostSsh : .hostManual)
+            Image(icon: host.icon)
                 .symbolRenderingMode(.hierarchical)
                 .font(.system(size: 15, weight: .medium))
                 .foregroundStyle(host.kind == .ec2 ? Theme.teal : .secondary)
@@ -339,7 +346,21 @@ struct HostRow: View {
                 }
                 StateLabel(state: host.state)
             }
+            .fixedSize()
+            if let toggleFavorite {
+                Button(favorite ? "Remove from Favorites" : "Add to Favorites",
+                       systemImage: IconKey.favorite.symbol(filled: favorite), action: toggleFavorite)
+                    .labelStyle(.iconOnly)
+                    .buttonStyle(.borderless)
+                    .foregroundStyle(favorite ? .yellow : .secondary)
+                    .contentTransition(.symbolEffect(.replace))
+                    .help(favorite ? "Remove from Favorites (⌘D)" : "Add to Favorites (⌘D)")
+                    .accessibilityHidden(true) // exposed as a row action below
+                    .opacity(favorite || hovering || selected ? 1 : 0) // fixed slot so badges never shift on hover
+                    .allowsHitTesting(favorite || hovering || selected)
+            }
         }
+        .onHover { hovering = $0 }
         .padding(.horizontal, Theme.spacing)
         .padding(.vertical, 6)
         .background {
@@ -349,9 +370,14 @@ struct HostRow: View {
             }
         }
         .contentShape(.rect(cornerRadius: Theme.rowRadius))
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(host.accessibilityDescription))
+        .accessibilityValue(favorite ? Text("Favorite") : Text(verbatim: ""))
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
         .accessibilityHint(Text("Press Return to connect"))
+        .accessibilityAction(named: favorite ? Text("Remove from Favorites") : Text("Add to Favorites")) {
+            toggleFavorite?()
+        }
     }
 }
 
@@ -459,12 +485,23 @@ private struct SourceErrorsBadge: View {
 private struct HostActions: View {
     let model: PanelModel
     let row: RowID
+    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         Button("Connect", systemImage: IconKey.terminal.symbol()) { model.connect(row) }
         Menu("Connect With") { methodButtons }
         Divider()
         Button("Copy Connect Command", systemImage: IconKey.copy.symbol()) { model.copyCommand(row) }
+        if let host = model.host(row) {
+            Divider()
+            LibraryMenuItems(panel: model, host: host, power: false)
+            if host.kind == .ec2, !model.readOnly {
+                PowerMenuItems(panel: model, host: host) {
+                    NSApp.activate()
+                    openWindow(id: MainWindowView.id)
+                }
+            }
+        }
     }
 
     @ViewBuilder private var methodButtons: some View {
@@ -540,6 +577,7 @@ private struct PanelFooter: View {
     }
 }
 
+#if DEBUG
 #Preview("Panel") {
     PanelView(model: .sample())
 }
@@ -558,8 +596,11 @@ private struct PanelFooter: View {
 
 #Preview("Host Row") {
     VStack {
-        ForEach(SampleData.hosts.prefix(3)) { HostRow(host: $0, selected: $0.id == SampleData.hosts[0].id) }
+        ForEach(SampleData.hosts.prefix(3)) {
+            HostRow(host: $0, selected: $0.id == SampleData.hosts[0].id, favorite: $0.id == SampleData.hosts[0].id) {}
+        }
     }
     .padding()
     .frame(width: Theme.panelWidth)
 }
+#endif

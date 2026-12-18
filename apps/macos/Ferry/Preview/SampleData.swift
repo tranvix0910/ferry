@@ -12,7 +12,23 @@ enum SampleData {
                     address: "bastion.example.com", profile: nil, region: nil),
         HostSummary(id: "ssh:homelab", name: "homelab", kind: .ssh, state: .unknown, ssm: .notManaged, os: .linux,
                     address: "192.168.1.20", profile: nil, region: nil),
+        HostSummary(id: "manual:5f1c2a", name: "lab-box", kind: .manual, state: .unknown, ssm: .notManaged, os: .linux,
+                    address: "10.0.0.9", profile: nil, region: nil),
     ]
+
+    static let groups: [Group] = [
+        Group(id: "g1", name: "Payments", hostIds: [hosts[0].id, hosts[1].id]),
+        Group(id: "g2", name: "Lab", hostIds: [hosts[6].id, hosts[7].id]),
+    ]
+
+    static let manualHost = ManualHost(id: "manual:5f1c2a", name: "lab-box", hostname: "10.0.0.9", user: "admin",
+                                       port: 2200, identity: "/Users/me/.ssh/lab_ed25519")
+
+    static func powerPlan(_ action: PowerAction = .stop, production: Bool = true) -> PowerPlan {
+        PowerPlan(hostName: hosts[0].name, accountId: "123456789012", region: "us-east-1",
+                  instanceId: "i-0a1b2c3d4e5f67890", action: action, requiresTypedName: production,
+                  planToken: "sample-token")
+    }
 
     static let profiles: [AwsProfile] = [
         AwsProfile(name: "dev", kind: .sso, region: "ap-southeast-1"),
