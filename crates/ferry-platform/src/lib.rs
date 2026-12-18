@@ -142,6 +142,14 @@ impl SupervisedChild {
     }
 }
 
+/// `FERRY_DATA_DIR` (absolute) replaces the per-user data dir, so tests, agents and
+/// screenshot runs never touch the user's real ferry.db.
+fn data_dir_override() -> Option<PathBuf> {
+    std::env::var_os("FERRY_DATA_DIR")
+        .map(PathBuf::from)
+        .filter(|p| p.is_absolute())
+}
+
 pub trait Platform: Send + Sync {
     fn data_dir(&self) -> PathBuf;
     fn find_binary(&self, kind: BinaryKind) -> Option<PathBuf>;
