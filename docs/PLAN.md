@@ -550,9 +550,9 @@ Estimates assume ~8–10 hours per week and are deliberately padded; revision 1 
 | # | Decision | Status |
 |---|---|---|
 | 1 | Separate app from Vixist; possible shared crate later | Decided |
-| 2 | Windows packaging: Velopack | Decided |
+| 2 | Windows packaging: Velopack | Decided (implemented in v0.3, untested on Windows) |
 | 3 | Windows 11 22H2+ only | Decided |
-| 4 | First terminals: Terminal.app (macOS), Windows Terminal (Windows) | Decided |
+| 4 | First terminals: Terminal.app (macOS), Windows Terminal (Windows) | Decided (shipped in v0.1) |
 | 5 | Name Ferry, ID `io.github.tranvix0910.ferry`, license MIT, repo public | Decided |
-| 6 | Icon: F on a wave. Brand colors teal `#2EC4B6`, navy `#0E4D7A` | Decided |
+| 6 | Icon: F on a wave. Brand colors teal `#2EC4B6`, navy `#0E4D7A` | Decided (PNG icons shipped in v0.3; Liquid Glass `.icon` pending) |
 | 7 | C# binding strategy: `uniffi-bindgen-cs` v0.12.1+v0.32.2 with `uniffi` pinned to `=0.32.2`. Sync calls, async (`Task`), callback interfaces and typed errors all pass in `tests/ffi-csharp`, so no sync + polled-queue or `csbindgen` fallback | Decided (M0) |
