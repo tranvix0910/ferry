@@ -25,8 +25,8 @@ cd apps/macos && xcodegen
 
 | Folder | What |
 |---|---|
-| `Ferry/App/` | `@main` app, `MenuBarExtra` (`.window` style), Settings scene |
-| `Ferry/Features/` | Screens: menu bar panel, Settings |
+| `Ferry/App/` | `@main` app, `MenuBarExtra` (`.window` style), main `Window` (⌘0), Settings scene |
+| `Ferry/Features/` | Screens: menu bar panel, Quick Search (`NSPanel`, ⌥Space via KeyboardShortcuts), main window, Tunnels (stub), Settings |
 | `Ferry/Core/` | `CoreBridge` actor (the only caller of the Rust core) and `Generated/` UniFFI bindings |
 | `Ferry/DesignSystem/` | `Glass.swift` (all Liquid Glass usage), `Theme.swift` (brand colors), `IconMap.swift` (`IconKey` to SF Symbols, from design/icon-map.md) |
 | `Ferry/Resources/` | Asset catalog (`AppIcon`, `MenuBarIcon` template image) and `Localizable.xcstrings` |

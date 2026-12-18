@@ -1,4 +1,5 @@
 #if DEBUG
+import Foundation
 /// Sample hosts for previews and screenshots. Account ids and addresses are fictional.
 enum SampleData {
     static let hosts: [HostSummary] = [
@@ -18,6 +19,38 @@ enum SampleData {
         AwsProfile(name: "prod", kind: .ssoSession, region: "us-east-1"),
         AwsProfile(name: "staging", kind: .sso, region: "us-west-2"),
     ]
+
+    /// Tunnel presets in each status. "Up for 2h 14m" is relative to now.
+    static var tunnels: [TunnelView] {
+        let now = Int64(Date.now.timeIntervalSince1970)
+        func preset(_ id: String, _ name: String, _ via: Int, _ method: TunnelMethod, _ local: UInt16,
+                    _ remote: String?, _ port: UInt16) -> TunnelPreset {
+            TunnelPreset(id: id, name: name, viaHostId: hosts[via].id, method: method, localPort: local,
+                         remoteHost: remote, remotePort: port, autoReconnect: true, startOnLaunch: id == "t1")
+        }
+        return [
+            TunnelView(preset: preset("t1", "Orders DB", 0, .ssm, 5433, "orders.cluster-abc.rds.amazonaws.com", 5432),
+                       status: .up(sinceUnix: now - 8040)),
+            TunnelView(preset: preset("t2", "Grafana", 1, .ssm, 3000, nil, 3000),
+                       status: .reconnecting(attempt: 3, nextInSecs: 4)),
+            TunnelView(preset: preset("t3", "Homelab Redis", 6, .ssh, 6380, "localhost", 6379),
+                       status: .failed(kind: "Auth", detail: "Permission denied (publickey)")),
+            TunnelView(preset: preset("t4", "Reports API", 2, .ssm, 8081, nil, 8080), status: .stopped),
+        ]
+    }
+
+    /// Inspector details for a sample host. Ids and addresses are fictional.
+    static func detail(_ host: HostSummary) -> HostDetail {
+        let ec2 = host.kind == .ec2
+        return HostDetail(
+            summary: host, accountId: host.accountId, instanceId: host.instanceId,
+            vpcId: ec2 ? "vpc-0abc1234def567890" : nil, subnetId: ec2 ? "subnet-0123abcd4567ef890" : nil,
+            alias: ec2 ? nil : host.name, hostname: ec2 ? nil : host.address, user: ec2 ? nil : "ubuntu",
+            port: ec2 ? nil : 22, privateIp: ec2 ? host.address : nil, publicIp: nil, publicDns: nil,
+            tags: ec2 ? [Tag(key: "Name", value: host.name), Tag(key: "env", value: host.profile ?? ""),
+                         Tag(key: "team", value: "platform")] : [],
+            lastSeenUnix: 1_797_552_000, defaultMethod: ec2 && host.ssm == .online ? .ssmShell : .ssh)
+    }
 
     private static func ec2(_ name: String, _ account: String, _ region: String, _ instance: String, _ ip: String,
                             _ profile: String, _ state: HostState, _ ssm: SsmStatus) -> HostSummary {

@@ -42,13 +42,24 @@ final class PanelModel {
     /// Profile -> account id and instance count, from the cache. Settings shows these.
     private(set) var accounts: [String: String] = [:]
     private(set) var hostCounts: [String: Int] = [:]
+    /// Bumped on every `hostsChanged` event, so other views (main window) know to reload.
+    private(set) var revision = 0
+    /// Bumped on every connect, so Quick Search can close.
+    private(set) var connects = 0
 
+    let tunnels: TunnelsModel
+    /// Nil in previews and tests: no notifications, no network watching.
+    private let notifier: Notifier?
+    private var watcher: NetworkWatcher?
     private let bridge: CoreBridge?
     private var started = false
     private var generation = 0
 
     init(bridge: CoreBridge? = .shared) {
         self.bridge = bridge
+        tunnels = TunnelsModel(bridge: bridge)
+        notifier = bridge == nil ? nil : Notifier()
+        notifier?.onSignIn = { [weak self] profile in Task { await self?.signIn(profile) } }
     }
 
     var isScanning: Bool { progress != nil }
@@ -108,6 +119,8 @@ final class PanelModel {
                 self?.handle(event)
             }
         }
+        watcher = NetworkWatcher { Task { await bridge.networkChanged() } }
+        await tunnels.load()
         await reload()
         await refresh()
     }
@@ -115,12 +128,25 @@ final class PanelModel {
     func handle(_ event: CoreEvent) {
         switch event {
         case .hostsChanged:
+            revision += 1
             Task { await reload() }
         case let .scanProgress(done, total):
             progress = ScanProgress(done: done, total: total)
         case let .error(source, error):
             sourceErrors[source] = error
+        case let .tunnelChanged(view):
+            tunnelChanged(view)
+        case let .ssoExpiring(profile, minutesLeft):
+            ssoExpiring(profile, minutesLeft)
         }
+    }
+
+    func tunnelChanged(_ view: TunnelView) {
+        if let alert = tunnels.apply(view) { notifier?.tunnel(alert, name: view.preset.name) }
+    }
+
+    func ssoExpiring(_ profile: String, _ minutesLeft: UInt32) {
+        notifier?.ssoExpiring(profile: profile, minutesLeft: minutesLeft)
     }
 
     func reload() async {
@@ -187,11 +213,17 @@ final class PanelModel {
     }
 
     func connect(_ row: RowID? = nil, method: ConnectMethod? = nil) {
-        guard let bridge, let row = row ?? selection, let host = host(row) else { return }
+        guard let row = row ?? selection, let host = host(row) else { return }
+        connect(hostID: host.id, method: method)
+    }
+
+    func connect(hostID: String, method: ConnectMethod? = nil) {
         connectWithRow = nil
+        connects += 1
+        guard let bridge else { return }
         Task {
             do {
-                try await bridge.connect(host.id, method: method)
+                try await bridge.connect(hostID, method: method)
             } catch {
                 show(errorMessage(error))
             }
@@ -199,11 +231,16 @@ final class PanelModel {
     }
 
     func copyCommand(_ row: RowID? = nil) {
-        guard let bridge, let row = row ?? selection, let host = host(row) else { return }
+        guard let row = row ?? selection, let host = host(row) else { return }
+        copyCommand(hostID: host.id)
+    }
+
+    func copyCommand(hostID: String) {
+        guard let bridge else { return }
         Task {
             do {
                 // Redacted by the core: no session tokens reach the pasteboard.
-                let command = try await bridge.connectCommand(host.id, method: nil)
+                let command = try await bridge.connectCommand(hostID, method: nil)
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.setString(command, forType: .string)
                 show(String(localized: "Copied connect command"))
@@ -241,7 +278,7 @@ final class PanelModel {
 #if DEBUG
 extension PanelModel {
     /// Preview and screenshot model: sample data, no core.
-    static func sample(query: String = "", scanning: Bool = false, ssoExpired: Bool = true) -> PanelModel {
+    static func sample(query: String = "", scanning: Bool = false, ssoExpired: Bool = true, tunnels: Bool = false) -> PanelModel {
         let m = PanelModel(bridge: nil)
         m.hosts = SampleData.hosts.filter { query.isEmpty || $0.name.localizedCaseInsensitiveContains(query) }
         m.recent = query.isEmpty ? Array(SampleData.hosts.prefix(2)) : []
@@ -253,6 +290,7 @@ extension PanelModel {
         }
         m.accounts = ["prod": "123456789012", "dev": "210987654321"]
         m.hostCounts = ["prod": 3, "dev": 1]
+        m.tunnels.replace(with: tunnels ? SampleData.tunnels : [])
         return m
     }
 }

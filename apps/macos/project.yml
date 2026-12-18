@@ -5,6 +5,10 @@ options:
   deploymentTarget:
     macOS: "26.0"
   createIntermediateGroups: true
+packages:
+  KeyboardShortcuts:
+    url: https://github.com/sindresorhus/KeyboardShortcuts
+    exactVersion: 3.1.0
 settings:
   base:
     SWIFT_VERSION: "6.0"
@@ -22,6 +26,7 @@ targets:
           - "Core/Generated/*.modulemap"
     dependencies:
       - target: RustCore
+      - package: KeyboardShortcuts
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.tranvix0910.ferry

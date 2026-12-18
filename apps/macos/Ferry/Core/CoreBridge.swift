@@ -36,6 +36,10 @@ actor CoreBridge {
         core?.recentHosts(limit: limit) ?? []
     }
 
+    func hostDetail(_ id: String) -> HostDetail? {
+        core?.hostDetail(id: id)
+    }
+
     func refresh(_ scope: RefreshScope) async throws -> ScanSummary {
         try await ready().refresh(scope: scope)
     }
@@ -62,6 +66,36 @@ actor CoreBridge {
 
     func setSetting(_ key: String, _ value: String) throws {
         try ready().setSetting(key: key, value: value)
+    }
+
+    // MARK: Tunnels
+
+    func tunnels() -> [TunnelView] {
+        core?.tunnels() ?? []
+    }
+
+    func saveTunnel(_ preset: TunnelPreset) throws -> TunnelPreset {
+        try ready().saveTunnel(preset: preset)
+    }
+
+    func deleteTunnel(_ id: String) throws {
+        try ready().deleteTunnel(id: id)
+    }
+
+    func startTunnel(_ id: String) async throws {
+        try await ready().startTunnel(id: id)
+    }
+
+    func stopTunnel(_ id: String) async throws {
+        try await ready().stopTunnel(id: id)
+    }
+
+    func checkPort(_ port: UInt16) -> PortOwner? {
+        core?.checkPort(port: port)
+    }
+
+    func networkChanged() {
+        core?.onNetworkChange()
     }
 }
 
