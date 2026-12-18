@@ -50,10 +50,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: aarch64-apple-darwin, x86_64-apple-darwin
       - uses: Swatinem/rust-cache@v2
       - run: scripts/build-apple.sh
+        env:
+          FERRY_HOST_ONLY: "1"
       - name: Swift bindings drift
         run: git diff --exit-code -- apps/macos/Ferry/Core/Generated
       - run: sh tests/ffi-swift/run.sh
