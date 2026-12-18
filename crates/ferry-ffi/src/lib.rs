@@ -8,8 +8,8 @@ use std::time::{Duration, UNIX_EPOCH};
 use ferry_core::CoreError;
 use ferry_core::aws::profiles::{ProfileKind, load_profiles};
 use ferry_core::connect::{self, ConnectMethod, Session};
-use ferry_core::inventory::refresh;
 use ferry_core::inventory::search::SearchIndex;
+use ferry_core::inventory::{refresh, scan};
 use ferry_core::model::{Host, HostId, HostOs, HostSource, HostState, SsmStatus};
 use ferry_core::store::Store;
 use ferry_core::validate;
@@ -84,6 +84,15 @@ pub enum CoreEvent {
         source: String,
         error: ErrorInfo,
     },
+    /// A tunnel's status changed.
+    TunnelChanged {
+        view: tunnels::TunnelView,
+    },
+    /// An SSO token expires within 15 minutes; sent once per token.
+    SsoExpiring {
+        profile: String,
+        minutes_left: u32,
+    },
 }
 
 #[uniffi::export(with_foreign)]
@@ -113,6 +122,9 @@ pub enum FfiError {
     MissingBinary { binary: String },
     #[error("{message}")]
     Io { message: String },
+    /// `pid` 0 and empty `by` when the OS does not say who holds the port.
+    #[error("port {port} is in use by {by} ({pid})")]
+    PortInUse { port: u16, by: String, pid: u32 },
 }
 
 impl From<CoreError> for FfiError {
@@ -384,18 +396,21 @@ pub struct FerryCore {
     inventory: Mutex<Inventory>,
     /// One refresh at a time; a second call waits and then scans again.
     refreshing: tokio::sync::Mutex<()>,
+    tunnels: tunnels::Tunnels,
 }
 
 impl FerryCore {
     fn open(listener: Arc<dyn EventListener>, data_dir: &Path) -> Result<Arc<Self>, FfiError> {
         let store = Store::open(data_dir)?;
         let inventory = Inventory::load(&store)?;
+        let tunnels = tunnels::Tunnels::open(&listener, data_dir)?;
         Ok(Arc::new(Self {
             listener,
             platform: ferry_platform::Current,
             store: Mutex::new(store),
             inventory: Mutex::new(inventory),
             refreshing: tokio::sync::Mutex::new(()),
+            tunnels,
         }))
     }
 
@@ -428,7 +443,7 @@ impl FerryCore {
         let res = tokio::task::spawn_blocking(move || {
             let home =
                 refresh::home_dir().ok_or_else(|| CoreError::AwsConfig("home directory not found".into()))?;
-            let ssh = this.platform.find_binary(BinaryKind::Ssh);
+            let ssh = this.binary(BinaryKind::Ssh);
             refresh::scan_ssh(&mut lock(&this.store), &home, ssh.as_deref())
         })
         .await
@@ -481,7 +496,9 @@ impl FerryCore {
     /// Opens the store in the platform data dir and loads the cached hosts.
     #[uniffi::constructor]
     pub fn new(listener: Arc<dyn EventListener>) -> Result<Arc<Self>, FfiError> {
-        Self::open(listener, &ferry_platform::Current.data_dir())
+        let core = Self::open(listener, &ferry_platform::Current.data_dir())?;
+        core.tunnels.launch();
+        Ok(core)
     }
 
     /// AWS profiles from `~/.aws/config` and `~/.aws/credentials`, sorted by name.
@@ -506,7 +523,9 @@ impl FerryCore {
             RefreshScope::Ssh => (true, Vec::new()),
             RefreshScope::Aws { profiles } => (false, refresh::profile_names(&profiles).await?),
         };
-        let total = u32::from(ssh) + profiles.len() as u32;
+        // `aws.scan.<profile>` / `aws.regions.<profile>` from Settings narrow the AWS part.
+        let targets = refresh::scan_targets(&lock(&self.store), &profiles)?;
+        let total = u32::from(ssh) + targets.len() as u32;
         let mut done = 0;
         let mut sources = Vec::new();
         let progress = |done: u32| CoreEvent::ScanProgress { done, total };
@@ -519,11 +538,12 @@ impl FerryCore {
             self.listener.on_event(CoreEvent::HostsChanged);
         }
 
-        // Profiles run concurrently; each one saves as soon as it finishes.
-        // shortcut: each profile has its own Semaphore(8), so N profiles run up to 8N requests; share one if that throttles.
+        // Profiles run concurrently under one request budget; each one saves as soon as it finishes.
+        let sem = Arc::new(tokio::sync::Semaphore::new(scan::CONCURRENCY));
         let mut set = tokio::task::JoinSet::new();
-        for p in profiles {
-            set.spawn(async move { refresh::scan_aws(&[p]).await });
+        for (p, regions) in targets {
+            let sem = sem.clone();
+            set.spawn(async move { refresh::scan_profile(&p, regions, sem).await });
         }
         while let Some(joined) = set.join_next().await {
             let summary = joined.map_err(io_err)?;
@@ -613,8 +633,7 @@ impl FerryCore {
             ConnectMethod::Ssh => (BinaryKind::Ssh, "ssh"),
         };
         let program = self
-            .platform
-            .find_binary(kind)
+            .binary(kind)
             .ok_or_else(|| FfiError::MissingBinary { binary: name.into() })?;
         let placeholder = Session::placeholder();
         let session = (method == ConnectMethod::SsmShell).then_some(&placeholder);
@@ -625,8 +644,7 @@ impl FerryCore {
     pub async fn sso_login(&self, profile: String) -> Result<(), FfiError> {
         connect::profile_name(&profile)?;
         let aws = self
-            .platform
-            .find_binary(BinaryKind::AwsCli)
+            .binary(BinaryKind::AwsCli)
             .ok_or_else(|| FfiError::MissingBinary { binary: "aws".into() })?;
         let status = tokio::task::spawn_blocking(move || {
             std::process::Command::new(aws)
@@ -654,8 +672,9 @@ impl FerryCore {
         Ok(lock(&self.store).set_setting(&key, &value)?)
     }
 
-    /// Waits for an in-flight refresh. Tunnels (v0.2) will stop here too.
+    /// Stops every tunnel and waits for an in-flight refresh. Call before quitting.
     pub async fn shutdown(&self) {
+        self.tunnels.stop_all().await;
         drop(self.refreshing.lock().await);
     }
 
@@ -678,6 +697,9 @@ impl FerryCore {
         format!("pong after {delay_ms} ms")
     }
 }
+
+mod settings_ext;
+mod tunnels;
 
 #[cfg(test)]
 mod tests;

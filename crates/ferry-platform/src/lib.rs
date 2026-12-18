@@ -4,7 +4,7 @@
 
 use std::io;
 use std::path::{Path, PathBuf};
-use std::process::{Child, Command, ExitStatus, Stdio};
+use std::process::{Child, ChildStderr, ChildStdout, Command, ExitStatus, Stdio};
 use std::sync::Mutex;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -12,6 +12,32 @@ pub enum BinaryKind {
     Ssh,
     SessionManagerPlugin,
     AwsCli,
+}
+
+impl BinaryKind {
+    /// Settings key whose value, an absolute path, overrides `Platform::find_binary`.
+    pub fn setting_key(self) -> &'static str {
+        match self {
+            BinaryKind::Ssh => "path.ssh",
+            BinaryKind::SessionManagerPlugin => "path.session-manager-plugin",
+            BinaryKind::AwsCli => "path.aws",
+        }
+    }
+}
+
+/// A user override for a binary: accepted only if absolute and an existing file.
+pub fn binary_override(path: &str) -> io::Result<PathBuf> {
+    let p = Path::new(path);
+    if !p.is_absolute() || path.chars().any(char::is_control) {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "path must be absolute",
+        ));
+    }
+    if !p.is_file() {
+        return Err(io::Error::new(io::ErrorKind::NotFound, "no such file"));
+    }
+    Ok(p.to_path_buf())
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -55,6 +81,8 @@ pub struct SafeCommand {
     pub args: Vec<String>,
     /// Extra env set on top of the allowlist. Never put secrets here that could be logged.
     pub env: Vec<(String, String)>,
+    /// Pipe stdout and stderr (take them with `SupervisedChild::take_output`) instead of closing them.
+    pub capture_output: bool,
 }
 
 impl SafeCommand {
@@ -63,6 +91,7 @@ impl SafeCommand {
             program: program.into(),
             args: args.into_iter().map(Into::into).collect(),
             env: Vec::new(),
+            capture_output: false,
         }
     }
 
@@ -86,6 +115,9 @@ impl SafeCommand {
             .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::null());
+        if self.capture_output {
+            cmd.stdout(Stdio::piped()).stderr(Stdio::piped());
+        }
         Ok(cmd)
     }
 }
@@ -102,6 +134,12 @@ impl SupervisedChild {
     pub fn try_wait(&self) -> io::Result<Option<ExitStatus>> {
         self.child.lock().unwrap_or_else(|e| e.into_inner()).try_wait()
     }
+
+    /// The piped stdout and stderr of a `capture_output` command; `None` once taken.
+    pub fn take_output(&self) -> (Option<ChildStdout>, Option<ChildStderr>) {
+        let mut c = self.child.lock().unwrap_or_else(|e| e.into_inner());
+        (c.stdout.take(), c.stderr.take())
+    }
 }
 
 pub trait Platform: Send + Sync {
@@ -115,6 +153,10 @@ pub trait Platform: Send + Sync {
     /// `"--method", "ssm" | "ssh"`.
     fn open_terminal(&self, term: TerminalKind, args: &[String]) -> io::Result<()>;
     fn installed_terminals(&self) -> Vec<TerminalKind>;
+    /// Executable name (no directory) of a live process, e.g. `ssh` or `ssh.exe`.
+    fn process_name(&self, pid: u32) -> Option<String>;
+    /// Terminates a process that is not our child (and its group on unix): graceful, 3 s, force.
+    fn kill_pid(&self, pid: u32);
 }
 
 /// Checks `open_terminal` args and returns (ferry path, host id, args after the ferry path).
@@ -135,6 +177,8 @@ fn connect_argv(args: &[String]) -> io::Result<(&Path, &str, &[String])> {
     let id = ferry_core::validate::host_id(id).map_err(|e| bad(&e.to_string()))?;
     Ok((ferry, id, &args[1..]))
 }
+
+pub mod tunnel;
 
 #[cfg(target_os = "macos")]
 mod macos;
@@ -178,6 +222,26 @@ mod tests {
         ] {
             assert!(connect_argv(&bad).is_err(), "{bad:?}");
         }
+    }
+
+    #[test]
+    fn binary_override_checks() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("ssh");
+        std::fs::write(&file, "").unwrap();
+        let file = file.to_str().unwrap();
+        assert_eq!(binary_override(file).unwrap(), Path::new(file));
+        assert_eq!(
+            binary_override("ssh").unwrap_err().kind(),
+            io::ErrorKind::InvalidInput
+        );
+        let dir_path = dir.path().to_str().unwrap();
+        assert_eq!(
+            binary_override(dir_path).unwrap_err().kind(),
+            io::ErrorKind::NotFound
+        );
+        let missing = dir.path().join("nope");
+        assert!(binary_override(missing.to_str().unwrap()).is_err());
     }
 
     #[test]

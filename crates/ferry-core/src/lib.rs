@@ -11,6 +11,7 @@ pub mod logging;
 pub mod messages;
 pub mod model;
 pub mod store;
+pub mod tunnel;
 pub mod validate;
 
 pub use error::CoreError;

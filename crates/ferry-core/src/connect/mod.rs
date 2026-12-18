@@ -88,6 +88,11 @@ impl Session {
 
 /// Calls `ssm:StartSession` for an EC2 host. Only call this when about to run the plugin.
 pub async fn start_session(host: &Host) -> Result<Session, CoreError> {
+    start_session_doc(host, None).await
+}
+
+/// `ssm:StartSession` with a document and its parameters (port forwarding, PLAN §4.7).
+pub async fn start_session_doc(host: &Host, doc: Option<&SessionDoc>) -> Result<Session, CoreError> {
     let (profile, region, instance_id) = ec2_parts(host)?;
     let config = aws_config::defaults(aws_config::BehaviorVersion::latest())
         .profile_name(profile)
@@ -97,21 +102,43 @@ pub async fn start_session(host: &Host) -> Result<Session, CoreError> {
     let out = aws_sdk_ssm::Client::new(&config)
         .start_session()
         .target(instance_id)
+        .set_document_name(doc.map(|d| d.name.to_owned()))
+        .set_parameters(doc.map(|d| {
+            d.parameters
+                .iter()
+                .map(|(k, v)| (k.clone(), vec![v.clone()]))
+                .collect()
+        }))
         .send()
         .await
-        .map_err(|e| {
-            use aws_sdk_ssm::error::ProvideErrorMetadata;
-            CoreError::Aws {
-                code: e.code().unwrap_or("Unknown").to_owned(),
-                message: e.message().map_or_else(|| e.to_string(), str::to_owned),
-            }
-        })?;
+        .map_err(|e| crate::aws::credentials::map_sdk_error(profile, e))?;
     let field = |v: Option<&str>| v.map(str::to_owned).ok_or_else(|| aws_missing("StartSession"));
     Ok(Session {
         session_id: field(out.session_id())?,
         stream_url: field(out.stream_url())?,
         token_value: field(out.token_value())?,
     })
+}
+
+/// An SSM document plus its parameters, e.g. `AWS-StartPortForwardingSession` with `portNumber`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SessionDoc {
+    pub name: &'static str,
+    pub parameters: Vec<(String, String)>,
+}
+
+/// The plugin invocation for a `StartSession` made with `doc` (see [`start_session_doc`]).
+pub fn ssm_doc_invocation(
+    program: &Path,
+    host: &Host,
+    session: &Session,
+    doc: &SessionDoc,
+) -> Result<Invocation, CoreError> {
+    if !program.is_absolute() {
+        return Err(invalid("program", &program.to_string_lossy()));
+    }
+    validate::host_id(&host.id)?;
+    ssm_request(program, host, session, Some(doc))
 }
 
 fn aws_missing(op: &str) -> CoreError {
@@ -183,11 +210,29 @@ pub fn invocation(
 }
 
 fn ssm(program: &Path, host: &Host, s: &Session) -> Result<Invocation, CoreError> {
+    ssm_request(program, host, s, None)
+}
+
+fn ssm_request(
+    program: &Path,
+    host: &Host,
+    s: &Session,
+    doc: Option<&SessionDoc>,
+) -> Result<Invocation, CoreError> {
     let (profile, region, instance_id) = ec2_parts(host)?;
     let response = serde_json::json!({
         "SessionId": s.session_id, "TokenValue": s.token_value, "StreamUrl": s.stream_url,
     });
-    let request = serde_json::json!({ "Target": instance_id });
+    let mut request = serde_json::json!({ "Target": instance_id });
+    if let Some(d) = doc {
+        let params: serde_json::Map<_, _> = d
+            .parameters
+            .iter()
+            .map(|(k, v)| (k.clone(), serde_json::json!([v])))
+            .collect();
+        request["DocumentName"] = d.name.into();
+        request["Parameters"] = params.into();
+    }
     let suffix = if region.starts_with("cn-") { ".cn" } else { "" };
     Ok(Invocation {
         program: program.to_owned(),

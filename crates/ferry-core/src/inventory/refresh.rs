@@ -1,11 +1,14 @@
 //! One refresh pass shared by the CLI and the FFI: scan SSH config and AWS profiles into the store.
 
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
+
+use tokio::sync::Semaphore;
 
 use crate::CoreError;
 use crate::aws::profiles::load_profiles;
 use crate::config::ssh::{self, SshConfig};
-use crate::inventory::scan::{ProfileScan, ScanSummary, SourceStatus, scan};
+use crate::inventory::scan::{ProfileScan, ScanSummary, SourceStatus, scan, scan_with};
 use crate::store::Store;
 
 /// `$HOME`, or `%USERPROFILE%` on Windows.
@@ -49,6 +52,45 @@ pub async fn scan_aws(profiles: &[String]) -> ScanSummary {
         scans.push(ProfileScan::load(p, None).await);
     }
     scan(scans).await
+}
+
+/// `aws.scan.<profile>` = `"false"` leaves a profile out of refresh.
+pub fn scan_key(profile: &str) -> String {
+    format!("aws.scan.{profile}")
+}
+
+/// `aws.regions.<profile>`: comma-separated regions; empty or unset means every enabled region.
+pub fn regions_key(profile: &str) -> String {
+    format!("aws.regions.{profile}")
+}
+
+/// A profile and its region restriction (`None` = every enabled region).
+pub type ScanTarget = (String, Option<Vec<String>>);
+
+/// The profiles to scan with their region restriction, from the settings the shells write.
+pub fn scan_targets(store: &Store, profiles: &[String]) -> Result<Vec<ScanTarget>, CoreError> {
+    let mut out = Vec::new();
+    for p in profiles {
+        if store.setting(&scan_key(p))?.as_deref() == Some("false") {
+            continue;
+        }
+        // Malformed names are dropped later by the scan's region validation.
+        let regions: Vec<String> = store
+            .setting(&regions_key(p))?
+            .unwrap_or_default()
+            .split(',')
+            .map(str::trim)
+            .filter(|r| !r.is_empty())
+            .map(str::to_owned)
+            .collect();
+        out.push((p.clone(), (!regions.is_empty()).then_some(regions)));
+    }
+    Ok(out)
+}
+
+/// Scans one profile, limited by `sem` so concurrent profiles share one request budget.
+pub async fn scan_profile(profile: &str, regions: Option<Vec<String>>, sem: Arc<Semaphore>) -> ScanSummary {
+    scan_with(vec![ProfileScan::load(profile, regions).await], sem).await
 }
 
 /// Store key of a source: `<profile>/<region>`, or `<profile>` when the profile itself failed.
@@ -95,6 +137,27 @@ mod tests {
             host_count: n,
             error,
         }
+    }
+
+    #[test]
+    fn scan_targets_honor_settings() {
+        let dir = tempfile::tempdir().unwrap();
+        let store = Store::open(dir.path()).unwrap();
+        store.set_setting(&scan_key("off"), "false").unwrap();
+        store.set_setting(&scan_key("on"), "true").unwrap();
+        store
+            .set_setting(&regions_key("on"), " us-east-1, ,eu-west-1")
+            .unwrap();
+        store.set_setting(&regions_key("all"), "").unwrap();
+        let names = ["off", "on", "all", "unset"].map(String::from);
+        assert_eq!(
+            scan_targets(&store, &names).unwrap(),
+            [
+                ("on".into(), Some(vec!["us-east-1".into(), "eu-west-1".into()])),
+                ("all".into(), None),
+                ("unset".into(), None),
+            ]
+        );
     }
 
     #[test]
