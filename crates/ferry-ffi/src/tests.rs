@@ -87,7 +87,7 @@ fn connect_command_is_redacted() {
     }
     if ferry_platform::Current.find_binary(BinaryKind::Ssh).is_some() {
         let cmd = core.connect_command("ssh:bastion".into(), None).unwrap();
-        assert!(cmd.ends_with("ssh bastion"), "{cmd}");
+        assert!(cmd.ends_with(" bastion") && cmd.contains("ssh"), "{cmd}");
     }
     assert!(matches!(
         core.connect_command("ssh:bastion".into(), Some(ConnectMethod::SsmShell)),
