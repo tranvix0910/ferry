@@ -25,7 +25,7 @@ struct GeneralSettings: View {
     var body: some View {
         Form {
             Section {
-                Toggle("Launch at Login", isOn: Binding(get: { model.launchAtLogin }, set: model.setLaunchAtLogin))
+                Toggle("Launch at Login", isOn: Binding(get: { model.launchAtLogin }, set: { model.setLaunchAtLogin($0) }))
                 if let error = model.launchError {
                     Label(error, systemImage: IconKey.warning.symbol())
                         .font(.caption)
@@ -40,7 +40,7 @@ struct GeneralSettings: View {
                     .foregroundStyle(.secondary)
             }
             Section {
-                Picker("Default Terminal", selection: Binding(get: { model.terminal }, set: model.setTerminal)) {
+                Picker("Default Terminal", selection: Binding(get: { model.terminal }, set: { model.setTerminal($0) })) {
                     Label("Terminal", systemImage: IconKey.terminal.symbol()).tag("TerminalApp")
                 }
             } footer: {
@@ -167,7 +167,7 @@ struct SshSettings: View {
                 LabeledContent("Config File") {
                     Text(model.sshConfigPath).font(.body.monospaced()).textSelection(.enabled)
                 }
-                Toggle(isOn: Binding(get: { model.resolveOnDemand }, set: model.setResolveOnDemand)) {
+                Toggle(isOn: Binding(get: { model.resolveOnDemand }, set: { model.setResolveOnDemand($0) })) {
                     Text("Resolve Hosts on Demand")
                     Text("Skips `ssh -G` for every host during scans. Turn on if your config uses `Match exec`, which runs a command on each resolve.")
                 }
@@ -204,12 +204,12 @@ struct AdvancedSettings: View {
                         .disabled(model.dataDir.isEmpty)
                     }
                 }
-                Picker("Log Level", selection: Binding(get: { model.logLevel }, set: model.setLogLevel)) {
+                Picker("Log Level", selection: Binding(get: { model.logLevel }, set: { model.setLogLevel($0) })) {
                     ForEach(SettingsModel.logLevels, id: \.self) { Text($0.capitalized).tag($0) }
                 }
             }
             Section {
-                Toggle(isOn: Binding(get: { model.panel.readOnly }, set: model.setReadOnly)) {
+                Toggle(isOn: Binding(get: { model.panel.readOnly }, set: { model.setReadOnly($0) })) {
                     Text("Read-Only Mode")
                     Text("Hides Start, Stop and Reboot. Ferry refuses power actions while this is on.")
                 }

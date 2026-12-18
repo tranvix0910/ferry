@@ -104,7 +104,7 @@
                         </StackPanel>
                         <Button x:Name="AddHostButton" x:Uid="AddHostButton" Grid.Column="3" Style="{StaticResource SubtleButtonStyle}"
                                 Click="OnAddHostClick">
-                            <fi:FluentIcon Icon="DesktopAdd" FontSize="16" />
+                            <fi:FluentIcon Icon="Add" FontSize="16" />
                         </Button>
                         <Button x:Name="MainRefreshButton" x:Uid="MainRefreshButton" Grid.Column="4" Style="{StaticResource SubtleButtonStyle}"
                                 Command="{x:Bind ViewModel.RefreshCommand}">
