@@ -127,9 +127,9 @@ fn scan_status_and_history() {
     assert_eq!(st.len(), 2);
     assert_eq!(st[1].error.as_deref(), Some("AccessDenied"));
 
-    s.record_connect("ssh:a").unwrap();
-    s.record_connect("ssh:b").unwrap();
-    s.record_connect("ssh:b").unwrap();
+    s.record_connect("ssh:a", ConnectMethod::Ssh).unwrap();
+    s.record_connect("ssh:b", ConnectMethod::Ssh).unwrap();
+    s.record_connect("ssh:b", ConnectMethod::Ssh).unwrap();
     assert_eq!(s.recent_hosts(10).unwrap(), ["ssh:b", "ssh:a"]);
     assert_eq!(s.recent_hosts(1).unwrap().len(), 1);
 }

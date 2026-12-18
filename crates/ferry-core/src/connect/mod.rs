@@ -7,6 +7,7 @@ use crate::CoreError;
 use crate::model::{Host, HostSource, SsmStatus};
 use crate::validate;
 
+pub mod proxy_ssm;
 #[cfg(test)]
 mod tests;
 
@@ -14,6 +15,8 @@ mod tests;
 pub enum ConnectMethod {
     SsmShell,
     Ssh,
+    /// `ssh` through `ferry proxy-ssm` (EC2 only); build it with [`proxy_ssm::invocation`].
+    SshOverSsm,
 }
 
 /// Env var the plugin reads the `StartSession` response from, as AWS CLI does for
@@ -206,6 +209,8 @@ pub fn invocation(
             ssm(program, host, session)
         }
         ConnectMethod::Ssh => ssh(program, host, hosts),
+        // Needs the ferry path and SSH user, which this signature lacks.
+        ConnectMethod::SshOverSsm => Err(invalid("method", "SshOverSsm")),
     }
 }
 
