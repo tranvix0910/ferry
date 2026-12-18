@@ -14,6 +14,9 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
+  # CI checks builds, it does not ship them: skip LTO and single-unit codegen (cold universal build was >60 min).
+  CARGO_PROFILE_RELEASE_LTO: "false"
+  CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
   RUSTFLAGS: -D warnings
 
 jobs:
