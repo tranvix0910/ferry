@@ -139,12 +139,12 @@ fn shell_quote(s: &str) -> String {
 /// osascript argv. The command is passed as a script argument, not spliced into the
 /// script source, so it cannot inject AppleScript; it is shell-quoted for Terminal's shell.
 fn terminal_app_argv(args: &[String]) -> io::Result<Vec<String>> {
-    let (ferry, id) = crate::connect_argv(args)?;
-    let line = format!(
-        "{} connect {}",
-        shell_quote(&ferry.to_string_lossy()),
-        shell_quote(id)
-    );
+    let (ferry, _, rest) = crate::connect_argv(args)?;
+    let line = std::iter::once(ferry.to_string_lossy().as_ref())
+        .chain(rest.iter().map(String::as_str))
+        .map(shell_quote)
+        .collect::<Vec<_>>()
+        .join(" ");
     Ok([
         "-e",
         "on run argv",
@@ -223,7 +223,7 @@ mod tests {
         let argv = terminal_app_argv(&args("ssh:it's\"x")).unwrap();
         assert_eq!(
             argv.last().unwrap(),
-            r#"'/Apps/Fe rry'\''/ferry' connect 'ssh:it'\''s"x'"#
+            r#"'/Apps/Fe rry'\''/ferry' 'connect' 'ssh:it'\''s"x'"#
         );
         assert!(
             argv.iter().rev().skip(1).all(|a| !a.contains("ssh:")),

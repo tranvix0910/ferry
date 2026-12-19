@@ -3,4 +3,12 @@
 pub enum CoreError {
     #[error("invalid {field}: {value:?}")]
     Invalid { field: &'static str, value: String },
+    #[error("SSO session expired for profile {profile}")]
+    SsoExpired { profile: String },
+    #[error("AWS error {code}: {message}")]
+    Aws { code: String, message: String },
+    #[error("AWS config error: {0}")]
+    AwsConfig(String),
+    #[error("storage error: {0}")]
+    Storage(String),
 }

@@ -1,4 +1,4 @@
-// FFI spike proof (issue #2): hello, async ping, one callback, one typed error.
+// FFI proof: hello, async ping, one callback, one typed error, and the v0.1 surface (no network).
 using System;
 using System.Threading;
 using uniffi.ferry_ffi;
@@ -31,6 +31,12 @@ static class Program
 
         var pong = await core.Ping(10);
         Check(pong == "pong after 10 ms", pong);
+        core.Search("", HostFilter.All, 10);
+        core.RecentHosts(5);
+        Check(core.HostDetail("ssh:ferry-test-missing") == null, "unknown host detail");
+        try { core.ConnectCommand("ssh:-oProxyCommand=x", null); Check(false, "expected FfiException.Invalid"); }
+        catch (FfiException.Invalid e) { Check(e.field == "host id", $"field {e.field}"); }
+
         Console.WriteLine($"csharp ffi ok: {greeting} / {pong} / callback received / typed error");
         return 0;
     }

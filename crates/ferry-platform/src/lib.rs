@@ -111,16 +111,19 @@ pub trait Platform: Send + Sync {
     fn kill_tree(&self, child: &SupervisedChild) -> io::Result<()>;
     /// Who listens on TCP `port`, if anyone.
     fn port_owner(&self, port: u16) -> Option<ProcessInfo>;
-    /// `args` must be exactly `[<absolute ferry path>, "connect", <host id>]`.
+    /// `args` must be `[<absolute ferry path>, "connect", <host id>]`, optionally followed by
+    /// `"--method", "ssm" | "ssh"`.
     fn open_terminal(&self, term: TerminalKind, args: &[String]) -> io::Result<()>;
     fn installed_terminals(&self) -> Vec<TerminalKind>;
 }
 
-/// Checks `open_terminal` args and returns (ferry path, host id).
-fn connect_argv(args: &[String]) -> io::Result<(&Path, &str)> {
+/// Checks `open_terminal` args and returns (ferry path, host id, args after the ferry path).
+fn connect_argv(args: &[String]) -> io::Result<(&Path, &str, &[String])> {
     let bad = |m: &str| io::Error::new(io::ErrorKind::InvalidInput, m.to_owned());
-    let [ferry, verb, id] = args else {
-        return Err(bad("expected [ferry, connect, host id]"));
+    let (ferry, verb, id) = match args {
+        [ferry, verb, id] => (ferry, verb, id),
+        [ferry, verb, id, flag, m] if flag == "--method" && (m == "ssm" || m == "ssh") => (ferry, verb, id),
+        _ => return Err(bad("expected [ferry, connect, host id] [--method ssm|ssh]")),
     };
     let ferry = Path::new(ferry);
     if !ferry.is_absolute() || ferry.to_string_lossy().chars().any(char::is_control) {
@@ -130,7 +133,7 @@ fn connect_argv(args: &[String]) -> io::Result<(&Path, &str)> {
         return Err(bad("only `connect` may run in a terminal"));
     }
     let id = ferry_core::validate::host_id(id).map_err(|e| bad(&e.to_string()))?;
-    Ok((ferry, id))
+    Ok((ferry, id, &args[1..]))
 }
 
 #[cfg(target_os = "macos")]
@@ -161,11 +164,16 @@ mod tests {
         };
         let ok = s(&[abs, "connect", "ssh:prod"]);
         assert!(connect_argv(&ok).is_ok());
+        let ok = s(&[abs, "connect", "ssh:prod", "--method", "ssm"]);
+        assert_eq!(connect_argv(&ok).unwrap().2, &ok[1..]);
         for bad in [
             s(&["ferry", "connect", "ssh:prod"]),
             s(&["/x/ferry", "tunnel", "ssh:prod"]),
             s(&["/x/ferry", "connect", "ssh:-oProxyCommand=x"]),
             s(&["/x/ferry", "connect"]),
+            s(&["/x/ferry", "connect", "ssh:prod", "--method", "telnet"]),
+            s(&["/x/ferry", "connect", "ssh:prod", "--print", "ssm"]),
+            s(&["/x/ferry", "connect", "ssh:prod", "--method"]),
             s(&["/x/fe\nrry", "connect", "ssh:prod"]),
         ] {
             assert!(connect_argv(&bad).is_err(), "{bad:?}");

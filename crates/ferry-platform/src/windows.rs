@@ -153,17 +153,17 @@ impl Platform for Windows {
     }
 
     fn open_terminal(&self, term: TerminalKind, args: &[String]) -> io::Result<()> {
-        let (ferry, id) = crate::connect_argv(args)?;
+        let (ferry, id, rest) = crate::connect_argv(args)?;
         match term {
             TerminalKind::WindowsTerminal => {
                 let wt = wt_path().ok_or(io::ErrorKind::NotFound)?;
                 Command::new(wt)
-                    .args(wt_args(&ferry.to_string_lossy(), id))
+                    .args(wt_args(&ferry.to_string_lossy(), id, rest))
                     .spawn()?;
             }
             TerminalKind::Console => {
                 Command::new(ferry)
-                    .args(["connect", id])
+                    .args(rest)
                     .creation_flags(CREATE_NEW_CONSOLE.0)
                     .spawn()?;
             }
@@ -188,10 +188,12 @@ fn wt_path() -> Option<PathBuf> {
     p.exists().then_some(p)
 }
 
-fn wt_args(ferry: &str, id: &str) -> Vec<String> {
-    ["new-tab", "--title", id, "--", ferry, "connect", id]
+fn wt_args(ferry: &str, id: &str, rest: &[String]) -> Vec<String> {
+    ["new-tab", "--title", id, "--", ferry]
         .map(String::from)
-        .to_vec()
+        .into_iter()
+        .chain(rest.iter().cloned())
+        .collect()
 }
 
 fn image_name(pid: u32) -> Option<String> {
@@ -215,7 +217,11 @@ mod tests {
     #[test]
     fn wt_argv() {
         assert_eq!(
-            wt_args(r"C:\Ferry\ferry.exe", "ssh:prod"),
+            wt_args(
+                r"C:\Ferry\ferry.exe",
+                "ssh:prod",
+                &["connect".into(), "ssh:prod".into()]
+            ),
             [
                 "new-tab",
                 "--title",
