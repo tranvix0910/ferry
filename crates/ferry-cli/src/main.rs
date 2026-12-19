@@ -14,6 +14,9 @@ use ferry_core::store::Store;
 use ferry_core::{CoreError, validate};
 use ferry_platform::{BinaryKind, Platform};
 
+mod login_native;
+mod proxy_ssm;
+
 #[derive(Parser)]
 #[command(
     name = "ferry",
@@ -48,8 +51,23 @@ enum Cmd {
         #[arg(long)]
         print: bool,
     },
-    /// Sign in to an SSO profile with `aws sso login`.
-    Login { profile: String },
+    /// Sign in to an SSO profile with `aws sso login`, or natively with --native.
+    Login {
+        profile: String,
+        /// Use Ferry's own SSO device flow instead of the AWS CLI.
+        #[arg(long)]
+        native: bool,
+    },
+    /// ssh ProxyCommand for SSH over SSM: `ssh -o ProxyCommand="ferry proxy-ssm %h %p --profile p --region r" user@i-...`.
+    #[command(name = "proxy-ssm")]
+    ProxySsm {
+        instance_id: String,
+        port: u32,
+        #[arg(long)]
+        profile: String,
+        #[arg(long)]
+        region: String,
+    },
     /// Show what Ferry detects on this machine.
     Doctor,
 }
@@ -58,6 +76,7 @@ enum Cmd {
 enum Method {
     Ssm,
     Ssh,
+    SshOverSsm,
 }
 
 fn main() -> Result<()> {
@@ -79,7 +98,17 @@ fn main() -> Result<()> {
             method,
             print,
         } => connect(&p, &host_id, method, print),
-        Cmd::Login { profile } => login(&p, &profile),
+        Cmd::Login {
+            profile,
+            native: true,
+        } => login_native::run(&profile),
+        Cmd::Login { profile, .. } => login(&p, &profile),
+        Cmd::ProxySsm {
+            instance_id,
+            port,
+            profile,
+            region,
+        } => proxy_ssm::run(&p, &instance_id, port, &profile, &region),
         Cmd::Doctor => {
             doctor(&p);
             Ok(())
@@ -168,16 +197,33 @@ fn connect(p: &impl Platform, id: &str, method: Option<Method>, print: bool) -> 
     let method = match method {
         Some(Method::Ssm) => ConnectMethod::SsmShell,
         Some(Method::Ssh) => ConnectMethod::Ssh,
+        Some(Method::SshOverSsm) => ConnectMethod::SshOverSsm,
         None => connect::default_method(host, &hosts).context(msg::NOT_REACHABLE_VIA_SSM)?,
     };
-    if method == ConnectMethod::SsmShell && !matches!(host.source, HostSource::Ec2 { .. }) {
+    if method != ConnectMethod::Ssh && !matches!(host.source, HostSource::Ec2 { .. }) {
         bail!(msg::SSM_NOT_EC2);
     }
     let (kind, missing) = match method {
         ConnectMethod::SsmShell => (BinaryKind::SessionManagerPlugin, msg::PLUGIN_MISSING),
-        ConnectMethod::Ssh => (BinaryKind::Ssh, msg::SSH_MISSING),
+        ConnectMethod::Ssh | ConnectMethod::SshOverSsm => (BinaryKind::Ssh, msg::SSH_MISSING),
     };
     let program = p.find_binary(kind).context(missing)?;
+    if method == ConnectMethod::SshOverSsm {
+        let HostSource::Ec2 { profile, .. } = &host.source else {
+            bail!(msg::SSM_NOT_EC2);
+        };
+        // ssh runs this same binary as the ProxyCommand.
+        let ferry = std::env::current_exe()?.canonicalize()?;
+        let user = connect::proxy_ssm::user(&store, profile)?;
+        let inv = connect::proxy_ssm::invocation(&program, &ferry, host, &user)?;
+        if print {
+            println!("{}", inv.redacted());
+            return Ok(());
+        }
+        let _ = store.record_connect(id, method);
+        drop(store);
+        return run_interactive(inv);
+    }
     if print {
         let placeholder = Session::placeholder();
         let session = (method == ConnectMethod::SsmShell).then_some(&placeholder);
@@ -189,11 +235,11 @@ fn connect(p: &impl Platform, id: &str, method: Option<Method>, print: bool) -> 
     }
     let session = match method {
         ConnectMethod::SsmShell => Some(start_session(host)?),
-        ConnectMethod::Ssh => None,
+        ConnectMethod::Ssh | ConnectMethod::SshOverSsm => None,
     };
     let inv = connect::invocation(method, &program, host, &hosts, session.as_ref())?;
     // History is best effort; a locked or read-only db must not block the connection.
-    let _ = store.record_connect(id);
+    let _ = store.record_connect(id, method);
     drop(store);
     run_interactive(inv)
 }
@@ -208,7 +254,7 @@ fn start_session(host: &Host) -> Result<Session> {
 
 /// Runs the plugin or ssh in this terminal with inherited stdio and env (the user's own
 /// session: TERM, SSH_AUTH_SOCK, AWS_CONFIG_FILE all matter here).
-fn run_interactive(inv: Invocation) -> Result<()> {
+pub(crate) fn run_interactive(inv: Invocation) -> Result<()> {
     let mut cmd = Command::new(&inv.program);
     cmd.args(&inv.args).envs(inv.env);
     #[cfg(unix)]
@@ -276,5 +322,28 @@ mod tests {
             Cli::try_parse_from(["ferry", "list", "--refresh", "--profile", "a", "--profile", "b"]).unwrap();
         assert!(matches!(c.cmd, Cmd::List { profiles, .. } if profiles == ["a", "b"]));
         assert!(Cli::try_parse_from(["ferry", "list", "--profile", "a"]).is_err());
+        let c = Cli::try_parse_from([
+            "ferry",
+            "proxy-ssm",
+            "i-0123abcd",
+            "22",
+            "--profile",
+            "dev",
+            "--region",
+            "us-east-1",
+        ])
+        .unwrap();
+        assert!(matches!(c.cmd, Cmd::ProxySsm { port: 22, ref profile, .. } if profile == "dev"));
+        assert!(Cli::try_parse_from(["ferry", "proxy-ssm", "i-0123abcd", "22"]).is_err());
+        let c = Cli::try_parse_from(["ferry", "login", "dev", "--native"]).unwrap();
+        assert!(matches!(c.cmd, Cmd::Login { native: true, .. }));
+        let c = Cli::try_parse_from(["ferry", "connect", "x", "--method", "ssh-over-ssm"]).unwrap();
+        assert!(matches!(
+            c.cmd,
+            Cmd::Connect {
+                method: Some(Method::SshOverSsm),
+                ..
+            }
+        ));
     }
 }

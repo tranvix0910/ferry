@@ -17,14 +17,14 @@ public class HostFiltersTests
         var hosts = new[] { Ec2("b", "prod"), Ssh("web"), Ec2("a", "dev"), Ec2("c", "prod") };
         var s = HostFilters.Sidebar(hosts, 2);
 
-        Assert.Equal(["all", "recent", "aws:dev", "aws:prod", "ssh"], s.Select(x => x.Key));
-        Assert.Equal([4, 2, 1, 2, 1], s.Select(x => x.Count));
-        Assert.Equal("prod", s[3].Profile);
+        Assert.Equal(["all", "favorites", "recent", "aws:dev", "aws:prod", "ssh"], s.Select(x => x.Key));
+        Assert.Equal([4, 0, 2, 1, 2, 1], s.Select(x => x.Count));
+        Assert.Equal("prod", s[4].Name);
     }
 
     [Fact]
     public void SidebarSkipsEmptySshAndManual() =>
-        Assert.Equal(["all", "recent"], HostFilters.Sidebar([], 0).Select(x => x.Key));
+        Assert.Equal(["all", "favorites", "recent"], HostFilters.Sidebar([], 0).Select(x => x.Key));
 
     [Fact]
     public void ApplyFiltersBySourceAndSortsWithoutQuery()

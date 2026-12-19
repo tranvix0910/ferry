@@ -32,7 +32,7 @@ fn core() -> (tempfile::TempDir, Arc<Recorder>, Arc<FerryCore>) {
         let mut s = Store::open(dir.path()).unwrap();
         s.replace_hosts("aws:", &fake_hosts(3)).unwrap();
         s.replace_hosts("ssh:", &[ssh_host("bastion")]).unwrap();
-        s.record_connect("ssh:bastion").unwrap();
+        s.record_connect("ssh:bastion", ConnectMethod::Ssh).unwrap();
     }
     let rec = Arc::new(Recorder::default());
     let core = FerryCore::open(rec.clone(), dir.path()).unwrap();

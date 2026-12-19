@@ -45,7 +45,7 @@ internal abstract partial class HostActionsViewModel : ObservableObject
 
     /// Methods offered by "Connect with…". SSH on an EC2 host works only when it matches an SSH config entry; the core says so if not.
     public static ConnectMethod[] Methods(HostRow row) =>
-        row.Host.Kind == HostKind.Ec2 ? [ConnectMethod.SsmShell, ConnectMethod.Ssh] : [ConnectMethod.Ssh];
+        row.Host.Kind == HostKind.Ec2 ? [ConnectMethod.SsmShell, ConnectMethod.Ssh, ConnectMethod.SshOverSsm] : [ConnectMethod.Ssh];
 
     /// Null method = the host's default (PLAN §4.6).
     public async Task<bool> Connect(HostRow row, ConnectMethod? method)
@@ -77,6 +77,115 @@ internal abstract partial class HostActionsViewModel : ObservableObject
         catch (FfiException e)
         {
             ShowError(e, row.Name);
+        }
+    }
+
+    /// Ctrl+D: star or unstar the selected host. The core reorders search and sends HostsChanged.
+    [RelayCommand]
+    private void ToggleFavorite()
+    {
+        if (Selected is not { } row) return;
+        try
+        {
+            Core.ToggleFavorite(row.Host.Id);
+        }
+        catch (FfiException e)
+        {
+            ShowError(e, null);
+        }
+    }
+
+    /// Setting "read_only" = "true" hides power actions (PLAN §8.4); the core refuses them too.
+    public bool IsReadOnly => Core.Setting(Settings.ReadOnly) == "true";
+
+    /// Step one of a power action: the core returns what the dialog shows and a one-time token. Null on failure.
+    public PowerPlan? PlanPower(HostRow row, PowerAction action)
+    {
+        ErrorMessage = null;
+        try
+        {
+            return Core.PowerPlan(row.Host.Id, action);
+        }
+        catch (FfiException e)
+        {
+            ShowError(e, row.Name);
+            return null;
+        }
+    }
+
+    /// Step two, after the user confirmed. `typed` is the name typed for production hosts.
+    public async Task<bool> ExecutePower(PowerPlan plan, string? typed)
+    {
+        try
+        {
+            await Core.PowerExecute(plan.PlanToken, plan.RequiresTypedName ? typed : null);
+            await Refresh(); // Show the new state.
+            return true;
+        }
+        catch (FfiException e)
+        {
+            ErrorMessage = e is FfiException.Invalid
+                ? Strings.Get("PowerRefusedText")
+                : string.Format(Strings.Get("PowerFailedFormat"), plan.HostName);
+            return false;
+        }
+    }
+
+    public string? ConsoleUrl(HostRow row) => Core.ConsoleUrl(row.Host.Id) is { } u && HostFilters.IsHttps(u) ? u : null;
+
+    public Group[] Groups() => Core.Groups();
+
+    /// Adds or removes the host; a new group is created first when `newGroupName` is set.
+    public void SetGroupMember(HostRow row, string? groupId, bool member, string? newGroupName = null)
+    {
+        try
+        {
+            groupId ??= Core.CreateGroup(newGroupName!.Trim()).Id;
+            Core.SetGroupMember(groupId, row.Host.Id, member);
+            Reload();
+        }
+        catch (FfiException e)
+        {
+            ShowError(e, null);
+        }
+    }
+
+    public void RenameGroup(string id, string name) => Library(() => Core.RenameGroup(id, name.Trim()));
+    public void DeleteGroup(string id) => Library(() => Core.DeleteGroup(id));
+    public void DeleteManualHost(HostRow row) => Library(() => Core.DeleteManualHost(row.Host.Id));
+    public ManualHost? ManualHost(HostRow row) => row.Host.Kind == HostKind.Manual ? Core.ManualHost(row.Host.Id) : null;
+
+    /// False keeps the dialog open with the core's reason in SaveError.
+    public bool SaveManualHost(ManualHostEditorViewModel editor)
+    {
+        if (editor.Build() is not { } host) return false;
+        try
+        {
+            Core.SaveManualHost(host);
+            return true;
+        }
+        catch (FfiException.Invalid e)
+        {
+            editor.SaveError = string.Format(Strings.Get("ManualSaveInvalidFormat"), e.@field);
+            return false;
+        }
+        catch (FfiException)
+        {
+            editor.SaveError = Strings.Get("CoreErrorText");
+            return false;
+        }
+    }
+
+    private void Library(Action change)
+    {
+        try
+        {
+            change();
+            Reload();
+        }
+        catch (FfiException e)
+        {
+            ShowError(e, null);
         }
     }
 

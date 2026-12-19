@@ -20,7 +20,8 @@ struct FerryTests {
 
     @MainActor @Test func sectionsGroupBySourceWithRecentFirst() {
         let model = PanelModel.sample()
-        #expect(model.sections.map(\.id) == ["recent", "prod/us-east-1", "prod/eu-west-1", "dev/ap-southeast-1", "ssh"])
+        #expect(model.sections.map(\.id) == ["recent", "favorites", "group:g1", "group:g2", "prod/us-east-1",
+                                              "prod/eu-west-1", "dev/ap-southeast-1", "ssh", "manual"])
         #expect(model.expiredProfiles == ["staging"])
         model.move(1)
         #expect(model.selection == model.rows[1])
@@ -58,7 +59,7 @@ struct FerryTests {
 
     @MainActor @Test func mainWindowSourcesShowAccountsCountsAndErrors() {
         let sources = MainWindowModel.sample().sources
-        #expect(sources.map(\.title) == ["dev", "prod", "staging", "SSH Config"])
+        #expect(sources.map(\.title) == ["dev", "prod", "staging", "SSH Config", "Manual Hosts"])
         #expect(sources[1].caption == "123456789012")
         #expect(sources[1].count == 4)
         #expect(sources[2].error?.isSsoExpired == true)
@@ -109,4 +110,74 @@ struct FerryTests {
         #expect(editor.canSave)
         #expect(TunnelEditorModel.port("0") == nil)
     }
+
+    @MainActor @Test func favoritesAndGroupsFilterSidebarAndSections() {
+        let model = MainWindowModel.sample(sidebar: .favorites)
+        #expect(Set(model.rows.map(\.id)) == [SampleData.hosts[0].id, SampleData.hosts[5].id])
+        model.sidebar = .group(id: "g1")
+        #expect(model.rows.map(\.name) == ["api-gateway-prod", "payments-worker"])
+        model.sidebar = .manual
+        #expect(model.rows.map(\.kind) == [.manual])
+        #expect(model.sources.last?.item == .manual)
+        // Sections for favorites and groups hide while searching.
+        let panel = PanelModel.sample(query: "api", ssoExpired: false)
+        #expect(!panel.sections.contains { $0.kind == .favorites || $0.kind == .group })
+        // Toggling flips at once, before the core answers.
+        panel.toggleFavorite(SampleData.hosts[3].id)
+        #expect(panel.isFavorite(SampleData.hosts[3].id))
+        panel.toggleFavorite(SampleData.hosts[3].id)
+        #expect(!panel.isFavorite(SampleData.hosts[3].id))
+    }
+
+    @MainActor @Test func manualHostEditorValidates() async {
+        let saved = Box()
+        let editor = ManualHostEditorModel { saved.host = $0 }
+        #expect(editor.isNew && editor.port == "22")
+        #expect(editor.message(.name) != nil && editor.message(.hostname) != nil)
+        #expect(editor.visibleMessage(.name) == nil) // untouched fields stay quiet
+        editor.name = " lab-box "
+        editor.hostname = "-oProxyCommand=x"
+        #expect(editor.message(.hostname) == "Cannot start with a dash.")
+        editor.hostname = "10.0.0.9"
+        editor.user = "me@host"
+        #expect(editor.message(.user) != nil)
+        editor.user = ""
+        editor.port = "70000"
+        #expect(!editor.isValid)
+        editor.port = "2200"
+        editor.identity = "~/.ssh/id"
+        #expect(editor.message(.identity) != nil)
+        editor.identity = ""
+        #expect(await editor.commit())
+        #expect(saved.host == ManualHost(id: "", name: "lab-box", hostname: "10.0.0.9", user: "", port: 2200, identity: ""))
+    }
+
+    @Test func powerRequestNeedsTypedNameForProduction() {
+        var prod = PowerRequest(plan: SampleData.powerPlan(.stop, production: true))
+        #expect(!prod.canConfirm)
+        prod.typedName = "api-gateway"
+        #expect(!prod.canConfirm)
+        prod.typedName = "api-gateway-prod "
+        #expect(prod.canConfirm)
+        prod.running = true
+        #expect(!prod.canConfirm)
+        #expect(PowerRequest(plan: SampleData.powerPlan(.start, production: false)).canConfirm)
+        #expect(PowerAction.stop.isDestructive && !PowerAction.start.isDestructive)
+    }
+
+    @MainActor @Test func deviceCodeEventShowsSheetAndRowReadsAsOnePhrase() {
+        let model = PanelModel(bridge: nil)
+        var shown: [Bool] = []
+        model.onDeviceCodeChange = { shown.append($0) }
+        model.handle(.deviceCode(profile: "dev", userCode: "ABCD-EFGH", verificationUri: "https://x.awsapps.com/start"))
+        #expect(model.deviceCode?.userCode == "ABCD-EFGH")
+        model.deviceCode = nil
+        #expect(shown == [true, false])
+        #expect(SampleData.hosts[3].accessibilityDescription
+            == "analytics-api, EC2, Running, SSM Lost, i-0aa11bb22cc33dd44 · 10.8.3.15")
+    }
+}
+
+@MainActor private final class Box {
+    var host: ManualHost?
 }

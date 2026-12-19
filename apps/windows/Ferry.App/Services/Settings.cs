@@ -9,6 +9,8 @@ internal static class Settings
     public const string Terminal = "terminal";
     /// Read by the core (ferry-core RESOLVE_ON_DEMAND_KEY): "true" runs `ssh -G` only when connecting.
     public const string SshResolveOnDemand = "ssh.resolve_on_demand";
+    /// Read by the core (ferry-core READ_ONLY_SETTING): "true" refuses power actions; the shells hide them.
+    public const string ReadOnly = "read_only";
     // shortcut: shell-side keys, not yet read by the macOS shell; move them into the core when macOS gets Settings.
     /// Comma-separated AWS profile names left out of refresh. New profiles are included by default.
     public const string ExcludedProfiles = "aws.excluded_profiles";

@@ -7,6 +7,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use rusqlite::{Connection, OptionalExtension, Row, params};
 
 use crate::CoreError;
+use crate::connect::ConnectMethod;
 use crate::model::{Addresses, Host, HostId, HostOs, HostSource, HostState, SsmStatus};
 
 /// Numbered migrations; index + 1 is the `user_version` after it runs. Append only.
@@ -59,6 +60,38 @@ CREATE TABLE tunnel_pids (
     name        TEXT NOT NULL,      -- command name; orphans are killed only if pid and name match
     owner_pid   INTEGER NOT NULL    -- the Ferry process that started it
 );
+"#,
+    r#"
+CREATE TABLE favorites (
+    host_id     TEXT PRIMARY KEY
+);
+CREATE TABLE groups (
+    id          TEXT PRIMARY KEY,   -- uuid
+    name        TEXT NOT NULL
+);
+CREATE TABLE group_members (
+    group_id    TEXT NOT NULL,
+    host_id     TEXT NOT NULL,
+    PRIMARY KEY (group_id, host_id)
+);
+CREATE TABLE manual_hosts (
+    id          TEXT PRIMARY KEY,   -- manual:<uuid>
+    name        TEXT NOT NULL,
+    hostname    TEXT NOT NULL,
+    user        TEXT,
+    port        INTEGER NOT NULL,
+    identity    TEXT                -- path to a private key, never the key itself
+);
+-- One row per connect; rowid orders them. Rows from before v0.3 have no method.
+CREATE TABLE history_events (
+    host_id     TEXT NOT NULL,
+    method      TEXT,               -- ssm | ssh | ssh-over-ssm
+    at          INTEGER NOT NULL    -- unix seconds
+);
+INSERT INTO history_events (host_id, method, at)
+    SELECT host_id, NULL, last_used FROM history ORDER BY last_used, use_count;
+DROP TABLE history;
+ALTER TABLE history_events RENAME TO history;
 "#,
 ];
 
@@ -120,9 +153,28 @@ impl Store {
         Ok(())
     }
 
+    /// Runs `f` atomically. Savepoints nest, so `f` may call other `atomic` store methods.
+    pub(crate) fn atomic<T>(&self, f: impl FnOnce() -> Result<T, CoreError>) -> Result<T, CoreError> {
+        self.conn.execute_batch("SAVEPOINT ferry").map_err(err)?;
+        match f() {
+            Ok(v) => {
+                self.conn.execute_batch("RELEASE ferry").map_err(err)?;
+                Ok(v)
+            }
+            Err(e) => {
+                let _ = self.conn.execute_batch("ROLLBACK TO ferry; RELEASE ferry");
+                Err(e)
+            }
+        }
+    }
+
     /// Replaces every cached host whose id starts with `id_prefix` (e.g. `aws:<account>:<region>:`, `ssh:`).
     pub fn replace_hosts(&mut self, id_prefix: &str, hosts: &[Host]) -> Result<(), CoreError> {
-        let tx = self.conn.transaction().map_err(err)?;
+        self.atomic(|| self.insert_hosts(id_prefix, hosts))
+    }
+
+    pub(crate) fn insert_hosts(&self, id_prefix: &str, hosts: &[Host]) -> Result<(), CoreError> {
+        let tx = &self.conn;
         // substr instead of LIKE: ids may contain `_`/`%`.
         tx.execute(
             "DELETE FROM hosts_cache WHERE substr(id, 1, length(?1)) = ?1",
@@ -198,7 +250,7 @@ impl Store {
                 .map_err(err)?;
             }
         }
-        tx.commit().map_err(err)
+        Ok(())
     }
 
     pub fn load_hosts(&self) -> Result<Vec<Host>, CoreError> {
@@ -252,26 +304,71 @@ impl Store {
             .map_err(err)
     }
 
-    pub fn record_connect(&self, host_id: &str) -> Result<(), CoreError> {
+    /// Appends a connect event and drops events older than the newest `HISTORY_KEEP`.
+    pub fn record_connect(&self, host_id: &str, method: ConnectMethod) -> Result<(), CoreError> {
+        let method = match method {
+            ConnectMethod::SsmShell => "ssm",
+            ConnectMethod::Ssh => "ssh",
+            ConnectMethod::SshOverSsm => "ssh-over-ssm",
+        };
         self.conn
             .execute(
-                "INSERT INTO history VALUES (?1, ?2, 1)
-                 ON CONFLICT(host_id) DO UPDATE SET last_used = ?2, use_count = use_count + 1",
-                params![host_id, now()],
+                "INSERT INTO history (host_id, method, at) VALUES (?1, ?2, ?3)",
+                params![host_id, method, now()],
+            )
+            .map_err(err)?;
+        self.conn
+            .execute(
+                "DELETE FROM history WHERE rowid <= (SELECT MAX(rowid) FROM history) - ?1",
+                [HISTORY_KEEP],
             )
             .map(drop)
             .map_err(err)
     }
 
-    /// Most recently connected host ids, newest first.
+    /// Most recently connected host ids, newest first, each once.
     pub fn recent_hosts(&self, limit: usize) -> Result<Vec<HostId>, CoreError> {
         let mut stmt = self
             .conn
-            .prepare("SELECT host_id FROM history ORDER BY last_used DESC, use_count DESC LIMIT ?1")
+            .prepare("SELECT host_id FROM history GROUP BY host_id ORDER BY MAX(rowid) DESC LIMIT ?1")
             .map_err(err)?;
         let rows = stmt.query_map([limit as i64], |r| r.get(0)).map_err(err)?;
         rows.collect::<Result<_, _>>().map_err(err)
     }
+
+    /// Connect events, newest first.
+    pub fn history(&self, limit: usize) -> Result<Vec<ConnectEvent>, CoreError> {
+        let mut stmt = self
+            .conn
+            .prepare("SELECT host_id, method, at FROM history ORDER BY rowid DESC LIMIT ?1")
+            .map_err(err)?;
+        let rows = stmt
+            .query_map([limit as i64], |r| {
+                Ok(ConnectEvent {
+                    host_id: r.get(0)?,
+                    method: match r.get::<_, Option<String>>(1)?.as_deref() {
+                        Some("ssm") => Some(ConnectMethod::SsmShell),
+                        Some("ssh") => Some(ConnectMethod::Ssh),
+                        Some("ssh-over-ssm") => Some(ConnectMethod::SshOverSsm),
+                        _ => None,
+                    },
+                    at: time(r.get(2)?),
+                })
+            })
+            .map_err(err)?;
+        rows.collect::<Result<_, _>>().map_err(err)
+    }
+}
+
+/// History rows kept; older connect events are dropped.
+const HISTORY_KEEP: i64 = 5000;
+
+/// One connect from history. `method` is `None` for events recorded before v0.3.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ConnectEvent {
+    pub host_id: HostId,
+    pub method: Option<ConnectMethod>,
+    pub at: SystemTime,
 }
 
 fn row_to_host(r: &Row) -> rusqlite::Result<Host> {

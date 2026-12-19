@@ -58,6 +58,8 @@
                     <TextBlock x:Name="PageTitle" Style="{StaticResource TitleTextBlockStyle}" Margin="0,0,0,16" />
                     <InfoBar Severity="Error" IsOpen="{x:Bind local:HostSearchView.IsSet(ViewModel.Error), Mode=OneWay}"
                              Message="{x:Bind ViewModel.Error, Mode=OneWay}" Closed="OnErrorClosed" Margin="0,0,0,8" />
+                    <InfoBar Severity="Success" IsOpen="{x:Bind local:HostSearchView.IsSet(ViewModel.Notice), Mode=OneWay}"
+                             Message="{x:Bind ViewModel.Notice, Mode=OneWay}" Closed="OnNoticeClosed" Margin="0,0,0,8" />
 
                     <!-- General -->
                     <StackPanel x:Name="GeneralPage" Spacing="4">
@@ -118,6 +120,19 @@
 
                     <!-- AWS: profiles to scan. Regions come from DescribeRegions for each account. -->
                     <StackPanel x:Name="AwsPage" Spacing="4" Visibility="Collapsed">
+                        <Grid Style="{StaticResource CardStyle}" Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <fi:FluentIcon Icon="LockClosed" FontSize="20" VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Uid="ReadOnlyTitle" />
+                                <TextBlock x:Uid="ReadOnlyDescription" Style="{StaticResource CaptionTextBlockStyle}"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <ToggleSwitch x:Uid="ReadOnlyToggle" Grid.Column="2" OnContent="" OffContent="" MinWidth="0"
+                                          IsOn="{x:Bind ViewModel.ReadOnly, Mode=TwoWay}" />
+                        </Grid>
                         <TextBlock x:Uid="ProfilesHeader" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,0,0,4" />
                         <TextBlock x:Uid="ProfilesDescription" Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,0,0,8" />
@@ -191,6 +206,22 @@
 
                     <!-- Advanced -->
                     <StackPanel x:Name="AdvancedPage" Spacing="4" Visibility="Collapsed">
+                        <!-- Export / import: presets, favorites, groups, manual hosts, settings. Never credentials. -->
+                        <Grid Style="{StaticResource CardStyle}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <fi:FluentIcon Icon="ArrowSync" FontSize="20" VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Uid="ExportTitle" />
+                                <TextBlock x:Uid="ExportDescription" Style="{StaticResource CaptionTextBlockStyle}"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <Button x:Uid="ExportButton" Click="OnExportClick" />
+                                <Button x:Uid="ImportButton" Click="OnImportClick" />
+                            </StackPanel>
+                        </Grid>
                         <Grid Style="{StaticResource CardStyle}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" />

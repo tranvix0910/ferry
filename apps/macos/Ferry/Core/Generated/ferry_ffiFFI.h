@@ -359,6 +359,91 @@ uint64_t uniffi_ferry_ffi_fn_method_ferrycore_shutdown(uint64_t ptr
 uint64_t uniffi_ferry_ffi_fn_method_ferrycore_sso_login(uint64_t ptr, RustBuffer profile
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_ADD_TO_GROUP
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_ADD_TO_GROUP
+void uniffi_ferry_ffi_fn_method_ferrycore_add_to_group(uint64_t ptr, RustBuffer group_id, RustBuffer host_id, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_CREATE_GROUP
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_CREATE_GROUP
+RustBuffer uniffi_ferry_ffi_fn_method_ferrycore_create_group(uint64_t ptr, RustBuffer name, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_DELETE_GROUP
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_DELETE_GROUP
+void uniffi_ferry_ffi_fn_method_ferrycore_delete_group(uint64_t ptr, RustBuffer id, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_DELETE_MANUAL_HOST
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_DELETE_MANUAL_HOST
+void uniffi_ferry_ffi_fn_method_ferrycore_delete_manual_host(uint64_t ptr, RustBuffer id, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_EXPORT_CONFIG
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_EXPORT_CONFIG
+RustBuffer uniffi_ferry_ffi_fn_method_ferrycore_export_config(uint64_t ptr, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_FAVORITES
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_FAVORITES
+RustBuffer uniffi_ferry_ffi_fn_method_ferrycore_favorites(uint64_t ptr, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_GROUPS
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_GROUPS
+RustBuffer uniffi_ferry_ffi_fn_method_ferrycore_groups(uint64_t ptr, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_HISTORY
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_HISTORY
+RustBuffer uniffi_ferry_ffi_fn_method_ferrycore_history(uint64_t ptr, uint32_t limit, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_IMPORT_CONFIG
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_IMPORT_CONFIG
+void uniffi_ferry_ffi_fn_method_ferrycore_import_config(uint64_t ptr, RustBuffer json, int8_t merge, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_MANUAL_HOSTS
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_MANUAL_HOSTS
+RustBuffer uniffi_ferry_ffi_fn_method_ferrycore_manual_hosts(uint64_t ptr, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_REMOVE_FROM_GROUP
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_REMOVE_FROM_GROUP
+void uniffi_ferry_ffi_fn_method_ferrycore_remove_from_group(uint64_t ptr, RustBuffer group_id, RustBuffer host_id, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_RENAME_GROUP
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_RENAME_GROUP
+void uniffi_ferry_ffi_fn_method_ferrycore_rename_group(uint64_t ptr, RustBuffer id, RustBuffer name, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_SAVE_MANUAL_HOST
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_SAVE_MANUAL_HOST
+RustBuffer uniffi_ferry_ffi_fn_method_ferrycore_save_manual_host(uint64_t ptr, RustBuffer host, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_TOGGLE_FAVORITE
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_TOGGLE_FAVORITE
+int8_t uniffi_ferry_ffi_fn_method_ferrycore_toggle_favorite(uint64_t ptr, RustBuffer id, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_CONSOLE_URL
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_CONSOLE_URL
+RustBuffer uniffi_ferry_ffi_fn_method_ferrycore_console_url(uint64_t ptr, RustBuffer id, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_POWER_EXECUTE
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_POWER_EXECUTE
+uint64_t uniffi_ferry_ffi_fn_method_ferrycore_power_execute(uint64_t ptr, RustBuffer plan_token, RustBuffer typed_name
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_POWER_PLAN
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_POWER_PLAN
+RustBuffer uniffi_ferry_ffi_fn_method_ferrycore_power_plan(uint64_t ptr, RustBuffer id, RustBuffer action, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_CALLER_IDENTITY
 #define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_CALLER_IDENTITY
 uint64_t uniffi_ferry_ffi_fn_method_ferrycore_caller_identity(uint64_t ptr, RustBuffer profile
@@ -367,6 +452,11 @@ uint64_t uniffi_ferry_ffi_fn_method_ferrycore_caller_identity(uint64_t ptr, Rust
 #ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_DESCRIBE_REGIONS
 #define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_DESCRIBE_REGIONS
 uint64_t uniffi_ferry_ffi_fn_method_ferrycore_describe_regions(uint64_t ptr, RustBuffer profile
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_SSO_LOGIN_NATIVE
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_SSO_LOGIN_NATIVE
+uint64_t uniffi_ferry_ffi_fn_method_ferrycore_sso_login_native(uint64_t ptr, RustBuffer profile
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_CHECK_PORT
@@ -748,6 +838,108 @@ uint16_t uniffi_ferry_ffi_checksum_method_ferrycore_sso_login(void
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_ADD_TO_GROUP
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_ADD_TO_GROUP
+uint16_t uniffi_ferry_ffi_checksum_method_ferrycore_add_to_group(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_CREATE_GROUP
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_CREATE_GROUP
+uint16_t uniffi_ferry_ffi_checksum_method_ferrycore_create_group(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_DELETE_GROUP
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_DELETE_GROUP
+uint16_t uniffi_ferry_ffi_checksum_method_ferrycore_delete_group(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_DELETE_MANUAL_HOST
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_DELETE_MANUAL_HOST
+uint16_t uniffi_ferry_ffi_checksum_method_ferrycore_delete_manual_host(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_EXPORT_CONFIG
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_EXPORT_CONFIG
+uint16_t uniffi_ferry_ffi_checksum_method_ferrycore_export_config(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_FAVORITES
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_FAVORITES
+uint16_t uniffi_ferry_ffi_checksum_method_ferrycore_favorites(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_GROUPS
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_GROUPS
+uint16_t uniffi_ferry_ffi_checksum_method_ferrycore_groups(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_HISTORY
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_HISTORY
+uint16_t uniffi_ferry_ffi_checksum_method_ferrycore_history(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_IMPORT_CONFIG
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_IMPORT_CONFIG
+uint16_t uniffi_ferry_ffi_checksum_method_ferrycore_import_config(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_MANUAL_HOSTS
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_MANUAL_HOSTS
+uint16_t uniffi_ferry_ffi_checksum_method_ferrycore_manual_hosts(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_REMOVE_FROM_GROUP
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_REMOVE_FROM_GROUP
+uint16_t uniffi_ferry_ffi_checksum_method_ferrycore_remove_from_group(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_RENAME_GROUP
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_RENAME_GROUP
+uint16_t uniffi_ferry_ffi_checksum_method_ferrycore_rename_group(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_SAVE_MANUAL_HOST
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_SAVE_MANUAL_HOST
+uint16_t uniffi_ferry_ffi_checksum_method_ferrycore_save_manual_host(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_TOGGLE_FAVORITE
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_TOGGLE_FAVORITE
+uint16_t uniffi_ferry_ffi_checksum_method_ferrycore_toggle_favorite(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_CONSOLE_URL
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_CONSOLE_URL
+uint16_t uniffi_ferry_ffi_checksum_method_ferrycore_console_url(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_POWER_EXECUTE
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_POWER_EXECUTE
+uint16_t uniffi_ferry_ffi_checksum_method_ferrycore_power_execute(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_POWER_PLAN
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_POWER_PLAN
+uint16_t uniffi_ferry_ffi_checksum_method_ferrycore_power_plan(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_CALLER_IDENTITY
 #define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_CALLER_IDENTITY
 uint16_t uniffi_ferry_ffi_checksum_method_ferrycore_caller_identity(void
@@ -757,6 +949,12 @@ uint16_t uniffi_ferry_ffi_checksum_method_ferrycore_caller_identity(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_DESCRIBE_REGIONS
 #define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_DESCRIBE_REGIONS
 uint16_t uniffi_ferry_ffi_checksum_method_ferrycore_describe_regions(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_SSO_LOGIN_NATIVE
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_SSO_LOGIN_NATIVE
+uint16_t uniffi_ferry_ffi_checksum_method_ferrycore_sso_login_native(void
     
 );
 #endif

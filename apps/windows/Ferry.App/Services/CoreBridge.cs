@@ -44,7 +44,20 @@ internal sealed class CoreBridge : EventListener, IDisposable
     public string ConnectCommand(string id, ConnectMethod? method) => Ready().ConnectCommand(id, method);
     public Task<AwsProfile[]> Profiles() => Ready().Profiles();
     public Task<ScanSummary> Refresh(RefreshScope scope) => Ready().Refresh(scope);
-    public Task SsoLogin(string profile) => Ready().SsoLogin(profile);
+    /// Native device flow (sends CoreEvent.DeviceCode, falls back to the AWS CLI). SignInFinished fires either way.
+    public async Task SsoLogin(string profile)
+    {
+        try
+        {
+            await Ready().SsoLoginNative(profile);
+        }
+        finally
+        {
+            SignInFinished?.Invoke();
+        }
+    }
+    /// Lets the device code dialog close itself when sign-in ends.
+    public event Action? SignInFinished;
     /// Null when unset or the store can't be read; callers then use the default. Writes still report errors.
     public string? Setting(string key)
     {
@@ -69,6 +82,42 @@ internal sealed class CoreBridge : EventListener, IDisposable
     public PortOwner? CheckPort(ushort port) => _core?.CheckPort(port);
     /// After resume or a network change: the core probes tunnels and retries waiting ones now.
     public void OnNetworkChange() => _core?.OnNetworkChange();
+    // Library (issue #33). Reads return empty when the store can't be read, like Search.
+    public HashSet<string> Favorites() => Read(c => c.Favorites().ToHashSet(), []);
+    public Group[] Groups() => Read(c => c.Groups(), []);
+    public ManualHost? ManualHost(string id) => Read(c => c.ManualHosts().FirstOrDefault(m => m.Id == id), null);
+    public bool ToggleFavorite(string id) => Ready().ToggleFavorite(id);
+    public Group CreateGroup(string name) => Ready().CreateGroup(name);
+    public void RenameGroup(string id, string name) => Ready().RenameGroup(id, name);
+    public void DeleteGroup(string id) => Ready().DeleteGroup(id);
+    public void SetGroupMember(string groupId, string hostId, bool member)
+    {
+        if (member) Ready().AddToGroup(groupId, hostId);
+        else Ready().RemoveFromGroup(groupId, hostId);
+    }
+    /// Empty id = new host; returns it with its `manual:` id.
+    public ManualHost SaveManualHost(ManualHost host) => Ready().SaveManualHost(host);
+    public void DeleteManualHost(string id) => Ready().DeleteManualHost(id);
+    // Power, console, export (issues #35, #36).
+    public PowerPlan PowerPlan(string id, PowerAction action) => Ready().PowerPlan(id, action);
+    public Task PowerExecute(string planToken, string? typedName) => Ready().PowerExecute(planToken, typedName);
+    public string? ConsoleUrl(string id) => Read(c => c.ConsoleUrl(id), null);
+    public string ExportConfig() => Ready().ExportConfig();
+    public void ImportConfig(string json, bool merge) => Ready().ImportConfig(json, merge);
+
+    private T Read<T>(Func<FerryCore, T> read, T fallback)
+    {
+        if (_core is null) return fallback;
+        try
+        {
+            return read(_core);
+        }
+        catch (FfiException)
+        {
+            return fallback;
+        }
+    }
+
     public Task Shutdown() => _core?.Shutdown() ?? Task.CompletedTask;
 
     /// Refresh scope from the profiles the user left included in Settings.

@@ -4,6 +4,7 @@ using Ferry.App.ViewModels;
 using FluentIcons.Common;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using uniffi.ferry_ffi;
 using Windows.System;
@@ -12,7 +13,7 @@ namespace Ferry.App;
 
 /// Main window (issue #29): sources sidebar, host table, detail pane. Keys per PLAN §5.1:
 /// Enter connect, Ctrl+Enter connect with, Ctrl+C copy command, Ctrl+I details, F5 / Ctrl+R refresh, Ctrl+F search,
-/// Ctrl+, settings.
+/// Ctrl+, settings, Ctrl+D favorite, Ctrl+N add host, Shift+F10 / Menu key host actions.
 internal sealed partial class MainWindow : Window
 {
     private const string HostsTag = "hosts:";
@@ -31,7 +32,7 @@ internal sealed partial class MainWindow : Window
         Title = Strings.Get("AppDisplayName");
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
-        // shortcut: AppWindow.SetIcon needs an .ico; set it once design/app-icon has ferry.ico (issue #7).
+        AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "ferry.ico"));
         AppWindow.Resize(new Windows.Graphics.SizeInt32(1200, 720));
         if (AppWindow.Presenter is Microsoft.UI.Windowing.OverlappedPresenter p)
         {
@@ -46,6 +47,8 @@ internal sealed partial class MainWindow : Window
         AddAccelerator(VirtualKey.I, VirtualKeyModifiers.Control, ToggleDetails);
         AddAccelerator(VirtualKey.F, VirtualKeyModifiers.Control, () => SearchBox.Focus(FocusState.Keyboard));
         AddAccelerator((VirtualKey)0xBC, VirtualKeyModifiers.Control, _openSettings); // VK_OEM_COMMA
+        AddAccelerator(VirtualKey.D, VirtualKeyModifiers.Control, () => ViewModel.ToggleFavoriteCommand.Execute(null));
+        AddAccelerator(VirtualKey.N, VirtualKeyModifiers.Control, AddHost);
 
         BuildNav();
         ViewModel.PropertyChanged += (_, e) =>
@@ -109,7 +112,7 @@ internal sealed partial class MainWindow : Window
         var headerAdded = false;
         foreach (var s in ViewModel.Sources)
         {
-            if (s.Kind is not (SourceKind.All or SourceKind.Recent) && !headerAdded)
+            if (s.Kind is SourceKind.Aws or SourceKind.Ssh or SourceKind.Manual && !headerAdded)
             {
                 Nav.MenuItems.Add(new NavigationViewItemHeader { Content = Strings.Get("NavSources") });
                 headerAdded = true;
@@ -137,6 +140,8 @@ internal sealed partial class MainWindow : Window
                 Icon = new FluentIcons.WinUI.FluentIcon { Icon = Icons.For(s.Kind switch
                 {
                     SourceKind.All => IconKey.Host,
+                    SourceKind.Favorites => IconKey.Favorite,
+                    SourceKind.Group => IconKey.Group,
                     SourceKind.Recent => IconKey.Recent,
                     SourceKind.Aws => IconKey.HostEc2,
                     SourceKind.Ssh => IconKey.HostSsh,
@@ -147,11 +152,94 @@ internal sealed partial class MainWindow : Window
             // The compact pane shows icons only, so the tooltip carries the name.
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(item, label);
             ToolTipService.SetToolTip(item, label);
+            if (HostFilters.GroupId(s.Key) is { } gid) item.ContextFlyout = GroupMenu(gid, title);
             if (s.Key == ViewModel.SourceKey) selected = item;
             Nav.MenuItems.Add(item);
         }
         if (TunnelsView.Visibility != Visibility.Visible) Nav.SelectedItem = selected;
         _syncingNav = false;
+    }
+
+    // Group sidebar items: right-click, Shift+F10 or the Menu key.
+    private MenuFlyout GroupMenu(string id, string name)
+    {
+        var menu = new MenuFlyout();
+        menu.Items.Add(MenuItem("GroupRenameMenu", Icon.Rename, async () =>
+        {
+            if (await Dialogs.GroupName(Content.XamlRoot, Strings.Get("GroupRenameTitle"), name) is { } n) ViewModel.RenameGroup(id, n);
+        }));
+        menu.Items.Add(MenuItem("GroupDeleteMenu", Icon.Delete, async () =>
+        {
+            if (await Dialogs.Confirm(Content.XamlRoot, string.Format(Strings.Get("GroupDeleteTitleFormat"), name),
+                    Strings.Get("GroupDeleteText"), Strings.Get("GroupDeleteButton")))
+                ViewModel.DeleteGroup(id);
+        }));
+        return menu;
+    }
+
+    private static MenuFlyoutItem MenuItem(string key, Icon icon, Func<Task> action, string? text = null)
+    {
+        var item = new MenuFlyoutItem { Text = text ?? Strings.Get(key), Icon = new FluentIcons.WinUI.FluentIcon { Icon = icon } };
+        item.Click += async (_, _) => await action();
+        return item;
+    }
+
+    private async void AddHost()
+    {
+        if (Content.XamlRoot is { } root) await Dialogs.ManualHost(root, ViewModel, null);
+    }
+
+    private void OnAddHostClick(object sender, RoutedEventArgs e) => AddHost();
+
+    private void OnMoreClick(object sender, RoutedEventArgs e) => ShowHostMenu((FrameworkElement)sender);
+
+    /// Host actions menu: power (hidden in read-only mode), AWS console, groups, edit/delete for manual hosts.
+    private void ShowHostMenu(FrameworkElement anchor)
+    {
+        if (ViewModel.SelectedHost is not { } row || ViewModel.Detail is not { } detail) return;
+        var root = Content.XamlRoot;
+        var menu = new MenuFlyout();
+        foreach (var action in detail.PowerActions)
+        {
+            var a = action;
+            menu.Items.Add(MenuItem($"Power{a}Menu", a switch
+            {
+                PowerAction.Start => Icon.Play,
+                PowerAction.Stop => Icon.Stop,
+                _ => Icon.ArrowClockwise,
+            }, () => Dialogs.Power(root, ViewModel, row, a)));
+        }
+        if (detail.IsEc2 && ViewModel.ConsoleUrl(row) is { } url)
+            menu.Items.Add(MenuItem("OpenConsoleMenu", Icons.For(IconKey.Console), () => Dialogs.OpenUrl(url)));
+        if (menu.Items.Count > 0) menu.Items.Add(new MenuFlyoutSeparator());
+
+        var groups = new MenuFlyoutSubItem { Text = Strings.Get("AddToGroupMenu"), Icon = new FluentIcons.WinUI.FluentIcon { Icon = Icons.For(IconKey.Group) } };
+        foreach (var g in ViewModel.Groups().OrderBy(g => g.Name, StringComparer.OrdinalIgnoreCase))
+        {
+            var member = g.HostIds.Contains(row.Host.Id);
+            var item = new ToggleMenuFlyoutItem { Text = g.Name, IsChecked = member };
+            item.Click += (_, _) => ViewModel.SetGroupMember(row, g.Id, !member);
+            groups.Items.Add(item);
+        }
+        if (groups.Items.Count > 0) groups.Items.Add(new MenuFlyoutSeparator());
+        groups.Items.Add(MenuItem("NewGroupMenu", Icon.FolderAdd, async () =>
+        {
+            if (await Dialogs.GroupName(root, Strings.Get("GroupNewTitle")) is { } n) ViewModel.SetGroupMember(row, null, true, n);
+        }));
+        menu.Items.Add(groups);
+
+        if (ViewModel.ManualHost(row) is { } manual)
+        {
+            menu.Items.Add(new MenuFlyoutSeparator());
+            menu.Items.Add(MenuItem("ManualEditMenu", Icon.Edit, () => Dialogs.ManualHost(root, ViewModel, manual)));
+            menu.Items.Add(MenuItem("ManualDeleteMenu", Icon.Delete, async () =>
+            {
+                if (await Dialogs.Confirm(root, string.Format(Strings.Get("ManualDeleteTitleFormat"), row.Name),
+                        Strings.Get("ManualDeleteText"), Strings.Get("ManualDeleteButton")))
+                    ViewModel.DeleteManualHost(row);
+            }));
+        }
+        menu.ShowAt(anchor, new FlyoutShowOptions { Placement = FlyoutPlacementMode.BottomEdgeAlignedLeft });
     }
 
     private void OnNavSelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
@@ -190,6 +278,11 @@ internal sealed partial class MainWindow : Window
             // In the search box, Ctrl+C copies the host command only when no text is selected.
             case VirtualKey.C when ctrl && (!inSearch || HostSearchView.SelectionEmpty(SearchBox)):
                 ViewModel.CopyCommandCommand.Execute(null);
+                break;
+            // Shift+F10 / Menu key: host actions, anchored like Connect with.
+            case VirtualKey.Application:
+            case VirtualKey.F10 when HostSearchView.IsShiftDown():
+                ShowHostMenu(ViewModel.IsDetailOpen ? MoreButton : SearchBox);
                 break;
             case VirtualKey.Escape when inSearch && ViewModel.Query.Length > 0:
                 ViewModel.Query = "";

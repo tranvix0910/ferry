@@ -571,4 +571,248 @@
   <data name="NotifySignIn" xml:space="preserve">
     <value>Sign in</value>
   </data>
+  <!-- v0.3: favorites, groups, manual hosts, power, console, SSO device code, export/import. -->
+  <data name="AddHostButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Add host (Ctrl+N)</value>
+  </data>
+  <data name="AddHostButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Add host (Ctrl+N)</value>
+  </data>
+  <data name="MoreButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>More actions (Shift+F10)</value>
+  </data>
+  <data name="MoreButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>More actions (Shift+F10)</value>
+  </data>
+  <data name="FavoriteLabel" xml:space="preserve">
+    <value>Add to favorites (Ctrl+D)</value>
+  </data>
+  <data name="UnfavoriteLabel" xml:space="preserve">
+    <value>Remove from favorites (Ctrl+D)</value>
+  </data>
+  <data name="FavoriteAccessible" xml:space="preserve">
+    <value>favorite</value>
+  </data>
+  <data name="GroupFavorites" xml:space="preserve">
+    <value>Favorites</value>
+  </data>
+  <data name="HostKindManual" xml:space="preserve">
+    <value>Manual host</value>
+  </data>
+  <data name="DefaultMethodSshOverSsm" xml:space="preserve">
+    <value>Default: SSH over Session Manager</value>
+  </data>
+  <data name="ConnectWithSshOverSsm" xml:space="preserve">
+    <value>Connect with SSH over Session Manager</value>
+  </data>
+  <data name="AddToGroupMenu" xml:space="preserve">
+    <value>Add to group</value>
+  </data>
+  <data name="NewGroupMenu" xml:space="preserve">
+    <value>New group…</value>
+  </data>
+  <data name="GroupNewTitle" xml:space="preserve">
+    <value>New group</value>
+  </data>
+  <data name="GroupRenameTitle" xml:space="preserve">
+    <value>Rename group</value>
+  </data>
+  <data name="GroupRenameMenu" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="GroupDeleteMenu" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="GroupNameHeader" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="GroupSaveButton" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="GroupDeleteTitleFormat" xml:space="preserve">
+    <value>Delete {0}?</value>
+  </data>
+  <data name="GroupDeleteText" xml:space="preserve">
+    <value>The hosts stay; only the group is removed.</value>
+  </data>
+  <data name="GroupDeleteButton" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="ManualNewTitle" xml:space="preserve">
+    <value>Add host</value>
+  </data>
+  <data name="ManualEditTitle" xml:space="preserve">
+    <value>Edit host</value>
+  </data>
+  <data name="ManualSaveButton" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="ManualEditMenu" xml:space="preserve">
+    <value>Edit host</value>
+  </data>
+  <data name="ManualDeleteMenu" xml:space="preserve">
+    <value>Delete host</value>
+  </data>
+  <data name="ManualDeleteTitleFormat" xml:space="preserve">
+    <value>Delete {0}?</value>
+  </data>
+  <data name="ManualDeleteText" xml:space="preserve">
+    <value>Ferry forgets this host. Your SSH keys and config are not touched.</value>
+  </data>
+  <data name="ManualDeleteButton" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="ManualNameBox.Header" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="ManualNameBox.PlaceholderText" xml:space="preserve">
+    <value>lab-box</value>
+  </data>
+  <data name="ManualHostnameBox.Header" xml:space="preserve">
+    <value>Host name or IP address</value>
+  </data>
+  <data name="ManualHostnameBox.PlaceholderText" xml:space="preserve">
+    <value>10.0.0.9</value>
+  </data>
+  <data name="ManualPortBox.Header" xml:space="preserve">
+    <value>Port</value>
+  </data>
+  <data name="ManualPortBox.PlaceholderText" xml:space="preserve">
+    <value>22</value>
+  </data>
+  <data name="ManualUserBox.Header" xml:space="preserve">
+    <value>User (optional)</value>
+  </data>
+  <data name="ManualUserBox.PlaceholderText" xml:space="preserve">
+    <value>ec2-user</value>
+  </data>
+  <data name="ManualIdentityBox.Header" xml:space="preserve">
+    <value>Private key file (optional)</value>
+  </data>
+  <data name="ManualIdentityBox.PlaceholderText" xml:space="preserve">
+    <value>C:\Users\you\.ssh\id_ed25519</value>
+  </data>
+  <data name="ManualNameRequired" xml:space="preserve">
+    <value>Enter a name.</value>
+  </data>
+  <data name="ManualHostnameInvalid" xml:space="preserve">
+    <value>Enter a host name or IP address without spaces.</value>
+  </data>
+  <data name="ManualUserInvalid" xml:space="preserve">
+    <value>The user can't start with a dash or contain spaces.</value>
+  </data>
+  <data name="ManualPortInvalid" xml:space="preserve">
+    <value>Enter a port from 1 to 65535.</value>
+  </data>
+  <data name="ManualIdentityInvalid" xml:space="preserve">
+    <value>Enter the full path to the key file.</value>
+  </data>
+  <data name="ManualSaveInvalidFormat" xml:space="preserve">
+    <value>Ferry can't save this host: check the {0}.</value>
+  </data>
+  <data name="PowerStart" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="PowerStop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="PowerReboot" xml:space="preserve">
+    <value>Reboot</value>
+  </data>
+  <data name="PowerStartMenu" xml:space="preserve">
+    <value>Start instance…</value>
+  </data>
+  <data name="PowerStopMenu" xml:space="preserve">
+    <value>Stop instance…</value>
+  </data>
+  <data name="PowerRebootMenu" xml:space="preserve">
+    <value>Reboot instance…</value>
+  </data>
+  <data name="PowerTitleFormat" xml:space="preserve">
+    <value>{0} {1}?</value>
+  </data>
+  <data name="FieldName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="PowerProductionText" xml:space="preserve">
+    <value>This instance is tagged as production.</value>
+  </data>
+  <data name="PowerTypeNameFormat" xml:space="preserve">
+    <value>Type {0} to confirm</value>
+  </data>
+  <data name="PowerRefusedText" xml:space="preserve">
+    <value>Ferry didn't run the action. The confirmation expired, or read-only mode is on. Try again.</value>
+  </data>
+  <data name="PowerFailedFormat" xml:space="preserve">
+    <value>The power action on {0} failed. Check your AWS permissions.</value>
+  </data>
+  <data name="OpenConsoleMenu" xml:space="preserve">
+    <value>Open in AWS console</value>
+  </data>
+  <data name="DeviceCodeTitle" xml:space="preserve">
+    <value>Sign in to AWS</value>
+  </data>
+  <data name="DeviceCodeTextFormat" xml:space="preserve">
+    <value>Your browser opened the AWS sign-in page for {0}. Check that it shows this code:</value>
+  </data>
+  <data name="DeviceCodeAccessibleFormat" xml:space="preserve">
+    <value>Sign-in code: {0}</value>
+  </data>
+  <data name="DeviceCodeCopyButton" xml:space="preserve">
+    <value>Copy code</value>
+  </data>
+  <data name="DeviceCodeOpenButton" xml:space="preserve">
+    <value>Open browser</value>
+  </data>
+  <data name="DeviceCodeHideButton" xml:space="preserve">
+    <value>Hide</value>
+  </data>
+  <data name="ReadOnlyTitle.Text" xml:space="preserve">
+    <value>Read-only mode</value>
+  </data>
+  <data name="ReadOnlyDescription.Text" xml:space="preserve">
+    <value>Hide start, stop and reboot. Ferry then only connects and never changes instances.</value>
+  </data>
+  <data name="ReadOnlyToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Read-only mode</value>
+  </data>
+  <data name="ExportTitle.Text" xml:space="preserve">
+    <value>Export and import</value>
+  </data>
+  <data name="ExportDescription.Text" xml:space="preserve">
+    <value>Tunnels, favorites, groups, manual hosts and settings as a JSON file. Credentials are never included.</value>
+  </data>
+  <data name="ExportButton.Content" xml:space="preserve">
+    <value>Export…</value>
+  </data>
+  <data name="ImportButton.Content" xml:space="preserve">
+    <value>Import…</value>
+  </data>
+  <data name="ExportFileType" xml:space="preserve">
+    <value>Ferry configuration</value>
+  </data>
+  <data name="ExportErrorText" xml:space="preserve">
+    <value>Ferry couldn't export the configuration.</value>
+  </data>
+  <data name="ImportErrorText" xml:space="preserve">
+    <value>Ferry couldn't read that file.</value>
+  </data>
+  <data name="ImportInvalidText" xml:space="preserve">
+    <value>That file isn't a Ferry export, or it's from a newer version. Nothing was changed.</value>
+  </data>
+  <data name="ImportDoneText" xml:space="preserve">
+    <value>Configuration imported.</value>
+  </data>
+  <data name="ImportTitle" xml:space="preserve">
+    <value>Import configuration</value>
+  </data>
+  <data name="ImportText" xml:space="preserve">
+    <value>Merge adds the file's items to what you have. Replace makes this install match the file and stops running tunnels.</value>
+  </data>
+  <data name="ImportMergeButton" xml:space="preserve">
+    <value>Merge</value>
+  </data>
+  <data name="ImportReplaceButton" xml:space="preserve">
+    <value>Replace</value>
+  </data>
 </root>

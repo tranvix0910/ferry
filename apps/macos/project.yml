@@ -9,6 +9,9 @@ packages:
   KeyboardShortcuts:
     url: https://github.com/sindresorhus/KeyboardShortcuts
     exactVersion: 3.1.0
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    exactVersion: 2.11.0
 settings:
   base:
     SWIFT_VERSION: "6.0"
@@ -27,6 +30,7 @@ targets:
     dependencies:
       - target: RustCore
       - package: KeyboardShortcuts
+      - package: Sparkle
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.tranvix0910.ferry
@@ -40,6 +44,10 @@ targets:
         MARKETING_VERSION: "0.0.1"
         CURRENT_PROJECT_VERSION: "1"
         GENERATE_INFOPLIST_FILE: YES
+        # Sparkle keys (SUFeedURL, SUPublicEDKey) merged into the generated plist.
+        INFOPLIST_FILE: Info.plist
+        # Sparkle EdDSA public key; empty in dev builds (updater stays off). scripts/release/build-macos.sh sets it.
+        SPARKLE_PUBLIC_ED_KEY: ""
         INFOPLIST_KEY_LSUIElement: YES
         INFOPLIST_KEY_CFBundleDisplayName: Ferry
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.developer-tools

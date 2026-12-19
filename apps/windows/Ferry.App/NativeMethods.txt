@@ -6,3 +6,4 @@ DefSubclassProc
 GetForegroundWindow
 GetDpiForWindow
 WM_HOTKEY
+GetSystemMetrics

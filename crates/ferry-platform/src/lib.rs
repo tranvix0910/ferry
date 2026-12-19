@@ -172,8 +172,16 @@ fn connect_argv(args: &[String]) -> io::Result<(&Path, &str, &[String])> {
     let bad = |m: &str| io::Error::new(io::ErrorKind::InvalidInput, m.to_owned());
     let (ferry, verb, id) = match args {
         [ferry, verb, id] => (ferry, verb, id),
-        [ferry, verb, id, flag, m] if flag == "--method" && (m == "ssm" || m == "ssh") => (ferry, verb, id),
-        _ => return Err(bad("expected [ferry, connect, host id] [--method ssm|ssh]")),
+        [ferry, verb, id, flag, m]
+            if flag == "--method" && ["ssm", "ssh", "ssh-over-ssm"].contains(&m.as_str()) =>
+        {
+            (ferry, verb, id)
+        }
+        _ => {
+            return Err(bad(
+                "expected [ferry, connect, host id] [--method ssm|ssh|ssh-over-ssm]",
+            ));
+        }
     };
     let ferry = Path::new(ferry);
     if !ferry.is_absolute() || ferry.to_string_lossy().chars().any(char::is_control) {
@@ -184,6 +192,38 @@ fn connect_argv(args: &[String]) -> io::Result<(&Path, &str, &[String])> {
     }
     let id = ferry_core::validate::host_id(id).map_err(|e| bad(&e.to_string()))?;
     Ok((ferry, id, &args[1..]))
+}
+
+/// Opens an `https://` URL in the default browser: `/usr/bin/open` on macOS, the URL protocol handler on Windows.
+pub fn open_url(url: &str) -> io::Result<()> {
+    check_url(url)?;
+    #[cfg(windows)]
+    let status = {
+        let root = std::env::var_os("SystemRoot").unwrap_or_else(|| r"C:\Windows".into());
+        Command::new(Path::new(&root).join(r"System32\rundll32.exe"))
+            .args(["url.dll,FileProtocolHandler", url])
+            .status()?
+    };
+    #[cfg(not(windows))]
+    let status = Command::new("/usr/bin/open").arg(url).status()?;
+    if status.success() {
+        Ok(())
+    } else {
+        Err(io::Error::other(format!("opening the browser failed: {status}")))
+    }
+}
+
+/// `https://` only, no whitespace or control chars (it reaches argv).
+fn check_url(url: &str) -> io::Result<()> {
+    let ok = url.starts_with("https://") && !url.chars().any(|c| c.is_control() || c.is_whitespace());
+    if ok {
+        Ok(())
+    } else {
+        Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "expected an https URL",
+        ))
+    }
 }
 
 pub mod tunnel;
@@ -207,6 +247,20 @@ mod tests {
     }
 
     #[test]
+    fn url_checks() {
+        assert!(check_url("https://device.sso.us-east-1.amazonaws.com/?user_code=AB-CD").is_ok());
+        for bad in [
+            "http://x",
+            "file:///etc/passwd",
+            "https://x y",
+            "https://x\n",
+            "-a https://x",
+        ] {
+            assert!(check_url(bad).is_err(), "{bad:?}");
+        }
+    }
+
+    #[test]
     fn connect_argv_checks() {
         // "/x" is not absolute on Windows.
         let abs = if cfg!(windows) {
@@ -218,6 +272,7 @@ mod tests {
         assert!(connect_argv(&ok).is_ok());
         let ok = s(&[abs, "connect", "ssh:prod", "--method", "ssm"]);
         assert_eq!(connect_argv(&ok).unwrap().2, &ok[1..]);
+        assert!(connect_argv(&s(&[abs, "connect", "ssh:prod", "--method", "ssh-over-ssm"])).is_ok());
         for bad in [
             s(&["ferry", "connect", "ssh:prod"]),
             s(&["/x/ferry", "tunnel", "ssh:prod"]),

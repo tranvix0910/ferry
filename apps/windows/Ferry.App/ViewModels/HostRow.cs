@@ -16,9 +16,12 @@ internal sealed class HeaderRow(string title, Icon icon) : FlyoutRow
     public Icon Icon { get; } = icon;
 }
 
-internal sealed class HostRow(HostSummary host) : FlyoutRow
+internal sealed class HostRow(HostSummary host, bool isFavorite = false) : FlyoutRow
 {
     public HostSummary Host { get; } = host;
+    public bool IsFavorite { get; } = isFavorite;
+    // Star shown next to the name; the accessible name says "favorite" too, so it is never icon alone.
+    public Visibility FavoriteVisibility => IsFavorite ? Visibility.Visible : Visibility.Collapsed;
     public string Name => Host.Name;
     public Icon Icon => Icons.For(Host.Kind switch
     {
@@ -30,7 +33,12 @@ internal sealed class HostRow(HostSummary host) : FlyoutRow
     /// "prod · eu-west-1 · 10.0.1.5" for EC2, the address for SSH.
     public string Detail => string.Join(" · ", new[] { Host.Profile, Host.Region, Host.Address }.Where(s => !string.IsNullOrEmpty(s)));
 
-    public string KindName => Strings.Get(Host.Kind == HostKind.Ec2 ? "HostKindEc2" : "HostKindSsh");
+    public string KindName => Strings.Get(Host.Kind switch
+    {
+        HostKind.Ec2 => "HostKindEc2",
+        HostKind.Ssh => "HostKindSsh",
+        _ => "HostKindManual",
+    });
 
     // SSM pill: EC2 only. Icon plus text so status is never color alone (icon-map rules).
     public Visibility SsmVisibility => Host.Kind == HostKind.Ec2 ? Visibility.Visible : Visibility.Collapsed;
@@ -70,5 +78,8 @@ internal sealed class HostRow(HostSummary host) : FlyoutRow
     };
 
     /// Screen readers read the row as one sentence.
-    public string AccessibleName => Host.Kind == HostKind.Ec2 ? $"{Name}, {KindName}, {SsmText}" : $"{Name}, {KindName}";
+    public string AccessibleName => string.Join(", ", new[]
+    {
+        Name, IsFavorite ? Strings.Get("FavoriteAccessible") : null, KindName, Host.Kind == HostKind.Ec2 ? SsmText : null,
+    }.Where(s => s is not null));
 }

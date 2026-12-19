@@ -34,6 +34,25 @@ public class HostGroupsTests
     }
 
     [Fact]
+    public void FavoritesThenRecentThenUserGroupsShowEachHostOnce()
+    {
+        var a = Host("ssh:a", HostKind.Ssh);
+        var b = Host("ssh:b", HostKind.Ssh);
+        var c = Host("aws:1:r:i-1", HostKind.Ec2);
+        var d = Host("manual:d", HostKind.Manual);
+        var groups = HostGroups.Build([b, a], [a, b, c, d], new HashSet<string> { "ssh:a" },
+            [new Group("g2", "zeta", ["manual:d"]), new Group("g1", "Alpha", ["ssh:b", "aws:1:r:i-1", "gone"])]);
+
+        Assert.Equal([HostGroupKind.Favorites, HostGroupKind.Recent, HostGroupKind.Group, HostGroupKind.Group],
+            groups.Select(g => g.Kind));
+        Assert.Equal(["ssh:a"], groups[0].Hosts.Select(h => h.Id));
+        Assert.Equal(["ssh:b"], groups[1].Hosts.Select(h => h.Id));
+        Assert.Equal("Alpha", groups[2].Name);
+        Assert.Equal(["aws:1:r:i-1"], groups[2].Hosts.Select(h => h.Id));
+        Assert.Equal("zeta", groups[3].Name);
+    }
+
+    [Fact]
     public void EmptyInputGivesNoGroups() => Assert.Empty(HostGroups.Build([], []));
 
     [Theory]

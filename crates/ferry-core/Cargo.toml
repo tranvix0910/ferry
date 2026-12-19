@@ -18,6 +18,9 @@ aws-credential-types = "1"
 aws-sdk-ec2 = "1.291"
 aws-sdk-ssm = "1.143"
 aws-sdk-sts = "1.134"
+aws-sdk-ssooidc = "1.128"
+sha1 = "0.10"
+hex = "0.4"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time"] }
 rusqlite = { version = "0.44", features = ["bundled"] }
 nucleo-matcher = "0.3"
@@ -29,6 +32,7 @@ aws-smithy-mocks = "0.3"
 aws-sdk-ec2 = { version = "1.291", features = ["test-util"] }
 aws-sdk-ssm = { version = "1.143", features = ["test-util"] }
 aws-sdk-sts = { version = "1.134", features = ["test-util"] }
+aws-sdk-ssooidc = { version = "1.128", features = ["test-util"] }
 aws-smithy-runtime-api = "1"
 aws-smithy-types = "1"
 criterion = "0.8"

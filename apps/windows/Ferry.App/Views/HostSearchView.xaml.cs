@@ -12,7 +12,8 @@ using Windows.UI.Core;
 namespace Ferry.App;
 
 /// Keyboard-first host search. Focus stays in the search box; it drives the list.
-/// Keys: Up/Down select, Enter connects, Ctrl+Enter picks the method, Ctrl+C copies the command, Esc dismisses.
+/// Keys: Up/Down select, Enter connects, Ctrl+Enter picks the method, Ctrl+C copies the command, Ctrl+D stars the host,
+/// Esc dismisses.
 internal sealed partial class HostSearchView : UserControl
 {
     public FlyoutViewModel ViewModel { get; }
@@ -61,6 +62,9 @@ internal sealed partial class HostSearchView : UserControl
             case VirtualKey.C when ctrl && SelectionEmpty(SearchBox):
                 ViewModel.CopyCommandCommand.Execute(null);
                 break;
+            case VirtualKey.D when ctrl:
+                ViewModel.ToggleFavoriteCommand.Execute(null);
+                break;
             case VirtualKey.Escape:
                 _dismiss();
                 break;
@@ -72,6 +76,9 @@ internal sealed partial class HostSearchView : UserControl
 
     public static bool IsCtrlDown() =>
         InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Control).HasFlag(CoreVirtualKeyStates.Down);
+
+    public static bool IsShiftDown() =>
+        InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Shift).HasFlag(CoreVirtualKeyStates.Down);
 
     /// True when the text box inside `parent` (an AutoSuggestBox) has no selected text.
     public static bool SelectionEmpty(DependencyObject parent) => FindTextBox(parent) is not { } box || box.SelectionLength == 0;
@@ -123,7 +130,12 @@ internal sealed partial class HostSearchView : UserControl
             var m = method;
             var item = new MenuFlyoutItem
             {
-                Text = Strings.Get(m == ConnectMethod.SsmShell ? "ConnectWithSsm" : "ConnectWithSsh"),
+                Text = Strings.Get(m switch
+                {
+                    ConnectMethod.SsmShell => "ConnectWithSsm",
+                    ConnectMethod.SshOverSsm => "ConnectWithSshOverSsm",
+                    _ => "ConnectWithSsh",
+                }),
                 Icon = new FluentIcons.WinUI.FluentIcon
                 {
                     Icon = m == ConnectMethod.SsmShell ? FluentIcons.Common.Icon.Cloud : FluentIcons.Common.Icon.WindowConsole,

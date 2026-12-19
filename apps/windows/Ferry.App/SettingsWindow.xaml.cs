@@ -5,6 +5,8 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Input;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Windows.Storage;
+using Windows.Storage.Pickers;
 using Windows.System;
 using Windows.UI.Core;
 
@@ -22,6 +24,7 @@ internal sealed partial class SettingsWindow : Window
         Title = Strings.Get("SettingsWindowTitle");
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
+        AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "ferry.ico"));
         AppWindow.Resize(new Windows.Graphics.SizeInt32(860, 600));
 
         foreach (var t in ViewModel.Terminals) TerminalBox.Items.Add(Strings.Get($"Terminal{t}"));
@@ -103,4 +106,59 @@ internal sealed partial class SettingsWindow : Window
     private void OnHotkeyResetClick(object sender, RoutedEventArgs e) => ViewModel.ResetHotkey();
 
     private void OnErrorClosed(InfoBar sender, InfoBarClosedEventArgs args) => ViewModel.Error = null;
+
+    private void OnNoticeClosed(InfoBar sender, InfoBarClosedEventArgs args) => ViewModel.Notice = null;
+
+    // Unpackaged app: pickers need the owner window handle (InitializeWithWindow).
+    private T Owned<T>(T picker)
+    {
+        WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(this));
+        return picker;
+    }
+
+    private async void OnExportClick(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel.Export() is not { } json) return;
+        var picker = Owned(new FileSavePicker { SuggestedFileName = "ferry-config", SuggestedStartLocation = PickerLocationId.DocumentsLibrary });
+        picker.FileTypeChoices.Add(Strings.Get("ExportFileType"), [".json"]);
+        if (await picker.PickSaveFileAsync() is not { } file) return;
+        try
+        {
+            await FileIO.WriteTextAsync(file, json);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            ViewModel.Error = Strings.Get("ExportErrorText");
+        }
+    }
+
+    private async void OnImportClick(object sender, RoutedEventArgs e)
+    {
+        var picker = Owned(new FileOpenPicker { SuggestedStartLocation = PickerLocationId.DocumentsLibrary });
+        picker.FileTypeFilter.Add(".json");
+        if (await picker.PickSingleFileAsync() is not { } file) return;
+        string json;
+        try
+        {
+            json = await FileIO.ReadTextAsync(file);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentOutOfRangeException)
+        {
+            ViewModel.Error = Strings.Get("ImportErrorText");
+            return;
+        }
+        // Merge keeps what is here and adds the file's items; replace makes this install match the file.
+        var dialog = new ContentDialog
+        {
+            XamlRoot = Content.XamlRoot,
+            Title = Strings.Get("ImportTitle"),
+            Content = new TextBlock { Text = Strings.Get("ImportText"), TextWrapping = TextWrapping.Wrap },
+            PrimaryButtonText = Strings.Get("ImportMergeButton"),
+            SecondaryButtonText = Strings.Get("ImportReplaceButton"),
+            CloseButtonText = Strings.Get("CancelButton"),
+            DefaultButton = ContentDialogButton.Primary,
+        };
+        var result = await dialog.ShowAsync();
+        if (result != ContentDialogResult.None) await ViewModel.Import(json, merge: result == ContentDialogResult.Primary);
+    }
 }

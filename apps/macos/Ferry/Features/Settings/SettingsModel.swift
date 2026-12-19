@@ -48,6 +48,9 @@ final class SettingsModel {
         ToolPath(id: "AwsCli", title: "aws", override: ""),
     ]
     private(set) var dataDir = ""
+    /// Result of the last export or import, shown under the buttons.
+    private(set) var transferNotice: String?
+    private(set) var transferFailed = false
 
     init(panel: PanelModel, bridge: CoreBridge? = .shared) {
         self.panel = panel
@@ -61,6 +64,7 @@ final class SettingsModel {
         terminal = await bridge.setting(SettingKey.terminal) ?? "TerminalApp"
         resolveOnDemand = await bridge.setting(SettingKey.resolveOnDemand) == "true"
         logLevel = await bridge.setting(SettingKey.logLevel) ?? "info"
+        panel.readOnly = await bridge.setting(SettingKey.readOnly) == "true"
         for i in tools.indices {
             tools[i].override = await bridge.setting(SettingKey.path(tools[i].title)) ?? ""
         }
@@ -164,6 +168,46 @@ final class SettingsModel {
     func setLogLevel(_ level: String) {
         logLevel = level
         save(SettingKey.logLevel, level)
+    }
+
+    func setReadOnly(_ on: Bool) {
+        panel.readOnly = on
+        save(SettingKey.readOnly, on ? "true" : "false")
+    }
+
+    // MARK: Export and import
+
+    /// Writes presets, favorites, groups, manual hosts and settings (never credentials) to `url`.
+    func export(to url: URL) async {
+        guard let bridge else { return }
+        do {
+            try Data(try await bridge.exportConfig().utf8).write(to: url, options: .atomic)
+            report(String(localized: "Exported to \(url.lastPathComponent)."), failed: false)
+        } catch {
+            report(errorMessage(error), failed: true)
+        }
+    }
+
+    /// `merge: false` replaces the library; running tunnels stop first, as the core asks.
+    func importConfig(from url: URL, merge: Bool) async {
+        guard let bridge else { return }
+        do {
+            let json = try String(contentsOf: url, encoding: .utf8)
+            if !merge {
+                for t in panel.tunnels.tunnels where t.status.isRunning { try? await bridge.stopTunnel(t.preset.id) }
+            }
+            try await bridge.importConfig(json, merge: merge)
+            await panel.tunnels.load()
+            await load()
+            report(String(localized: "Imported \(url.lastPathComponent)."), failed: false)
+        } catch {
+            report(errorMessage(error), failed: true)
+        }
+    }
+
+    private func report(_ message: String, failed: Bool) {
+        transferNotice = message
+        transferFailed = failed
     }
 
     // MARK: Private

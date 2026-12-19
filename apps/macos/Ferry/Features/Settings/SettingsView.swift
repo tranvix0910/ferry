@@ -1,5 +1,6 @@
 import KeyboardShortcuts
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Settings window: macOS tabbed style (PLAN §5.1).
 struct SettingsView: View {
@@ -24,7 +25,7 @@ struct GeneralSettings: View {
     var body: some View {
         Form {
             Section {
-                Toggle("Launch at Login", isOn: Binding(get: { model.launchAtLogin }, set: model.setLaunchAtLogin))
+                Toggle("Launch at Login", isOn: Binding(get: { model.launchAtLogin }, set: { model.setLaunchAtLogin($0) }))
                 if let error = model.launchError {
                     Label(error, systemImage: IconKey.warning.symbol())
                         .font(.caption)
@@ -39,7 +40,7 @@ struct GeneralSettings: View {
                     .foregroundStyle(.secondary)
             }
             Section {
-                Picker("Default Terminal", selection: Binding(get: { model.terminal }, set: model.setTerminal)) {
+                Picker("Default Terminal", selection: Binding(get: { model.terminal }, set: { model.setTerminal($0) })) {
                     Label("Terminal", systemImage: IconKey.terminal.symbol()).tag("TerminalApp")
                 }
             } footer: {
@@ -166,7 +167,7 @@ struct SshSettings: View {
                 LabeledContent("Config File") {
                     Text(model.sshConfigPath).font(.body.monospaced()).textSelection(.enabled)
                 }
-                Toggle(isOn: Binding(get: { model.resolveOnDemand }, set: model.setResolveOnDemand)) {
+                Toggle(isOn: Binding(get: { model.resolveOnDemand }, set: { model.setResolveOnDemand($0) })) {
                     Text("Resolve Hosts on Demand")
                     Text("Skips `ssh -G` for every host during scans. Turn on if your config uses `Match exec`, which runs a command on each resolve.")
                 }
@@ -203,12 +204,64 @@ struct AdvancedSettings: View {
                         .disabled(model.dataDir.isEmpty)
                     }
                 }
-                Picker("Log Level", selection: Binding(get: { model.logLevel }, set: model.setLogLevel)) {
+                Picker("Log Level", selection: Binding(get: { model.logLevel }, set: { model.setLogLevel($0) })) {
                     ForEach(SettingsModel.logLevels, id: \.self) { Text($0.capitalized).tag($0) }
                 }
             }
+            Section {
+                Toggle(isOn: Binding(get: { model.panel.readOnly }, set: { model.setReadOnly($0) })) {
+                    Text("Read-Only Mode")
+                    Text("Hides Start, Stop and Reboot. Ferry refuses power actions while this is on.")
+                }
+            }
+            Section {
+                HStack {
+                    Button("Export Settings…") { exportSettings() }
+                    Button("Import Settings…") { importSettings() }
+                }
+                if let notice = model.transferNotice {
+                    Label(notice, systemImage: model.transferFailed ? IconKey.error.symbol() : "checkmark.circle")
+                        .font(.caption)
+                        .foregroundStyle(model.transferFailed ? .red : .secondary)
+                        .symbolRenderingMode(.hierarchical)
+                }
+            } header: {
+                Text("Backup")
+            } footer: {
+                Text("Includes tunnels, favorites, groups, manual hosts and settings. Never credentials or tokens.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
         }
         .formStyle(.grouped)
+    }
+
+    private func exportSettings() {
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = [.json]
+        panel.nameFieldStringValue = "Ferry Settings.json"
+        panel.canCreateDirectories = true
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        Task { await model.export(to: url) }
+    }
+
+    private func importSettings() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.json]
+        panel.allowsMultipleSelection = false
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        let alert = NSAlert()
+        alert.messageText = String(localized: "Import \(url.lastPathComponent)?")
+        alert.informativeText = String(localized: "Merge adds to what you have. Replace removes your tunnels, favorites, groups and manual hosts first and stops running tunnels.")
+        alert.addButton(withTitle: String(localized: "Merge"))
+        let replace = alert.addButton(withTitle: String(localized: "Replace"))
+        replace.hasDestructiveAction = true
+        alert.addButton(withTitle: String(localized: "Cancel"))
+        switch alert.runModal() {
+        case .alertFirstButtonReturn: Task { await model.importConfig(from: url, merge: true) }
+        case .alertSecondButtonReturn: Task { await model.importConfig(from: url, merge: false) }
+        default: break
+        }
     }
 }
 
@@ -233,7 +286,9 @@ private struct ToolPathRow: View {
             }
             .font(.callout)
             .symbolRenderingMode(.hierarchical)
-            TextField("Override Path", text: $tool.override, prompt: Text(tool.detected ?? "/path/to/\(tool.title)"))
+            TextField(text: $tool.override, prompt: Text(tool.detected ?? "/path/to/\(tool.title)")) {
+                Text("Override Path").font(.caption) // only the path itself is monospaced
+            }
                 .font(.caption.monospaced())
                 .onSubmit { invalid = !commit() }
                 .accessibilityLabel(Text("Override path for \(tool.title)"))
@@ -246,6 +301,7 @@ private struct ToolPathRow: View {
     }
 }
 
+#if DEBUG
 #Preview("Settings") {
     SettingsView(model: .sample())
 }
@@ -254,3 +310,4 @@ private struct ToolPathRow: View {
 #Preview("AWS") { AwsSettings(model: .sample()).frame(width: 520, height: 400) }
 #Preview("SSH") { SshSettings(model: .sample()).frame(width: 520, height: 400) }
 #Preview("Advanced") { AdvancedSettings(model: .sample()).frame(width: 520, height: 400) }
+#endif

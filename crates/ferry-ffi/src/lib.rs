@@ -54,6 +54,7 @@ pub enum ProfileKind {
 pub enum ConnectMethod {
     SsmShell,
     Ssh,
+    SshOverSsm,
 }
 
 /// Settings key for the terminal `connect` opens: a `TerminalKind` name such as `TerminalApp`.
@@ -92,6 +93,12 @@ pub enum CoreEvent {
     SsoExpiring {
         profile: String,
         minutes_left: u32,
+    },
+    /// Native SSO sign-in is waiting for the user to approve `user_code` at `verification_uri`.
+    DeviceCode {
+        profile: String,
+        user_code: String,
+        verification_uri: String,
     },
 }
 
@@ -342,7 +349,8 @@ impl Inventory {
     fn load(store: &Store) -> Result<Self, CoreError> {
         let hosts = store.load_hosts()?;
         let recent = store.recent_hosts(RECENT_LIMIT)?;
-        let index = SearchIndex::new(&hosts, &recent);
+        // Favorites first so they outrank recent hosts.
+        let index = SearchIndex::new(&hosts, &store.boosted_hosts(RECENT_LIMIT)?);
         Ok(Self { hosts, recent, index })
     }
 
@@ -360,10 +368,10 @@ impl Inventory {
             None => connect::default_method(host, &self.hosts)
                 .ok_or_else(|| FfiError::NotReachableViaSsm { id: host.id.clone() })?,
         };
-        if method == ConnectMethod::SsmShell && !matches!(host.source, HostSource::Ec2 { .. }) {
+        if method != ConnectMethod::Ssh && !matches!(host.source, HostSource::Ec2 { .. }) {
             return Err(FfiError::Invalid {
                 field: "method".into(),
-                value: "SsmShell".into(),
+                value: format!("{method:?}"),
             });
         }
         Ok(method)
@@ -608,6 +616,7 @@ impl FerryCore {
         let flag = match method {
             ConnectMethod::SsmShell => "ssm",
             ConnectMethod::Ssh => "ssh",
+            ConnectMethod::SshOverSsm => "ssh-over-ssm",
         };
         let args = [ferry.to_string_lossy().as_ref(), "connect", &id, "--method", flag].map(String::from);
         let this = self.clone();
@@ -616,7 +625,7 @@ impl FerryCore {
             .map_err(io_err)?
             .map_err(io_err)?;
         // History is best effort; a locked db must not fail a connection that already opened.
-        if lock(&self.store).record_connect(&id).is_ok() {
+        if lock(&self.store).record_connect(&id, method).is_ok() {
             let _ = self.reload();
         }
         Ok(())
@@ -628,9 +637,12 @@ impl FerryCore {
         let inv = lock(&self.inventory);
         let host = inv.host(&id)?;
         let method = inv.method(host, method)?;
+        if method == ConnectMethod::SshOverSsm {
+            return self.ssh_over_ssm_command(host);
+        }
         let (kind, name) = match method {
             ConnectMethod::SsmShell => (BinaryKind::SessionManagerPlugin, "session-manager-plugin"),
-            ConnectMethod::Ssh => (BinaryKind::Ssh, "ssh"),
+            ConnectMethod::Ssh | ConnectMethod::SshOverSsm => (BinaryKind::Ssh, "ssh"),
         };
         let program = self
             .binary(kind)
@@ -698,7 +710,10 @@ impl FerryCore {
     }
 }
 
+mod library;
+mod power;
 mod settings_ext;
+mod sso;
 mod tunnels;
 
 #[cfg(test)]

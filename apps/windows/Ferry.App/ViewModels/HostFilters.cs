@@ -4,26 +4,37 @@ using uniffi.ferry_ffi;
 
 namespace Ferry.App.ViewModels;
 
-internal enum SourceKind { All, Recent, Aws, Ssh, Manual }
+internal enum SourceKind { All, Favorites, Recent, Group, Aws, Ssh, Manual }
 
 /// One main window sidebar entry. Key stays the same across reloads, so the selection survives a refresh.
-internal sealed record SidebarSource(string Key, SourceKind Kind, string? Profile, int Count);
+/// Name is the AWS profile or the group name.
+internal sealed record SidebarSource(string Key, SourceKind Kind, string? Name, int Count);
 
 /// Main window sidebar, list filter and column values. No WinUI types: the test project links this file.
 internal static class HostFilters
 {
-    public const string AllKey = "all", RecentKey = "recent", SshKey = "ssh", ManualKey = "manual";
+    public const string AllKey = "all", FavoritesKey = "favorites", RecentKey = "recent", SshKey = "ssh", ManualKey = "manual";
+    private const string GroupPrefix = "group:";
 
     public static string AwsKey(string? profile) => $"aws:{profile}";
+    public static string GroupKey(string groupId) => GroupPrefix + groupId;
+    /// Group id of a sidebar key, or null when the key is not a group.
+    public static string? GroupId(string key) => key.StartsWith(GroupPrefix, StringComparison.Ordinal) ? key[GroupPrefix.Length..] : null;
 
-    /// All hosts, Recent, then one entry per AWS profile (by name), SSH config and manual hosts when there are any.
-    public static List<SidebarSource> Sidebar(IReadOnlyList<HostSummary> all, int recentCount)
+    /// All hosts, Favorites, Recent, one entry per group (by name), then one per AWS profile (by name), SSH config and
+    /// manual hosts when there are any. Counts only hosts the cache knows.
+    public static List<SidebarSource> Sidebar(IReadOnlyList<HostSummary> all, int recentCount,
+        ISet<string>? favorites = null, IReadOnlyList<Group>? groups = null)
     {
+        var known = all.Select(h => h.Id).ToHashSet();
         var list = new List<SidebarSource>
         {
             new(AllKey, SourceKind.All, null, all.Count),
+            new(FavoritesKey, SourceKind.Favorites, null, favorites?.Count(known.Contains) ?? 0),
             new(RecentKey, SourceKind.Recent, null, recentCount),
         };
+        list.AddRange((groups ?? []).OrderBy(g => g.Name, StringComparer.OrdinalIgnoreCase)
+            .Select(g => new SidebarSource(GroupKey(g.Id), SourceKind.Group, g.Name, g.HostIds.Count(known.Contains))));
         list.AddRange(all.Where(h => h.Kind == HostKind.Ec2)
             .GroupBy(h => h.Profile ?? "")
             .OrderBy(g => g.Key, StringComparer.OrdinalIgnoreCase)
@@ -37,7 +48,8 @@ internal static class HostFilters
 
     /// Rows for the selected sidebar entry. `ranked` (a search is typed) keeps the search order; otherwise rows are
     /// alphabetical like a table. Recent always keeps newest first.
-    public static List<HostSummary> Apply(string key, IReadOnlyList<HostSummary> hits, IReadOnlyList<HostSummary> recent, bool ranked)
+    public static List<HostSummary> Apply(string key, IReadOnlyList<HostSummary> hits, IReadOnlyList<HostSummary> recent, bool ranked,
+        ISet<string>? favorites = null, IReadOnlyList<Group>? groups = null)
     {
         if (key == RecentKey)
         {
@@ -45,7 +57,9 @@ internal static class HostFilters
             var ids = hits.Select(h => h.Id).ToHashSet();
             return [.. recent.Where(h => ids.Contains(h.Id))];
         }
-        var rows = hits.Where(h => Matches(key, h));
+        var members = key == FavoritesKey ? favorites ?? new HashSet<string>()
+            : GroupId(key) is { } gid ? groups?.FirstOrDefault(g => g.Id == gid)?.HostIds.ToHashSet() ?? [] : null;
+        var rows = hits.Where(h => members?.Contains(h.Id) ?? Matches(key, h));
         return [.. ranked ? rows : rows.OrderBy(h => h.Name, StringComparer.OrdinalIgnoreCase)];
     }
 
@@ -56,6 +70,21 @@ internal static class HostFilters
         ManualKey => h.Kind == HostKind.Manual,
         _ => h.Kind == HostKind.Ec2 && key == AwsKey(h.Profile),
     };
+
+    /// Power actions offered for a host (issue #35): EC2 only, by state, none in read-only mode or while pending.
+    public static PowerAction[] PowerActions(HostSummary h, bool readOnly) => readOnly || h.Kind != HostKind.Ec2 ? [] : h.State switch
+    {
+        HostState.Running => [PowerAction.Stop, PowerAction.Reboot],
+        HostState.Stopped => [PowerAction.Start],
+        _ => [],
+    };
+
+    /// The confirm button stays off until a production host's name is typed exactly (the core checks it again).
+    public static bool CanConfirm(PowerPlan plan, string? typed) => !plan.RequiresTypedName || typed == plan.HostName;
+
+    /// Only https links leave the app through the shell (console deep link, SSO verification page).
+    public static bool IsHttps(string? url) =>
+        Uri.TryCreate(url, UriKind.Absolute, out var u) && u.Scheme == Uri.UriSchemeHttps;
 
     /// EC2 ids end with the instance id (`aws:<account>:<region>:<instance>`); other hosts show their address.
     public static string InstanceOrHost(HostSummary h) =>

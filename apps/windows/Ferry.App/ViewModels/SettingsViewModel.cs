@@ -20,6 +20,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
         _refreshOnOpen = core.Setting(Settings.RefreshOnOpen) != "false";
         _resolveOnDemand = core.Setting(Settings.SshResolveOnDemand) == "true";
         _terminal = core.Setting(Settings.Terminal) ?? Terminals[0];
+        _readOnly = core.Setting(Settings.ReadOnly) == "true";
     }
 
     // General
@@ -170,6 +171,61 @@ internal sealed partial class SettingsViewModel : ObservableObject
             if (value is not null && SetProperty(ref _terminal, value)) Save(Settings.Terminal, value);
         }
     }
+
+    // AWS: read-only mode (issue #35). Hides power actions; the core refuses them too.
+
+    private bool _readOnly;
+    public bool ReadOnly
+    {
+        get => _readOnly;
+        set
+        {
+            if (SetProperty(ref _readOnly, value)) Save(Settings.ReadOnly, value ? "true" : "false");
+        }
+    }
+
+    // Advanced: export / import (issue #36). The core leaves credentials and secret-named settings out.
+
+    /// JSON to write to the chosen file, or null (Error says why).
+    public string? Export()
+    {
+        try
+        {
+            Error = null;
+            return _core.ExportConfig();
+        }
+        catch (FfiException)
+        {
+            Error = Strings.Get("ExportErrorText");
+            return null;
+        }
+    }
+
+    /// The core checks the whole file before changing anything. A replace stops running tunnels first (core contract).
+    public async Task<bool> Import(string json, bool merge)
+    {
+        try
+        {
+            if (!merge)
+                foreach (var t in _core.Tunnels().Where(t => TunnelInfo.IsOn(t.Status)))
+                    await _core.StopTunnel(t.Preset.Id);
+            _core.ImportConfig(json, merge);
+            _readOnly = _core.Setting(Settings.ReadOnly) == "true";
+            OnPropertyChanged(nameof(ReadOnly));
+            Error = null;
+            Notice = Strings.Get("ImportDoneText");
+            return true;
+        }
+        catch (FfiException e)
+        {
+            Error = Strings.Get(e is FfiException.Invalid ? "ImportInvalidText" : "ImportErrorText");
+            return false;
+        }
+    }
+
+    private string? _notice;
+    /// Last successful import; null hides the InfoBar.
+    public string? Notice { get => _notice; set => SetProperty(ref _notice, value); }
 
     // Advanced
 

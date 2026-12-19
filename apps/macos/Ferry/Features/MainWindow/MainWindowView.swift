@@ -17,6 +17,11 @@ struct MainWindowView: View {
         .focusedSceneValue(\.mainWindow, model)
         .task { await model.start() }
         .onChange(of: model.panel.revision) { Task { await model.reload() } }
+        .sheet(item: Bindable(model.panel).hostEditor) { ManualHostEditor(model: $0) }
+        .sheet(isPresented: Binding(get: { model.panel.powerRequest != nil },
+                                    set: { if !$0 { model.panel.powerRequest = nil } })) {
+            PowerConfirmSheet(model: model.panel)
+        }
     }
 
     @ViewBuilder private var columns: some View {
@@ -53,9 +58,12 @@ struct MainWindowView: View {
         switch model.sidebar {
         case .all: String(localized: "All Hosts")
         case .recent: String(localized: "Recent")
+        case .favorites: String(localized: "Favorites")
         case .tunnels: String(localized: "Tunnels")
+        case let .group(id): model.panel.groups.first { $0.id == id }?.name ?? String(localized: "Group")
         case let .aws(profile): profile
         case .ssh: String(localized: "SSH Config")
+        case .manual: String(localized: "Manual Hosts")
         }
     }
 }
@@ -72,7 +80,24 @@ private struct Sidebar: View {
             Section {
                 row("All Hosts", .host, .all, count: model.panel.isScanning ? nil : allCount)
                 row("Recent", .recent, .recent, count: nil)
+                row("Favorites", .favorite, .favorites, count: model.panel.favorites.count, filled: true)
                 row("Tunnels", .tunnel, .tunnels, count: model.panel.tunnels.active.count)
+            }
+            Section {
+                ForEach(model.panel.groups, id: \.id) { group in
+                    GroupSidebarRow(model: model, group: group)
+                        .tag(SidebarItem.group(id: group.id))
+                        .listRowBackground(highlight(.group(id: group.id)))
+                }
+            } header: {
+                HStack {
+                    Text("Groups")
+                    Spacer()
+                    Button("New Group", systemImage: "plus") { model.newGroup() }
+                        .labelStyle(.iconOnly)
+                        .buttonStyle(.borderless)
+                        .help("New Group")
+                }
             }
             Section("Sources") {
                 ForEach(model.sources) { source in
@@ -86,17 +111,59 @@ private struct Sidebar: View {
 
     private var allCount: Int { model.sources.reduce(0) { $0 + $1.count } }
 
-    private func row(_ title: LocalizedStringKey, _ icon: IconKey, _ item: SidebarItem, count: Int?) -> some View {
+    private func row(_ title: LocalizedStringKey, _ icon: IconKey, _ item: SidebarItem, count: Int?,
+                     filled: Bool = false) -> some View {
         Label {
             Text(title)
         } icon: {
-            Image(icon: icon).symbolRenderingMode(.hierarchical)
+            Image(icon: icon, filled: filled).symbolRenderingMode(.hierarchical)
         }
         .badge(count ?? 0)
         .tag(item)
-        .listRowBackground(snapshot && model.sidebar == item
-            ? RoundedRectangle(cornerRadius: Theme.rowRadius).fill(.quaternary).padding(.horizontal, Theme.spacing)
-            : nil)
+        .listRowBackground(highlight(item))
+    }
+
+    private func highlight(_ item: SidebarItem) -> some View {
+        SwiftUI.Group {
+            if snapshot && model.sidebar == item {
+                RoundedRectangle(cornerRadius: Theme.rowRadius).fill(.quaternary).padding(.horizontal, Theme.spacing)
+            }
+        }
+    }
+}
+
+/// A user group: drop hosts on it, rename inline, delete from the context menu.
+private struct GroupSidebarRow: View {
+    @Bindable var model: MainWindowModel
+    let group: Group
+    @FocusState private var editing: Bool
+    @State private var targeted = false
+
+    var body: some View {
+        Label {
+            if model.renamingGroup == group.id {
+                TextField("Group Name", text: $model.groupDraft)
+                    .focused($editing)
+                    .onSubmit { model.commitRename() }
+                    .onExitCommand { model.renamingGroup = nil }
+                    .onAppear { editing = true }
+            } else {
+                Text(group.name).lineLimit(1)
+            }
+        } icon: {
+            Image(icon: .group, filled: targeted).symbolRenderingMode(.hierarchical)
+        }
+        .badge(group.hostIds.count)
+        .dropDestination(for: String.self) { ids, _ in model.drop(ids, on: group.id) } isTargeted: { targeted = $0 }
+        .contextMenu {
+            Button("Rename…", systemImage: "pencil") { model.startRename(group) }
+            Divider()
+            Button("Delete Group", systemImage: "trash", role: .destructive) { model.deleteGroup(group.id) }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(Text("\(group.hostIds.count) hosts"))
+        .accessibilityAction(named: Text("Rename")) { model.startRename(group) }
+        .accessibilityAction(named: Text("Delete Group")) { model.deleteGroup(group.id) }
     }
 }
 
@@ -115,7 +182,8 @@ private struct SourceSidebarRow: View {
                 }
             }
         } icon: {
-            Image(icon: source.item == .ssh ? .hostSsh : .hostEc2).symbolRenderingMode(.hierarchical)
+            Image(icon: source.item == .ssh ? .hostSsh : source.item == .manual ? .hostManual : .hostEc2)
+                .symbolRenderingMode(.hierarchical)
         }
         .badge(badge)
         .help(source.error?.summary ?? "")
@@ -140,13 +208,22 @@ private struct HostTable: View {
     var body: some View {
         Table(model.rows, selection: $model.selection, sortOrder: $model.sortOrder) {
             TableColumn("Name", value: \.name) { host in
-                Label {
-                    Text(host.name).fontWeight(.medium)
-                } icon: {
-                    Image(icon: host.kind == .ec2 ? .hostEc2 : host.kind == .ssh ? .hostSsh : .hostManual)
-                        .symbolRenderingMode(.hierarchical)
-                        .foregroundStyle(host.kind == .ec2 ? Theme.teal : .secondary)
+                HStack(spacing: 4) {
+                    Label {
+                        Text(host.name).fontWeight(.medium)
+                    } icon: {
+                        Image(icon: host.icon)
+                            .symbolRenderingMode(.hierarchical)
+                            .foregroundStyle(host.kind == .ec2 ? Theme.teal : .secondary)
+                    }
+                    if model.panel.isFavorite(host.id) {
+                        Image(icon: .favorite, filled: true)
+                            .font(.caption)
+                            .foregroundStyle(.yellow)
+                            .accessibilityLabel(Text("Favorite"))
+                    }
                 }
+                .draggable(host.id)
             }
             .width(min: 140, ideal: 170)
             TableColumn("Kind", value: \.kindTitle)
@@ -171,8 +248,8 @@ private struct HostTable: View {
             .width(min: 96, ideal: 104)
         }
         .contextMenu(forSelectionType: HostSummary.ID.self) { ids in
-            if let id = ids.first {
-                HostMenu(model: model, id: id)
+            if let id = ids.first, let host = model.rows.first(where: { $0.id == id }) {
+                HostMenu(model: model, host: host)
             }
         } primaryAction: { ids in
             if let id = ids.first {
@@ -212,7 +289,8 @@ private struct HostTable: View {
 
 private struct HostMenu: View {
     let model: MainWindowModel
-    let id: HostSummary.ID
+    let host: HostSummary
+    private var id: HostSummary.ID { host.id }
 
     var body: some View {
         Button("Connect", systemImage: IconKey.terminal.symbol()) {
@@ -227,6 +305,64 @@ private struct HostMenu: View {
         Button("Copy Connect Command", systemImage: IconKey.copy.symbol()) {
             model.selection = id
             model.copyCommand()
+        }
+        Divider()
+        LibraryMenuItems(panel: model.panel, host: host, edit: { model.editHost(id) })
+    }
+}
+
+/// Favorite, Add to Group, power and console items shared by the panel and main window menus.
+struct LibraryMenuItems: View {
+    let panel: PanelModel
+    let host: HostSummary
+    /// The panel leaves power out: its confirmation sheet lives in the main window.
+    var power = true
+    var edit: (() -> Void)?
+
+    var body: some View {
+        let favorite = panel.isFavorite(host.id)
+        Button(favorite ? "Remove from Favorites" : "Add to Favorites",
+               systemImage: IconKey.favorite.symbol(filled: !favorite)) { panel.toggleFavorite(host.id) }
+        Menu("Add to Group") {
+            ForEach(panel.groups, id: \.id) { g in
+                let member = g.hostIds.contains(host.id)
+                Toggle(g.name, isOn: Binding(get: { member }, set: { panel.setMember(g.id, host.id, $0) }))
+            }
+            if !panel.groups.isEmpty { Divider() }
+            Button("New Group") { panel.createGroup(String(localized: "New Group"), adding: host.id) }
+        }
+        if host.kind == .ec2 {
+            Divider()
+            if power, !panel.readOnly {
+                PowerMenuItems(panel: panel, host: host)
+            }
+            Button("Open in AWS Console", systemImage: IconKey.console.symbol()) { panel.openConsole(host.id) }
+        }
+        if host.kind == .manual, let edit {
+            Divider()
+            Button("Edit Host…", systemImage: "pencil", action: edit)
+            Button("Delete Host", systemImage: "trash", role: .destructive) { panel.deleteManualHost(host.id) }
+        }
+    }
+}
+
+/// Start for stopped instances, Stop and Reboot for running ones. Hidden in read-only mode by the caller.
+struct PowerMenuItems: View {
+    let panel: PanelModel
+    let host: HostSummary
+    /// Runs after a request, e.g. the panel opens the main window where the confirmation sheet shows.
+    var then: () -> Void = {}
+
+    var body: some View {
+        if host.state != .running {
+            Button("Start…", systemImage: PowerAction.start.symbol) { panel.requestPower(host.id, .start); then() }
+        }
+        if host.state != .stopped {
+            Button("Stop…", systemImage: PowerAction.stop.symbol, role: .destructive) { panel.requestPower(host.id, .stop); then() }
+            Button("Reboot…", systemImage: PowerAction.reboot.symbol, role: .destructive) {
+                panel.requestPower(host.id, .reboot)
+                then()
+            }
         }
     }
 }
@@ -262,6 +398,14 @@ private struct MainToolbar: ToolbarContent {
                 .disabled(model.selection == nil)
                 .help("Connect (↩)")
         }
+        if model.sidebar != .tunnels {
+            // Tunnels has its own ⌘N (New Tunnel).
+            ToolbarItem(placement: .primaryAction) {
+                Button("Add Host", systemImage: "plus") { model.addHost() }
+                    .keyboardShortcut("n")
+                    .help("Add Host (⌘N)")
+            }
+        }
         ToolbarItem(placement: .primaryAction) {
             Button("Show Details", systemImage: "sidebar.trailing") { model.showInspector.toggle() }
                 .keyboardShortcut("i")
@@ -282,8 +426,11 @@ private struct HostInspector: View {
     @ViewBuilder private var content: some View {
         if let host = model.selectedHost {
             VStack(alignment: .leading, spacing: 12) {
-                HostHeader(host: host)
+                HostHeader(host: host, favorite: model.panel.isFavorite(host.id)) { model.panel.toggleFavorite(host.id) }
                 ActionButtons(model: model)
+                if host.kind == .ec2 {
+                    AwsActionButtons(panel: model.panel, host: host)
+                }
             }
             .padding(Theme.spacing * 2)
             Divider()
@@ -308,10 +455,12 @@ private struct HostInspector: View {
 
 private struct HostHeader: View {
     let host: HostSummary
+    let favorite: Bool
+    let toggleFavorite: () -> Void
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(icon: host.kind == .ec2 ? .hostEc2 : .hostSsh)
+            Image(icon: host.icon)
                 .symbolRenderingMode(.hierarchical)
                 .font(.title2)
                 .foregroundStyle(host.kind == .ec2 ? Theme.teal : .secondary)
@@ -326,7 +475,52 @@ private struct HostHeader: View {
                     .lineLimit(1)
                     .textSelection(.enabled)
             }
+            Spacer(minLength: 0)
+            Button(favorite ? "Remove from Favorites" : "Add to Favorites",
+                   systemImage: IconKey.favorite.symbol(filled: favorite), action: toggleFavorite)
+                .labelStyle(.iconOnly)
+                .buttonStyle(.borderless)
+                .font(.title3)
+                .foregroundStyle(favorite ? .yellow : .secondary)
+                .contentTransition(.symbolEffect(.replace))
+                .help(favorite ? "Remove from Favorites (⌘D)" : "Add to Favorites (⌘D)")
+                .accessibilityValue(favorite ? Text("Favorite") : Text("Not Favorite"))
         }
+    }
+}
+
+/// EC2-only inspector actions: power (hidden in read-only mode) and the AWS Console link.
+private struct AwsActionButtons: View {
+    let panel: PanelModel
+    let host: HostSummary
+
+    var body: some View {
+        HStack(spacing: Theme.spacing) {
+            if !panel.readOnly {
+                if host.state != .running {
+                    button(.start)
+                }
+                if host.state != .stopped {
+                    button(.stop)
+                    button(.reboot)
+                }
+            }
+            Spacer(minLength: 0)
+            Button("Open in AWS Console", systemImage: IconKey.console.symbol()) { panel.openConsole(host.id) }
+                .labelStyle(.iconOnly)
+                .buttonStyle(.bordered)
+                .help("Open in AWS Console")
+        }
+        .controlSize(.small)
+    }
+
+    private func button(_ action: PowerAction) -> some View {
+        Button(role: action.isDestructive ? .destructive : nil) { panel.requestPower(host.id, action) } label: {
+            Label(action.title, systemImage: action.symbol)
+        }
+        .buttonStyle(.bordered)
+        .fixedSize()
+        .help(Text("\(action.title) Instance…"))
     }
 }
 
@@ -375,7 +569,7 @@ private struct DetailSections: View {
         }
         Section("Source") {
             LabeledContent("Source", value: detail.summary.profile.map { String(localized: "AWS Profile \($0)") }
-                ?? String(localized: "SSH Config"))
+                ?? (detail.summary.kind == .manual ? String(localized: "Added Manually") : String(localized: "SSH Config")))
             LabeledContent("Last Seen") {
                 Text(Date(timeIntervalSince1970: TimeInterval(detail.lastSeenUnix)), format: .relative(presentation: .named))
             }
@@ -415,10 +609,14 @@ struct HostCommands: Commands {
             Button("Connect With…") { model?.showConnectWith = true }
                 .keyboardShortcut(.return, modifiers: .command)
                 .disabled(model?.selection == nil)
+            Button("Toggle Favorite") { model?.toggleFavorite() }
+                .keyboardShortcut("d")
+                .disabled(model?.selection == nil)
         }
     }
 }
 
+#if DEBUG
 #Preview("Main Window") {
     MainWindowView(model: .sample())
         .frame(width: 1000, height: 560)
@@ -428,3 +626,4 @@ struct HostCommands: Commands {
     MainWindowView(model: .sample(inspector: true))
         .frame(width: 1200, height: 640)
 }
+#endif

@@ -5,7 +5,6 @@ using H.NotifyIcon;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Media.Imaging;
 using Microsoft.Win32;
 
 namespace Ferry.App;
@@ -70,7 +69,7 @@ public partial class App : Application
         var tray = new TaskbarIcon
         {
             ToolTipText = Strings.Get("TrayTooltip"),
-            IconSource = TrayIcon(),
+            Icon = TrayIcon(),
             ContextFlyout = menu,
             NoLeftClickDelay = true,
             LeftClickCommand = new RelayCommand(() => _flyout?.Toggle()),
@@ -84,12 +83,20 @@ public partial class App : Application
         Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize",
             "SystemUsesLightTheme", 0) is int and not 0;
 
-    private BitmapImage TrayIcon() =>
-        new(new Uri("ms-appx:///Assets/" + TunnelInfo.TrayIconFile(LightTaskbar(), _tunnels?.Tray ?? TrayState.Idle)));
+    // .ico per theme and state (16-32 px frames); the shell picks the frame for the small-icon size and DPI.
+    private System.Drawing.Icon TrayIcon()
+    {
+        var size = (int)Windows.Win32.PInvoke.GetSystemMetrics(Windows.Win32.UI.WindowsAndMessaging.SYSTEM_METRICS_INDEX.SM_CXSMICON);
+        return new(Path.Combine(AppContext.BaseDirectory, "Assets",
+            TunnelInfo.TrayIconFile(LightTaskbar(), _tunnels?.Tray ?? TrayState.Idle)), size, size);
+    }
 
     private void UpdateTrayIcon()
     {
-        if (_tray is not null) _tray.IconSource = TrayIcon();
+        if (_tray is null) return;
+        var old = _tray.Icon;
+        _tray.Icon = TrayIcon();
+        old?.Dispose();
     }
 
     private void OnTunnelNotice(TunnelNotice notice, uniffi.ferry_ffi.TunnelView view)
@@ -110,6 +117,13 @@ public partial class App : Application
 
     private void OnCoreEvent(uniffi.ferry_ffi.CoreEvent e)
     {
+        // Device flow sign-in (issue #34): show the code over the main window, whichever surface started it.
+        if (e is uniffi.ferry_ffi.CoreEvent.DeviceCode code && _main is not null && _core is not null)
+        {
+            _main.Show();
+            _ = Dialogs.DeviceCode(_main.Content.XamlRoot, _core, code);
+            return;
+        }
         // The core sends one SsoExpiring per token and expiry.
         if (e is uniffi.ferry_ffi.CoreEvent.SsoExpiring s)
             _notifications?.Show(string.Format(Strings.Get("NotifySsoExpiringFormat"), s.Profile),

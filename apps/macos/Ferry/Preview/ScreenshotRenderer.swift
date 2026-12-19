@@ -29,13 +29,21 @@ enum ScreenshotRenderer {
                    dir.appending(path: "tunnels-\(name).png"))
             render(TunnelEditor(model: .sample()).frame(height: 640).background(.background), scheme,
                    dir.appending(path: "tunnel-editor-\(name).png"))
+            render(MainWindowView(model: .sample(sidebar: .group(id: "g1"), inspector: true)).frame(width: 1440, height: 680),
+                   scheme, dir.appending(path: "favorites-groups-\(name).png"), titled: true)
+            render(ManualHostEditor(model: .sample()).background(.background), scheme,
+                   dir.appending(path: "manual-host-editor-\(name).png"))
+            render(DeviceCodeView(model: .sample(deviceCode: true)).padding(Theme.spacing * 4).background(.background),
+                   scheme, dir.appending(path: "sso-device-code-\(name).png"))
+            render(PowerConfirmSheet(model: .sample(power: SampleData.powerPlan())).background(.background), scheme,
+                   dir.appending(path: "power-confirm-production-\(name).png"))
             let settings = SettingsModel.sample()
             let panes: [(String, AnyView)] = [
                 ("general", AnyView(GeneralSettings(model: settings))), ("aws", AnyView(AwsSettings(model: settings))),
                 ("ssh", AnyView(SshSettings(model: settings))), ("advanced", AnyView(AdvancedSettings(model: settings))),
             ]
             for (pane, view) in panes {
-                render(view.frame(width: 560, height: 420).background(.background), scheme,
+                render(view.frame(width: 560, height: pane == "advanced" ? 520 : 420).background(.background), scheme,
                        dir.appending(path: "settings-\(pane)-\(name).png"))
             }
         }
