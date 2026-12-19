@@ -535,6 +535,30 @@ fileprivate struct FfiConverterInt64: FfiConverterPrimitive {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterBool : FfiConverter {
+    typealias FfiType = Int8
+    typealias SwiftType = Bool
+
+    public static func lift(_ value: Int8) throws -> Bool {
+        return value != 0
+    }
+
+    public static func lower(_ value: Bool) -> Int8 {
+        return value ? 1 : 0
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> Bool {
+        return try lift(readInt(&buf))
+    }
+
+    public static func write(_ value: Bool, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterString: FfiConverter {
     typealias SwiftType = String
     typealias FfiType = RustBuffer
@@ -829,7 +853,7 @@ public protocol FerryCoreProtocol: AnyObject, Sendable {
     func setting(key: String) throws  -> String?
     
     /**
-     * Waits for an in-flight refresh. Tunnels (v0.2) will stop here too.
+     * Stops every tunnel and waits for an in-flight refresh. Call before quitting.
      */
     func shutdown() async 
     
@@ -837,6 +861,49 @@ public protocol FerryCoreProtocol: AnyObject, Sendable {
      * Runs `aws sso login --profile <profile>`; the AWS CLI opens the browser.
      */
     func ssoLogin(profile: String) async throws 
+    
+    /**
+     * `sts:GetCallerIdentity` for the profile.
+     */
+    func callerIdentity(profile: String) async throws  -> AccountInfo
+    
+    /**
+     * Regions enabled for the profile's account (`ec2:DescribeRegions`), for the Settings region picker.
+     */
+    func describeRegions(profile: String) async throws  -> [String]
+    
+    /**
+     * Who holds 127.0.0.1:`port`, if anyone (pid 0 and empty name when the OS does not say).
+     */
+    func checkPort(port: UInt16)  -> PortOwner?
+    
+    /**
+     * Deletes the preset and stops its tunnel (waits up to 3 s for the child).
+     */
+    func deleteTunnel(id: String) throws 
+    
+    /**
+     * Wake or network change: probe running tunnels once and retry waiting ones now.
+     */
+    func onNetworkChange() 
+    
+    /**
+     * Validates and saves; an empty `id` creates a new preset. Returns the saved preset.
+     * Takes effect on the next start of a running tunnel.
+     */
+    func saveTunnel(preset: TunnelPreset) throws  -> TunnelPreset
+    
+    /**
+     * Starts the tunnel. A busy local port fails with `PortInUse` before anything spawns.
+     */
+    func startTunnel(id: String) async throws 
+    
+    func stopTunnel(id: String) async 
+    
+    /**
+     * Saved presets with their live status, sorted by name.
+     */
+    func tunnels()  -> [TunnelView]
     
 }
 open class FerryCore: FerryCoreProtocol, @unchecked Sendable {
@@ -1068,7 +1135,7 @@ open func setting(key: String)throws  -> String?  {
 }
     
     /**
-     * Waits for an in-flight refresh. Tunnels (v0.2) will stop here too.
+     * Stops every tunnel and waits for an in-flight refresh. Call before quitting.
      */
 open func shutdown()async   {
     return
@@ -1104,6 +1171,142 @@ open func ssoLogin(profile: String)async throws   {
             liftFunc: { $0 },
             errorHandler: FfiConverterTypeFfiError_lift
         )
+}
+    
+    /**
+     * `sts:GetCallerIdentity` for the profile.
+     */
+open func callerIdentity(profile: String)async throws  -> AccountInfo  {
+    return
+        try  await uniffiRustCallAsync(
+            rustFutureFunc: {
+                uniffi_ferry_ffi_fn_method_ferrycore_caller_identity(
+                        self.uniffiCloneHandle(),FfiConverterString.lower(profile)
+                )
+            },
+            pollFunc: ffi_ferry_ffi_rust_future_poll_rust_buffer,
+            completeFunc: ffi_ferry_ffi_rust_future_complete_rust_buffer,
+            freeFunc: ffi_ferry_ffi_rust_future_free_rust_buffer,
+            liftFunc: FfiConverterTypeAccountInfo_lift,
+            errorHandler: FfiConverterTypeFfiError_lift
+        )
+}
+    
+    /**
+     * Regions enabled for the profile's account (`ec2:DescribeRegions`), for the Settings region picker.
+     */
+open func describeRegions(profile: String)async throws  -> [String]  {
+    return
+        try  await uniffiRustCallAsync(
+            rustFutureFunc: {
+                uniffi_ferry_ffi_fn_method_ferrycore_describe_regions(
+                        self.uniffiCloneHandle(),FfiConverterString.lower(profile)
+                )
+            },
+            pollFunc: ffi_ferry_ffi_rust_future_poll_rust_buffer,
+            completeFunc: ffi_ferry_ffi_rust_future_complete_rust_buffer,
+            freeFunc: ffi_ferry_ffi_rust_future_free_rust_buffer,
+            liftFunc: FfiConverterSequenceString.lift,
+            errorHandler: FfiConverterTypeFfiError_lift
+        )
+}
+    
+    /**
+     * Who holds 127.0.0.1:`port`, if anyone (pid 0 and empty name when the OS does not say).
+     */
+open func checkPort(port: UInt16) -> PortOwner?  {
+    return try!  FfiConverterOptionTypePortOwner.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_ferry_ffi_fn_method_ferrycore_check_port(
+            self.uniffiCloneHandle(),
+        FfiConverterUInt16.lower(port),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Deletes the preset and stops its tunnel (waits up to 3 s for the child).
+     */
+open func deleteTunnel(id: String)throws   {try rustCallWithError(FfiConverterTypeFfiError_lift) {
+        uniffiCallStatus in
+    uniffi_ferry_ffi_fn_method_ferrycore_delete_tunnel(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Wake or network change: probe running tunnels once and retry waiting ones now.
+     */
+open func onNetworkChange()  {try! rustCall() {
+        uniffiCallStatus in
+    uniffi_ferry_ffi_fn_method_ferrycore_on_network_change(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Validates and saves; an empty `id` creates a new preset. Returns the saved preset.
+     * Takes effect on the next start of a running tunnel.
+     */
+open func saveTunnel(preset: TunnelPreset)throws  -> TunnelPreset  {
+    return try  FfiConverterTypeTunnelPreset_lift(try rustCallWithError(FfiConverterTypeFfiError_lift) {
+        uniffiCallStatus in
+    uniffi_ferry_ffi_fn_method_ferrycore_save_tunnel(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeTunnelPreset_lower(preset),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Starts the tunnel. A busy local port fails with `PortInUse` before anything spawns.
+     */
+open func startTunnel(id: String)async throws   {
+    return
+        try  await uniffiRustCallAsync(
+            rustFutureFunc: {
+                uniffi_ferry_ffi_fn_method_ferrycore_start_tunnel(
+                        self.uniffiCloneHandle(),FfiConverterString.lower(id)
+                )
+            },
+            pollFunc: ffi_ferry_ffi_rust_future_poll_void,
+            completeFunc: ffi_ferry_ffi_rust_future_complete_void,
+            freeFunc: ffi_ferry_ffi_rust_future_free_void,
+            liftFunc: { $0 },
+            errorHandler: FfiConverterTypeFfiError_lift
+        )
+}
+    
+open func stopTunnel(id: String)async   {
+    return
+        try!  await uniffiRustCallAsync(
+            rustFutureFunc: {
+                uniffi_ferry_ffi_fn_method_ferrycore_stop_tunnel(
+                        self.uniffiCloneHandle(),FfiConverterString.lower(id)
+                )
+            },
+            pollFunc: ffi_ferry_ffi_rust_future_poll_void,
+            completeFunc: ffi_ferry_ffi_rust_future_complete_void,
+            freeFunc: ffi_ferry_ffi_rust_future_free_void,
+            liftFunc: { $0 },
+            errorHandler: nil
+            
+        )
+}
+    
+    /**
+     * Saved presets with their live status, sorted by name.
+     */
+open func tunnels() -> [TunnelView]  {
+    return try!  FfiConverterSequenceTypeTunnelView.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_ferry_ffi_fn_method_ferrycore_tunnels(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
 }
     
 
@@ -1152,6 +1355,60 @@ public func FfiConverterTypeFerryCore_lower(_ value: FerryCore) -> UInt64 {
 }
 
 
+
+
+public struct AccountInfo: Equatable, Hashable {
+    public var accountId: String
+    public var arn: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(accountId: String, arn: String) {
+        self.accountId = accountId
+        self.arn = arn
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension AccountInfo: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeAccountInfo: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> AccountInfo {
+        return
+            try AccountInfo(
+                accountId: FfiConverterString.read(from: &buf), 
+                arn: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: AccountInfo, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.accountId, into: &buf)
+        FfiConverterString.write(value.arn, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeAccountInfo_lift(_ buf: RustBuffer) throws -> AccountInfo {
+    return try FfiConverterTypeAccountInfo.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeAccountInfo_lower(_ value: AccountInfo) -> RustBuffer {
+    return FfiConverterTypeAccountInfo.lower(value)
+}
 
 
 public struct AwsProfile: Equatable, Hashable {
@@ -1475,6 +1732,60 @@ public func FfiConverterTypeHostSummary_lower(_ value: HostSummary) -> RustBuffe
 }
 
 
+public struct PortOwner: Equatable, Hashable {
+    public var pid: UInt32
+    public var name: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(pid: UInt32, name: String) {
+        self.pid = pid
+        self.name = name
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension PortOwner: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePortOwner: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PortOwner {
+        return
+            try PortOwner(
+                pid: FfiConverterUInt32.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: PortOwner, into buf: inout [UInt8]) {
+        FfiConverterUInt32.write(value.pid, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePortOwner_lift(_ buf: RustBuffer) throws -> PortOwner {
+    return try FfiConverterTypePortOwner.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePortOwner_lower(_ value: PortOwner) -> RustBuffer {
+    return FfiConverterTypePortOwner.lower(value)
+}
+
+
 public struct ScanSummary: Equatable, Hashable {
     public var hostCount: UInt32
     public var sources: [SourceStatus]
@@ -1641,6 +1952,142 @@ public func FfiConverterTypeTag_lower(_ value: Tag) -> RustBuffer {
 }
 
 
+public struct TunnelPreset: Equatable, Hashable {
+    public var id: String
+    public var name: String
+    public var viaHostId: String
+    public var method: TunnelMethod
+    public var localPort: UInt16
+    public var remoteHost: String?
+    public var remotePort: UInt16
+    public var autoReconnect: Bool
+    public var startOnLaunch: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, name: String, viaHostId: String, method: TunnelMethod, localPort: UInt16, remoteHost: String?, remotePort: UInt16, autoReconnect: Bool, startOnLaunch: Bool) {
+        self.id = id
+        self.name = name
+        self.viaHostId = viaHostId
+        self.method = method
+        self.localPort = localPort
+        self.remoteHost = remoteHost
+        self.remotePort = remotePort
+        self.autoReconnect = autoReconnect
+        self.startOnLaunch = startOnLaunch
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension TunnelPreset: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeTunnelPreset: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> TunnelPreset {
+        return
+            try TunnelPreset(
+                id: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                viaHostId: FfiConverterString.read(from: &buf), 
+                method: FfiConverterTypeTunnelMethod.read(from: &buf), 
+                localPort: FfiConverterUInt16.read(from: &buf), 
+                remoteHost: FfiConverterOptionString.read(from: &buf), 
+                remotePort: FfiConverterUInt16.read(from: &buf), 
+                autoReconnect: FfiConverterBool.read(from: &buf), 
+                startOnLaunch: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: TunnelPreset, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterString.write(value.viaHostId, into: &buf)
+        FfiConverterTypeTunnelMethod.write(value.method, into: &buf)
+        FfiConverterUInt16.write(value.localPort, into: &buf)
+        FfiConverterOptionString.write(value.remoteHost, into: &buf)
+        FfiConverterUInt16.write(value.remotePort, into: &buf)
+        FfiConverterBool.write(value.autoReconnect, into: &buf)
+        FfiConverterBool.write(value.startOnLaunch, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTunnelPreset_lift(_ buf: RustBuffer) throws -> TunnelPreset {
+    return try FfiConverterTypeTunnelPreset.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTunnelPreset_lower(_ value: TunnelPreset) -> RustBuffer {
+    return FfiConverterTypeTunnelPreset.lower(value)
+}
+
+
+public struct TunnelView: Equatable, Hashable {
+    public var preset: TunnelPreset
+    public var status: TunnelStatus
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(preset: TunnelPreset, status: TunnelStatus) {
+        self.preset = preset
+        self.status = status
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension TunnelView: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeTunnelView: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> TunnelView {
+        return
+            try TunnelView(
+                preset: FfiConverterTypeTunnelPreset.read(from: &buf), 
+                status: FfiConverterTypeTunnelStatus.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: TunnelView, into buf: inout [UInt8]) {
+        FfiConverterTypeTunnelPreset.write(value.preset, into: &buf)
+        FfiConverterTypeTunnelStatus.write(value.status, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTunnelView_lift(_ buf: RustBuffer) throws -> TunnelView {
+    return try FfiConverterTypeTunnelView.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTunnelView_lower(_ value: TunnelView) -> RustBuffer {
+    return FfiConverterTypeTunnelView.lower(value)
+}
+
+
 
 public enum ConnectMethod: Equatable, Hashable {
     
@@ -1724,6 +2171,16 @@ public enum CoreEvent: Equatable, Hashable {
      */
     case error(source: String, error: ErrorInfo
     )
+    /**
+     * A tunnel's status changed.
+     */
+    case tunnelChanged(view: TunnelView
+    )
+    /**
+     * An SSO token expires within 15 minutes; sent once per token.
+     */
+    case ssoExpiring(profile: String, minutesLeft: UInt32
+    )
 
 
 
@@ -1753,6 +2210,12 @@ public struct FfiConverterTypeCoreEvent: FfiConverterRustBuffer {
         case 3: return .error(source: try FfiConverterString.read(from: &buf), error: try FfiConverterTypeErrorInfo.read(from: &buf)
         )
         
+        case 4: return .tunnelChanged(view: try FfiConverterTypeTunnelView.read(from: &buf)
+        )
+        
+        case 5: return .ssoExpiring(profile: try FfiConverterString.read(from: &buf), minutesLeft: try FfiConverterUInt32.read(from: &buf)
+        )
+        
         default: throw UniffiInternalError.unexpectedEnumCase
         }
     }
@@ -1775,6 +2238,17 @@ public struct FfiConverterTypeCoreEvent: FfiConverterRustBuffer {
             writeInt(&buf, Int32(3))
             FfiConverterString.write(source, into: &buf)
             FfiConverterTypeErrorInfo.write(error, into: &buf)
+            
+        
+        case let .tunnelChanged(view):
+            writeInt(&buf, Int32(4))
+            FfiConverterTypeTunnelView.write(view, into: &buf)
+            
+        
+        case let .ssoExpiring(profile,minutesLeft):
+            writeInt(&buf, Int32(5))
+            FfiConverterString.write(profile, into: &buf)
+            FfiConverterUInt32.write(minutesLeft, into: &buf)
             
         }
     }
@@ -1825,6 +2299,11 @@ enum FfiError: Swift.Error, Equatable, Hashable, Foundation.LocalizedError {
     case MissingBinary(binary: String
     )
     case Io(message: String
+    )
+    /**
+     * `pid` 0 and empty `by` when the OS does not say who holds the port.
+     */
+    case PortInUse(port: UInt16, by: String, pid: UInt32
     )
 
     
@@ -1884,6 +2363,11 @@ public struct FfiConverterTypeFfiError: FfiConverterRustBuffer {
         case 9: return .Io(
             message: try FfiConverterString.read(from: &buf)
             )
+        case 10: return .PortInUse(
+            port: try FfiConverterUInt16.read(from: &buf), 
+            by: try FfiConverterString.read(from: &buf), 
+            pid: try FfiConverterUInt32.read(from: &buf)
+            )
 
          default: throw UniffiInternalError.unexpectedEnumCase
         }
@@ -1941,6 +2425,13 @@ public struct FfiConverterTypeFfiError: FfiConverterRustBuffer {
         case let .Io(message):
             writeInt(&buf, Int32(9))
             FfiConverterString.write(message, into: &buf)
+            
+        
+        case let .PortInUse(port,by,pid):
+            writeInt(&buf, Int32(10))
+            FfiConverterUInt16.write(port, into: &buf)
+            FfiConverterString.write(by, into: &buf)
+            FfiConverterUInt32.write(pid, into: &buf)
             
         }
     }
@@ -2520,6 +3011,170 @@ public func FfiConverterTypeSsmStatus_lower(_ value: SsmStatus) -> RustBuffer {
 }
 
 
+
+
+public enum TunnelMethod: Equatable, Hashable {
+    
+    case ssm
+    case ssh
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension TunnelMethod: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeTunnelMethod: FfiConverterRustBuffer {
+    typealias SwiftType = TunnelMethod
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> TunnelMethod {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .ssm
+        
+        case 2: return .ssh
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: TunnelMethod, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .ssm:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .ssh:
+            writeInt(&buf, Int32(2))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTunnelMethod_lift(_ buf: RustBuffer) throws -> TunnelMethod {
+    return try FfiConverterTypeTunnelMethod.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTunnelMethod_lower(_ value: TunnelMethod) -> RustBuffer {
+    return FfiConverterTypeTunnelMethod.lower(value)
+}
+
+
+
+
+public enum TunnelStatus: Equatable, Hashable {
+    
+    case stopped
+    case starting
+    case up(sinceUnix: Int64
+    )
+    case reconnecting(attempt: UInt32, nextInSecs: UInt32
+    )
+    case failed(kind: String, detail: String
+    )
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension TunnelStatus: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeTunnelStatus: FfiConverterRustBuffer {
+    typealias SwiftType = TunnelStatus
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> TunnelStatus {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .stopped
+        
+        case 2: return .starting
+        
+        case 3: return .up(sinceUnix: try FfiConverterInt64.read(from: &buf)
+        )
+        
+        case 4: return .reconnecting(attempt: try FfiConverterUInt32.read(from: &buf), nextInSecs: try FfiConverterUInt32.read(from: &buf)
+        )
+        
+        case 5: return .failed(kind: try FfiConverterString.read(from: &buf), detail: try FfiConverterString.read(from: &buf)
+        )
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: TunnelStatus, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .stopped:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .starting:
+            writeInt(&buf, Int32(2))
+        
+        
+        case let .up(sinceUnix):
+            writeInt(&buf, Int32(3))
+            FfiConverterInt64.write(sinceUnix, into: &buf)
+            
+        
+        case let .reconnecting(attempt,nextInSecs):
+            writeInt(&buf, Int32(4))
+            FfiConverterUInt32.write(attempt, into: &buf)
+            FfiConverterUInt32.write(nextInSecs, into: &buf)
+            
+        
+        case let .failed(kind,detail):
+            writeInt(&buf, Int32(5))
+            FfiConverterString.write(kind, into: &buf)
+            FfiConverterString.write(detail, into: &buf)
+            
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTunnelStatus_lift(_ buf: RustBuffer) throws -> TunnelStatus {
+    return try FfiConverterTypeTunnelStatus.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTunnelStatus_lower(_ value: TunnelStatus) -> RustBuffer {
+    return FfiConverterTypeTunnelStatus.lower(value)
+}
+
+
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
@@ -2611,6 +3266,30 @@ fileprivate struct FfiConverterOptionTypeHostDetail: FfiConverterRustBuffer {
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypeHostDetail.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypePortOwner: FfiConverterRustBuffer {
+    typealias SwiftType = PortOwner?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypePortOwner.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypePortOwner.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -2764,6 +3443,31 @@ fileprivate struct FfiConverterSequenceTypeTag: FfiConverterRustBuffer {
         return seq
     }
 }
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeTunnelView: FfiConverterRustBuffer {
+    typealias SwiftType = [TunnelView]
+
+    public static func write(_ value: [TunnelView], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeTunnelView.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [TunnelView] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [TunnelView]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeTunnelView.read(from: &buf))
+        }
+        return seq
+    }
+}
 private let UNIFFI_RUST_FUTURE_POLL_READY: Int8 = 0
 private let UNIFFI_RUST_FUTURE_POLL_WAKE: Int8 = 1
 
@@ -2864,10 +3568,37 @@ private let initializationResult: InitializationResult = {
     if (uniffi_ferry_ffi_checksum_method_ferrycore_setting() != 50499) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_ferry_ffi_checksum_method_ferrycore_shutdown() != 5321) {
+    if (uniffi_ferry_ffi_checksum_method_ferrycore_shutdown() != 57185) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_ferry_ffi_checksum_method_ferrycore_sso_login() != 61910) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_ferry_ffi_checksum_method_ferrycore_caller_identity() != 51797) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_ferry_ffi_checksum_method_ferrycore_describe_regions() != 33569) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_ferry_ffi_checksum_method_ferrycore_check_port() != 57056) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_ferry_ffi_checksum_method_ferrycore_delete_tunnel() != 18735) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_ferry_ffi_checksum_method_ferrycore_on_network_change() != 53753) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_ferry_ffi_checksum_method_ferrycore_save_tunnel() != 37136) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_ferry_ffi_checksum_method_ferrycore_start_tunnel() != 7613) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_ferry_ffi_checksum_method_ferrycore_stop_tunnel() != 64983) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_ferry_ffi_checksum_method_ferrycore_tunnels() != 12026) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_ferry_ffi_checksum_constructor_ferrycore_new() != 26214) {

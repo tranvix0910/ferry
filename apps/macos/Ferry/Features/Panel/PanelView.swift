@@ -21,7 +21,6 @@ struct PanelView: View {
 
 private struct PanelHeader: View {
     @Bindable var model: PanelModel
-    @FocusState private var focused: Bool
     @Namespace private var glass
     @Environment(\.dismiss) private var dismiss
 
@@ -29,8 +28,13 @@ private struct PanelHeader: View {
         VStack(spacing: Theme.spacing) {
             GlassGroup(spacing: Theme.spacing) {
                 HStack(spacing: Theme.spacing) {
-                    searchField
-                        .glassEffectID("search", in: glass)
+                    HostSearchField(model: model) {
+                        if model.query.isEmpty { dismiss() } else { model.query = "" }
+                    }
+                    .padding(.horizontal, 12)
+                    .frame(height: 36)
+                    .glassControl()
+                    .glassEffectID("search", in: glass)
                     if !model.query.isEmpty {
                         Text("\(model.hosts.count) Results")
                             .font(.callout.monospacedDigit())
@@ -49,18 +53,26 @@ private struct PanelHeader: View {
             }
         }
         .padding(Theme.spacing * 2)
-        .onAppear { focused = true }
     }
+}
 
-    private var searchField: some View {
+/// Search field with the keyboard model shared by the panel and Quick Search:
+/// type, Up/Down, Return connects, Cmd-Return Connect With, Cmd-C copies the command.
+struct HostSearchField: View {
+    @Bindable var model: PanelModel
+    var font: Font = .title3
+    let escape: () -> Void
+    @FocusState private var focused: Bool
+
+    var body: some View {
         HStack(spacing: Theme.spacing) {
             Image(systemName: "magnifyingglass")
-                .font(.title3)
+                .font(font)
                 .foregroundStyle(.secondary)
                 .accessibilityHidden(true)
             TextField("Search Hosts", text: $model.query, prompt: Text("Search hosts, instance IDs, IPs"))
                 .textFieldStyle(.plain)
-                .font(.title3)
+                .font(font)
                 .focused($focused)
                 .onSubmit { model.connect() }
                 .onKeyPress(.upArrow) { model.move(-1); return .handled }
@@ -75,10 +87,7 @@ private struct PanelHeader: View {
                     model.copyCommand()
                     return .handled
                 }
-                .onKeyPress(.escape) {
-                    if model.query.isEmpty { dismiss() } else { model.query = "" }
-                    return .handled
-                }
+                .onKeyPress(.escape) { escape(); return .handled }
             if !model.query.isEmpty {
                 Button("Clear Search", systemImage: "xmark.circle.fill") { model.query = "" }
                     .labelStyle(.iconOnly)
@@ -87,9 +96,7 @@ private struct PanelHeader: View {
                     .help("Clear Search")
             }
         }
-        .padding(.horizontal, 12)
-        .frame(height: 36)
-        .glassControl()
+        .onAppear { focused = true }
     }
 }
 
@@ -116,7 +123,7 @@ private struct ScanProgressView: View {
 
 // MARK: Content
 
-private struct PanelContent: View {
+struct PanelContent: View {
     @Bindable var model: PanelModel
 
     var body: some View {
@@ -132,6 +139,15 @@ private struct PanelContent: View {
                     if !model.failedSources.isEmpty {
                         SourceErrorsBadge(errors: model.failedSources)
                             .padding(.bottom, Theme.spacing)
+                    }
+                    if !model.tunnels.active.isEmpty, model.query.isEmpty {
+                        Section {
+                            ForEach(model.tunnels.active, id: \.preset.id) { view in
+                                ActiveTunnelRow(tunnels: model.tunnels, view: view)
+                            }
+                        } header: {
+                            PanelSectionHeader(title: "Active Tunnels", icon: .tunnel, count: model.tunnels.active.count)
+                        }
                     }
                     ForEach(model.sections) { section in
                         Section {
@@ -226,6 +242,69 @@ private struct SectionHeader: View {
         case .aws: .hostEc2
         case .ssh: .hostSsh
         }
+    }
+}
+
+/// Section header without a source: Active Tunnels.
+private struct PanelSectionHeader: View {
+    let title: LocalizedStringKey
+    let icon: IconKey
+    let count: Int
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Image(icon: icon)
+                .symbolRenderingMode(.hierarchical)
+                .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
+            Text(title).font(.subheadline.weight(.semibold))
+            Spacer(minLength: Theme.spacing)
+            Text("\(count)")
+                .font(.caption.monospacedDigit())
+                .foregroundStyle(.tertiary)
+                .accessibilityHidden(true)
+        }
+        .padding(.horizontal, Theme.spacing)
+        .padding(.top, Theme.spacing)
+        .padding(.bottom, 4)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.bar)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Compact tunnel row for the panel: name, route, status and a start/stop switch.
+private struct ActiveTunnelRow: View {
+    let tunnels: TunnelsModel
+    let view: TunnelView
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: view.status.symbol)
+                .symbolRenderingMode(.hierarchical)
+                .font(.system(size: 15, weight: .medium))
+                .foregroundStyle(view.status.tint)
+                .frame(width: 32, height: 32)
+                .background(.quaternary.opacity(0.6), in: .rect(cornerRadius: Theme.rowRadius))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(view.preset.name).font(.body.weight(.medium)).lineLimit(1)
+                Text(view.preset.route(via: tunnels.hostName(view.preset.viaHostId)))
+                    .font(.caption.monospaced())
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                    .help(view.preset.route(via: tunnels.hostName(view.preset.viaHostId)))
+                TunnelStatusLabel(status: view.status, retry: { tunnels.setRunning(view.preset.id, true) })
+            }
+            .layoutPriority(1)
+            Spacer(minLength: 4)
+            TunnelToggle(model: tunnels, view: view)
+        }
+        .padding(.horizontal, Theme.spacing)
+        .padding(.vertical, 6)
+        .accessibilityElement(children: .contain)
     }
 }
 
@@ -353,7 +432,7 @@ private struct SsoBanner: View {
 }
 
 /// Glass prominent button; offscreen snapshots fall back to bordered prominent, which they can draw.
-private struct ProminentButton: ViewModifier {
+struct ProminentButton: ViewModifier {
     let glass: Bool
 
     func body(content: Content) -> some View {
@@ -425,6 +504,7 @@ private struct ConnectWithMenu: View {
 private struct PanelFooter: View {
     let model: PanelModel
     @Environment(\.openSettings) private var openSettings
+    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         GlassGroup(spacing: Theme.spacing) {
@@ -442,6 +522,10 @@ private struct PanelFooter: View {
                     .contentTransition(.opacity)
                     .accessibilityAddTraits(.updatesFrequently)
                 Spacer()
+                GlassIconButton(title: "Open Ferry", icon: .host, shortcut: "0") {
+                    NSApp.activate()
+                    openWindow(id: MainWindowView.id)
+                }
                 GlassIconButton(title: "Settings", icon: .settings, shortcut: ",") {
                     NSApp.activate()
                     openSettings()
@@ -458,6 +542,10 @@ private struct PanelFooter: View {
 
 #Preview("Panel") {
     PanelView(model: .sample())
+}
+
+#Preview("Panel, Tunnels") {
+    PanelView(model: .sample(ssoExpired: false, tunnels: true))
 }
 
 #Preview("Panel, Searching") {

@@ -55,6 +55,20 @@ internal sealed class HostRow(HostSummary host) : FlyoutRow
     // shortcut: resolved once per row for the current theme; rows are rebuilt on every reload, so a theme switch shows on the next one.
     public Brush? SsmBrush => Application.Current.Resources.TryGetValue(SsmBrushKey, out var b) ? b as Brush : null;
 
+    // Main window columns (issue #29).
+    public string InstanceOrHost => HostFilters.InstanceOrHost(Host);
+    public string PrivateIp => HostFilters.PrivateIp(Host);
+    public string Region => Host.Region ?? "";
+    public string StateText => Strings.Get($"State{Host.State}");
+    // State is icon plus text, never color alone.
+    public Icon StateIcon => Host.State switch
+    {
+        HostState.Running => Icon.PlayCircle,
+        HostState.Stopped => Icon.RecordStop,
+        HostState.Pending => Icon.Hourglass,
+        _ => Icon.QuestionCircle,
+    };
+
     /// Screen readers read the row as one sentence.
     public string AccessibleName => Host.Kind == HostKind.Ec2 ? $"{Name}, {KindName}, {SsmText}" : $"{Name}, {KindName}";
 }

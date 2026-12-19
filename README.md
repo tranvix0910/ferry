@@ -2,11 +2,23 @@
 
 A lightweight menu bar (macOS) and tray (Windows) app that finds your hosts, EC2 instances or any SSH server, and connects to them in one step: SSM shell, SSH, or port forwarding.
 
-> **Status:** pre-alpha, v0.1 in progress. The Rust core, the `ferry` CLI and the macOS menu bar app build and run. The Windows tray app is written but has not been built on Windows yet.
+> **Status:** pre-alpha, v0.2 in progress. The Rust core, the `ferry` CLI and the macOS app build and run. The Windows app is written but has not been built or run on Windows yet. Tunnels have only been tested against fake child processes so far.
 
-| macOS panel | Search | Settings |
+## Features
+
+- **Menu bar panel / tray flyout:** type a few letters, press Enter, get an SSM or SSH shell.
+- **Quick Search:** a global hotkey (Option-Space on macOS, Ctrl+Alt+Space on Windows) opens a centered search window from anywhere.
+- **Main window:** sidebar by source (AWS profile, SSH config), sortable host table, detail pane with addresses and tags.
+- **Tunnels:** saved port-forward presets over SSM (to the instance or a remote host such as RDS) or `ssh -L`, bound on 127.0.0.1 only, with auto reconnect, start on launch and port-conflict checks.
+- **Notifications:** tunnel failed, tunnel reconnected, SSO session about to expire (with Sign In).
+
+| macOS panel | Quick Search | Main window |
 |---|---|---|
-| ![Panel, dark](docs/screenshots/panel-dark.png) | ![Search, light](docs/screenshots/panel-search-light.png) | ![AWS settings](docs/screenshots/settings-aws-light.png) |
+| ![Panel with tunnels, dark](docs/screenshots/panel-with-tunnels-dark.png) | ![Quick Search, dark](docs/screenshots/quick-search-dark.png) | ![Main window, light](docs/screenshots/main-window-light.png) |
+
+| Tunnels | Tunnel editor | Settings |
+|---|---|---|
+| ![Tunnels, light](docs/screenshots/tunnels-light.png) | ![Tunnel editor, light](docs/screenshots/tunnel-editor-light.png) | ![AWS settings](docs/screenshots/settings-aws-light.png) |
 
 Screenshots are rendered offscreen from sample data, so glass controls show a material stand-in instead of live Liquid Glass.
 

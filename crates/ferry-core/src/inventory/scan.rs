@@ -11,11 +11,12 @@ use tokio::sync::Semaphore;
 use tokio::task::JoinSet;
 
 use crate::CoreError;
-use crate::aws::credentials::{account_id, map_sdk_error, sdk_config};
+use crate::aws::credentials::{account_id, enabled_regions, map_sdk_error, sdk_config};
 use crate::model::{Addresses, Host, HostOs, HostSource, HostState, SsmStatus};
 use crate::validate;
 
-const CONCURRENCY: usize = 8;
+/// In-flight AWS requests per refresh, shared by every profile in it.
+pub const CONCURRENCY: usize = 8;
 
 /// One profile to scan. Clients carry the profile's credentials; regions are derived from them.
 #[derive(Clone, Debug)]
@@ -60,7 +61,11 @@ pub struct ScanSummary {
 
 /// Never fails as a whole: each failing profile or region is reported in `sources`.
 pub async fn scan(profiles: Vec<ProfileScan>) -> ScanSummary {
-    let sem = Arc::new(Semaphore::new(CONCURRENCY));
+    scan_with(profiles, Arc::new(Semaphore::new(CONCURRENCY))).await
+}
+
+/// `scan` limited by `sem`, so concurrent scans can share one request budget.
+pub async fn scan_with(profiles: Vec<ProfileScan>, sem: Arc<Semaphore>) -> ScanSummary {
     let mut summary = ScanSummary::default();
 
     // Phase 1: account id + region list per profile.
@@ -124,17 +129,7 @@ async fn resolve_profile(p: &ProfileScan) -> Result<(String, Vec<String>), CoreE
     let account = account_id(&p.profile, &p.sts).await?;
     let regions = match &p.regions {
         Some(r) => r.clone(),
-        None => p
-            .ec2
-            .describe_regions()
-            .send()
-            .await
-            .map_err(|e| map_sdk_error(&p.profile, e))?
-            .regions()
-            .iter()
-            .filter(|r| r.opt_in_status() != Some("not-opted-in"))
-            .filter_map(|r| r.region_name().map(str::to_owned))
-            .collect(),
+        None => enabled_regions(&p.profile, &p.ec2).await?,
     };
     // Region names reach command lines later; drop anything malformed.
     let regions = regions
@@ -473,6 +468,23 @@ mod tests {
         assert!(
             matches!(&s.sources[0].error, Some(CoreError::Aws { code, .. }) if code == "RequestLimitExceeded")
         );
+    }
+
+    #[tokio::test]
+    async fn scan_with_waits_for_the_shared_semaphore() {
+        let ec2 = mock!(aws_sdk_ec2::Client::describe_instances).then_output(|| page(Vec::new(), None));
+        let (sts, ssm) = (sts_ok(), ssm_one_online());
+        let r = Some(vec!["us-east-1".into()]);
+        let sem = Arc::new(Semaphore::new(0));
+        let task = tokio::spawn(scan_with(
+            vec![profile("p", &[&sts], &[&ec2], &[&ssm], r)],
+            sem.clone(),
+        ));
+        tokio::time::sleep(Duration::from_millis(50)).await;
+        assert!(!task.is_finished(), "no permits, no requests");
+        sem.add_permits(1);
+        let s = task.await.unwrap();
+        assert_eq!((s.sources.len(), &s.sources[0].error), (1, &None));
     }
 
     #[tokio::test]

@@ -10,7 +10,8 @@ use crate::CoreError;
 use crate::model::{Addresses, Host, HostId, HostOs, HostSource, HostState, SsmStatus};
 
 /// Numbered migrations; index + 1 is the `user_version` after it runs. Append only.
-const MIGRATIONS: &[&str] = &[r#"
+const MIGRATIONS: &[&str] = &[
+    r#"
 CREATE TABLE hosts_cache (
     id          TEXT PRIMARY KEY,
     name        TEXT NOT NULL,
@@ -39,7 +40,27 @@ CREATE TABLE history (
     last_used   INTEGER NOT NULL,
     use_count   INTEGER NOT NULL
 );
-"#];
+"#,
+    r#"
+CREATE TABLE tunnel_presets (
+    id              TEXT PRIMARY KEY,   -- uuid
+    name            TEXT NOT NULL,
+    via_host_id     TEXT NOT NULL,
+    method          TEXT NOT NULL,      -- ssm | ssh
+    local_port      INTEGER NOT NULL UNIQUE,  -- always on 127.0.0.1
+    remote_host     TEXT,
+    remote_port     INTEGER NOT NULL,
+    auto_reconnect  INTEGER NOT NULL,
+    start_on_launch INTEGER NOT NULL
+);
+CREATE TABLE tunnel_pids (
+    preset_id   TEXT PRIMARY KEY,
+    pid         INTEGER NOT NULL,
+    name        TEXT NOT NULL,      -- command name; orphans are killed only if pid and name match
+    owner_pid   INTEGER NOT NULL    -- the Ferry process that started it
+);
+"#,
+];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ScanStatus {
@@ -49,10 +70,10 @@ pub struct ScanStatus {
 }
 
 pub struct Store {
-    conn: Connection,
+    pub(crate) conn: Connection,
 }
 
-fn err(e: impl std::fmt::Display) -> CoreError {
+pub(crate) fn err(e: impl std::fmt::Display) -> CoreError {
     CoreError::Storage(e.to_string())
 }
 
@@ -333,6 +354,9 @@ fn prepare_paths(data_dir: &Path) -> std::io::Result<PathBuf> {
     std::fs::create_dir_all(data_dir)?;
     Ok(path)
 }
+
+mod tunnels;
+pub use tunnels::TunnelPid;
 
 #[cfg(test)]
 mod tests;

@@ -1,3 +1,4 @@
+import KeyboardShortcuts
 import SwiftUI
 
 /// Settings window: macOS tabbed style (PLAN §5.1).
@@ -29,6 +30,13 @@ struct GeneralSettings: View {
                         .font(.caption)
                         .foregroundStyle(.orange)
                 }
+            }
+            Section {
+                KeyboardShortcuts.Recorder("Quick Search", name: .quickSearch)
+            } footer: {
+                Text("Opens Quick Search from any app.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
             Section {
                 Picker("Default Terminal", selection: Binding(get: { model.terminal }, set: model.setTerminal)) {

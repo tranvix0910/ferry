@@ -17,7 +17,7 @@ use windows::Win32::System::JobObjects::{
 };
 use windows::Win32::System::Threading::{
     CREATE_NEW_CONSOLE, CREATE_NO_WINDOW, OpenProcess, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION,
-    QueryFullProcessImageNameW,
+    PROCESS_TERMINATE, QueryFullProcessImageNameW, TerminateProcess,
 };
 use windows::core::PWSTR;
 
@@ -170,6 +170,22 @@ impl Platform for Windows {
             _ => return Err(io::ErrorKind::Unsupported.into()),
         }
         Ok(())
+    }
+
+    fn process_name(&self, pid: u32) -> Option<String> {
+        image_name(pid)
+    }
+
+    fn kill_pid(&self, pid: u32) {
+        // shortcut: Windows has no graceful terminate for console-less children; Job Objects make orphans rare.
+        // SAFETY: OpenProcess returns an owned handle or an error.
+        let Ok(h) = (unsafe { OpenProcess(PROCESS_TERMINATE, false, pid) }) else {
+            return;
+        };
+        // SAFETY: h is a valid handle with PROCESS_TERMINATE access, closed once below.
+        let _ = unsafe { TerminateProcess(h, 1) };
+        // SAFETY: h is owned here and closed once.
+        let _ = unsafe { CloseHandle(h) };
     }
 
     fn installed_terminals(&self) -> Vec<TerminalKind> {

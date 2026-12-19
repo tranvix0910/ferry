@@ -3,102 +3,62 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:fi="using:FluentIcons.WinUI"
-    xmlns:vm="using:Ferry.App.ViewModels"
-    xmlns:local="using:Ferry.App">
+    xmlns:vm="using:Ferry.App.ViewModels">
     <Window.SystemBackdrop>
         <DesktopAcrylicBackdrop />
     </Window.SystemBackdrop>
 
     <Grid x:Name="Root" Padding="12" RowSpacing="8">
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <Grid.Resources>
-            <!-- Group header: small caption with the source icon. Not focusable or selectable. -->
-            <DataTemplate x:Key="HeaderTemplate" x:DataType="vm:HeaderRow">
-                <ItemContainer IsEnabled="False">
-                    <StackPanel Orientation="Horizontal" Spacing="6" Padding="8,10,8,2">
-                        <fi:FluentIcon Icon="{x:Bind Icon}" FontSize="12"
-                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        <TextBlock Text="{x:Bind Title}" Style="{StaticResource CaptionTextBlockStyle}"
-                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                    </StackPanel>
-                </ItemContainer>
-            </DataTemplate>
+        <!-- HostSearchView, added in code (it takes the view model in its constructor). -->
+        <Border x:Name="SearchSlot" />
 
-            <DataTemplate x:Key="HostTemplate" x:DataType="vm:HostRow">
-                <ItemContainer AutomationProperties.Name="{x:Bind AccessibleName}" ToolTipService.ToolTip="{x:Bind Detail}">
-                    <Grid Padding="8,6" ColumnSpacing="10">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <fi:FluentIcon Icon="{x:Bind Icon}" FontSize="20"
-                                       Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" VerticalAlignment="Center" />
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                            <TextBlock Text="{x:Bind Name}" Style="{StaticResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" />
-                            <TextBlock Text="{x:Bind Detail}" Style="{StaticResource CaptionTextBlockStyle}" TextTrimming="CharacterEllipsis"
-                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        </StackPanel>
-                        <!-- SSM status pill: icon plus text, never color alone. -->
-                        <Border Grid.Column="2" Visibility="{x:Bind SsmVisibility}" VerticalAlignment="Center" Padding="8,2"
-                                CornerRadius="10" Background="{ThemeResource ControlFillColorSecondaryBrush}"
-                                BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1">
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <fi:FluentIcon Icon="{x:Bind SsmIcon}" FontSize="12"
-                                               Foreground="{x:Bind SsmBrush}" VerticalAlignment="Center" />
-                                <TextBlock Text="{x:Bind SsmText}" Style="{StaticResource CaptionTextBlockStyle}" VerticalAlignment="Center" />
+        <!-- Active tunnels (issue #27): running, retrying or failed presets with a toggle each. -->
+        <StackPanel Grid.Row="1" Spacing="4" Visibility="{x:Bind Tunnels.HasActive, Mode=OneWay}">
+            <Grid Padding="8,4,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <fi:FluentIcon Icon="PlugConnected" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock x:Uid="ActiveTunnelsHeader" Style="{StaticResource CaptionTextBlockStyle}"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+                <HyperlinkButton x:Uid="ManageTunnelsLink" Grid.Column="1" Padding="8,2" Click="OnManageTunnelsClick" />
+            </Grid>
+            <ItemsRepeater ItemsSource="{x:Bind Tunnels.Active}">
+                <ItemsRepeater.Layout><StackLayout Spacing="2" /></ItemsRepeater.Layout>
+                <ItemsRepeater.ItemTemplate>
+                    <DataTemplate x:DataType="vm:TunnelRow">
+                        <Grid Padding="8,2" ColumnSpacing="10" AutomationProperties.Name="{x:Bind AccessibleName, Mode=OneWay}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <fi:FluentIcon Icon="{x:Bind StatusIcon, Mode=OneWay}" IconVariant="{x:Bind StatusVariant, Mode=OneWay}"
+                                           FontSize="16" Foreground="{x:Bind StatusBrush, Mode=OneWay}" VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="{x:Bind Name, Mode=OneWay}" Style="{StaticResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{x:Bind StatusText, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}"
+                                           TextTrimming="CharacterEllipsis" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             </StackPanel>
-                        </Border>
-                    </Grid>
-                </ItemContainer>
-            </DataTemplate>
-
-            <local:RowTemplateSelector x:Key="RowTemplates"
-                                       HeaderTemplate="{StaticResource HeaderTemplate}"
-                                       HostTemplate="{StaticResource HostTemplate}" />
-        </Grid.Resources>
-
-        <AutoSuggestBox x:Name="SearchBox" x:Uid="QuickSearchBox" QueryIcon="Find"
-                        Text="{x:Bind ViewModel.Query, Mode=OneWay}" TextChanged="OnSearchTextChanged"
-                        PreviewKeyDown="OnSearchKeyDown" />
-
-        <StackPanel Grid.Row="1" Spacing="8">
-            <InfoBar Severity="Warning" IsClosable="False" IsOpen="{x:Bind local:TrayFlyoutWindow.IsSet(ViewModel.SsoProfile), Mode=OneWay}"
-                     Message="{x:Bind ViewModel.SsoMessage, Mode=OneWay}">
-                <InfoBar.IconSource>
-                    <fi:FluentIconSource Icon="PersonKey" />
-                </InfoBar.IconSource>
-                <InfoBar.ActionButton>
-                    <Button x:Uid="SignInButton" Command="{x:Bind ViewModel.SignInCommand}" />
-                </InfoBar.ActionButton>
-            </InfoBar>
-            <InfoBar Severity="Error" IsOpen="{x:Bind local:TrayFlyoutWindow.IsSet(ViewModel.ErrorMessage), Mode=OneWay}"
-                     Message="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}" Closed="OnErrorClosed" />
-        </StackPanel>
-
-        <ItemsView x:Name="HostList" Grid.Row="2" SelectionMode="Single" IsItemInvokedEnabled="True"
-                   ItemsSource="{x:Bind ViewModel.Rows}" ItemTemplate="{StaticResource RowTemplates}"
-                   ItemInvoked="OnItemInvoked" SelectionChanged="OnSelectionChanged" x:Uid="HostList">
-            <ItemsView.Layout>
-                <StackLayout Spacing="2" />
-            </ItemsView.Layout>
-        </ItemsView>
-
-        <StackPanel Grid.Row="2" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8" MaxWidth="280"
-                    Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay}">
-            <fi:FluentIcon Icon="Server" FontSize="32" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
-            <TextBlock Text="{x:Bind ViewModel.EmptyText, Mode=OneWay}" TextAlignment="Center" TextWrapping="Wrap"
-                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <ToggleSwitch Grid.Column="2" IsOn="{x:Bind IsOn, Mode=OneWay}" OnContent="" OffContent="" MinWidth="0"
+                                          AutomationProperties.Name="{x:Bind ToggleName, Mode=OneWay}" Toggled="OnTunnelToggled" />
+                        </Grid>
+                    </DataTemplate>
+                </ItemsRepeater.ItemTemplate>
+            </ItemsRepeater>
         </StackPanel>
 
         <!-- Footer: refresh state and icon buttons. -->
-        <Grid Grid.Row="3" ColumnSpacing="4">
+        <Grid Grid.Row="2" ColumnSpacing="4">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />

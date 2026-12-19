@@ -1,0 +1,8 @@
+{
+  "images" : [
+    { "filename" : "menubar-template-active-16.png", "idiom" : "universal", "scale" : "1x" },
+    { "filename" : "menubar-template-active-36.png", "idiom" : "universal", "scale" : "2x" }
+  ],
+  "info" : { "author" : "xcode", "version" : 1 },
+  "properties" : { "template-rendering-intent" : "template" }
+}

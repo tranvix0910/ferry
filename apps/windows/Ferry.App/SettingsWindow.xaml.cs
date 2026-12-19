@@ -2,7 +2,11 @@ using System.Diagnostics;
 using Ferry.App.Services;
 using Ferry.App.ViewModels;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Input;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using Windows.System;
+using Windows.UI.Core;
 
 namespace Ferry.App;
 
@@ -11,9 +15,9 @@ internal sealed partial class SettingsWindow : Window
 {
     public SettingsViewModel ViewModel { get; }
 
-    public SettingsWindow(CoreBridge core)
+    public SettingsWindow(CoreBridge core, HotkeyService hotkey)
     {
-        ViewModel = new SettingsViewModel(core);
+        ViewModel = new SettingsViewModel(core, hotkey);
         InitializeComponent();
         Title = Strings.Get("SettingsWindowTitle");
         ExtendsContentIntoTitleBar = true;
@@ -63,6 +67,40 @@ internal sealed partial class SettingsWindow : Window
             UseShellExecute = false,
         });
     }
+
+    private void OnHotkeyClick(object sender, RoutedEventArgs e)
+    {
+        ViewModel.BeginRecording();
+        HotkeyButton.Focus(FocusState.Programmatic);
+    }
+
+    // While recording, the next non-modifier key with its modifiers becomes the shortcut. Esc cancels.
+    private void OnHotkeyKeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (!ViewModel.IsRecording) return;
+        // Tab still moves focus, so the recorder is never a keyboard trap.
+        if (e.Key == VirtualKey.Tab)
+        {
+            ViewModel.CancelRecording();
+            return;
+        }
+        e.Handled = true;
+        if (e.Key == VirtualKey.Escape)
+        {
+            ViewModel.CancelRecording();
+            return;
+        }
+        static bool Down(VirtualKey k) => InputKeyboardSource.GetKeyStateForCurrentThread(k).HasFlag(CoreVirtualKeyStates.Down);
+        var mods = (Down(VirtualKey.Control) ? HotkeyModifiers.Ctrl : 0)
+            | (Down(VirtualKey.Menu) ? HotkeyModifiers.Alt : 0)
+            | (Down(VirtualKey.Shift) ? HotkeyModifiers.Shift : 0)
+            | (Down(VirtualKey.LeftWindows) || Down(VirtualKey.RightWindows) ? HotkeyModifiers.Win : 0);
+        ViewModel.Record(mods, (uint)e.Key);
+    }
+
+    private void OnHotkeyLostFocus(object sender, RoutedEventArgs e) => ViewModel.CancelRecording();
+
+    private void OnHotkeyResetClick(object sender, RoutedEventArgs e) => ViewModel.ResetHotkey();
 
     private void OnErrorClosed(InfoBar sender, InfoBarClosedEventArgs args) => ViewModel.Error = null;
 }

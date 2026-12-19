@@ -1,0 +1,42 @@
+<UserControl
+    x:Class="Ferry.App.TunnelEditorView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Ferry.App">
+    <!-- Tunnel preset form, hosted in a ContentDialog by TunnelsPage (issue #27). -->
+    <StackPanel Spacing="12" MinWidth="420">
+        <TextBox x:Name="NameBox" x:Uid="TunnelNameBox" Text="{x:Bind ViewModel.Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+        <ComboBox x:Name="HostBox" x:Uid="TunnelHostBox" HorizontalAlignment="Stretch" IsEditable="False"
+                  ItemsSource="{x:Bind ViewModel.Hosts}" DisplayMemberPath="Label" SelectedValuePath="Id"
+                  SelectedValue="{x:Bind ViewModel.ViaHostId, Mode=TwoWay}" />
+
+        <ComboBox x:Name="MethodBox" x:Uid="TunnelMethodBox" HorizontalAlignment="Stretch" SelectionChanged="OnMethodChanged" />
+
+        <Grid ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="120" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="120" />
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="LocalPortBox" x:Uid="TunnelLocalPortBox" InputScope="Number"
+                     Text="{x:Bind ViewModel.LocalPort, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+            <TextBox x:Name="RemoteHostBox" x:Uid="TunnelRemoteHostBox" Grid.Column="1"
+                     Text="{x:Bind ViewModel.RemoteHost, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+            <TextBox x:Name="RemotePortBox" x:Uid="TunnelRemotePortBox" Grid.Column="2" InputScope="Number"
+                     Text="{x:Bind ViewModel.RemotePort, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+        </Grid>
+
+        <!-- Live port check: someone else listens on the local port. -->
+        <InfoBar Severity="Warning" IsClosable="False"
+                 IsOpen="{x:Bind local:TunnelEditorView.HasOwner(ViewModel.PortOwner), Mode=OneWay}"
+                 Message="{x:Bind local:TunnelEditorView.PortMessage(ViewModel.PortOwner), Mode=OneWay}" />
+
+        <CheckBox x:Uid="TunnelAutoReconnectBox" IsChecked="{x:Bind ViewModel.AutoReconnect, Mode=TwoWay}" />
+        <CheckBox x:Uid="TunnelStartOnLaunchBox" IsChecked="{x:Bind ViewModel.StartOnLaunch, Mode=TwoWay}" />
+
+        <TextBlock Text="{x:Bind local:TunnelEditorView.Message(ViewModel.ErrorKey, ViewModel.SaveError), Mode=OneWay}"
+                   Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
+                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+    </StackPanel>
+</UserControl>

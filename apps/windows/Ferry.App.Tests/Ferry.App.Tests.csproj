@@ -10,12 +10,18 @@
   <ItemGroup>
     <Compile Include="..\Ferry.App\ViewModels\HostGroups.cs" Link="HostGroups.cs" />
     <Compile Include="..\Ferry.App\Services\Settings.cs" Link="Settings.cs" />
+    <Compile Include="..\Ferry.App\Services\Hotkey.cs" Link="Hotkey.cs" />
+    <Compile Include="..\Ferry.App\ViewModels\HostFilters.cs" Link="HostFilters.cs" />
+    <Compile Include="..\Ferry.App\ViewModels\TunnelInfo.cs" Link="TunnelInfo.cs" />
+    <Compile Include="..\Ferry.App\ViewModels\TunnelEditorViewModel.cs" Link="TunnelEditorViewModel.cs" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+    <!-- TunnelEditorViewModel is an ObservableObject; same version as Ferry.App. -->
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
   </ItemGroup>
 
   <ItemGroup>

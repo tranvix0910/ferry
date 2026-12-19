@@ -1,0 +1,8 @@
+RegisterHotKey
+UnregisterHotKey
+SetWindowSubclass
+RemoveWindowSubclass
+DefSubclassProc
+GetForegroundWindow
+GetDpiForWindow
+WM_HOTKEY

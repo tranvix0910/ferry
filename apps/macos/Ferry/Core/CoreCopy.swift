@@ -23,6 +23,10 @@ extension FfiError {
             String(localized: "Invalid \(field): \(value)")
         case let .Io(message):
             message
+        case let .PortInUse(port, by, pid):
+            by.isEmpty
+                ? String(localized: "Port \(String(port)) is already in use.")
+                : String(localized: "Port \(String(port)) is in use by \(by) (PID \(String(pid))).")
         }
     }
 }

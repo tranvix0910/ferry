@@ -1,23 +1,43 @@
 {
-  "sourceLanguage": "en",
-  "strings": {
-    "%@ was not found. Install it or set its path in Settings > Advanced.": {},
-    "%lld": {},
-    "%lld Hosts": {
-      "localizations": {
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld Host"
+  "sourceLanguage" : "en",
+  "strings" : {
+    "·" : {
+
+    },
+    "%@ %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$lld"
+          }
+        }
+      }
+    },
+    "%@ not found" : {
+
+    },
+    "%@ was not found. Install it or set its path in Settings > Advanced." : {
+
+    },
+    "%lld" : {
+
+    },
+    "%lld hosts" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld host"
                 }
               },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld Hosts"
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hosts"
                 }
               }
             }
@@ -25,21 +45,21 @@
         }
       }
     },
-    "%lld Regions": {
-      "localizations": {
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld Region"
+    "%lld Hosts" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Host"
                 }
               },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld Regions"
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Hosts"
                 }
               }
             }
@@ -47,21 +67,21 @@
         }
       }
     },
-    "%lld Results": {
-      "localizations": {
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld Result"
+    "%lld instances" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld instance"
                 }
               },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld Results"
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld instances"
                 }
               }
             }
@@ -69,21 +89,21 @@
         }
       }
     },
-    "%lld hosts": {
-      "localizations": {
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld host"
+    "%lld Regions" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Region"
                 }
               },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld hosts"
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Regions"
                 }
               }
             }
@@ -91,21 +111,21 @@
         }
       }
     },
-    "%lld instances": {
-      "localizations": {
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld instance"
+    "%lld results" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld result"
                 }
               },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld instances"
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld results"
                 }
               }
             }
@@ -113,21 +133,21 @@
         }
       }
     },
-    "%lld results": {
-      "localizations": {
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld result"
+    "%lld Results" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Result"
                 }
               },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld results"
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Results"
                 }
               }
             }
@@ -135,109 +155,589 @@
         }
       }
     },
-    "%lld sources failed to scan": {},
-    "1 source failed to scan": {},
-    "AWS": {},
-    "AWS config problem": {},
-    "AWS config problem: %@": {},
-    "AWS error %@: %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "AWS error %1$@: %2$@"
+    "%lld sources failed to scan" : {
+
+    },
+    "1 source failed to scan" : {
+
+    },
+    "5432" : {
+
+    },
+    "5433" : {
+
+    },
+    "access denied" : {
+
+    },
+    "Access denied. Check the profile's IAM permissions." : {
+
+    },
+    "Account" : {
+
+    },
+    "Account %@" : {
+
+    },
+    "Account Unknown" : {
+
+    },
+    "Active Tunnels" : {
+
+    },
+    "Add an AWS profile in ~/.aws/config or a host in ~/.ssh/config, then refresh." : {
+
+    },
+    "Addresses" : {
+
+    },
+    "Advanced" : {
+
+    },
+    "All Enabled Regions" : {
+
+    },
+    "All Hosts" : {
+
+    },
+    "All Regions" : {
+
+    },
+    "AWS" : {
+
+    },
+    "AWS config problem" : {
+
+    },
+    "AWS config problem: %@" : {
+
+    },
+    "AWS error %@" : {
+
+    },
+    "AWS error %@: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "AWS error %1$@: %2$@"
           }
         }
       }
     },
-    "Access denied. Check the profile's IAM permissions.": {},
-    "Account %@": {},
-    "Account Unknown": {},
-    "Add an AWS profile in ~/.aws/config or a host in ~/.ssh/config, then refresh.": {},
-    "Advanced": {},
-    "All Enabled Regions": {},
-    "All Regions": {},
-    "Clear Search": {},
-    "Config File": {},
-    "Connect": {},
-    "Connect With": {},
-    "Copied connect command": {},
-    "Copy Connect Command": {},
-    "Data Folder": {},
-    "Default Terminal": {},
-    "Enter an absolute path to an executable file.": {},
-    "Ferry": {},
-    "Ferry could not read its cache: %@": {},
-    "Ferry opens a new Terminal window running `ferry connect`. macOS asks once for permission to control Terminal.": {},
-    "Ferry reads profiles from ~/.aws and never stores credentials. Changing regions rescans that profile.": {},
-    "Found": {},
-    "General": {},
-    "Include this profile in scans": {},
-    "Invalid %@: %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "Invalid %1$@: %2$@"
+    "AWS Profile %@" : {
+
+    },
+    "Bound on 127.0.0.1 only." : {
+
+    },
+    "Cancel" : {
+
+    },
+    "Change Host" : {
+
+    },
+    "Clear Search" : {
+
+    },
+    "Close" : {
+
+    },
+    "Config File" : {
+
+    },
+    "Connect" : {
+
+    },
+    "Connect (↩)" : {
+
+    },
+    "Connect With" : {
+
+    },
+    "Connect With…" : {
+
+    },
+    "connection closed" : {
+
+    },
+    "Copied connect command" : {
+
+    },
+    "Copy Command" : {
+
+    },
+    "Copy Connect Command" : {
+
+    },
+    "Copy Connect Command (⌘C)" : {
+
+    },
+    "Create Tunnel" : {
+
+    },
+    "Data Folder" : {
+
+    },
+    "Default Terminal" : {
+
+    },
+    "Delete %@?" : {
+
+    },
+    "Delete Tunnel" : {
+
+    },
+    "Delete…" : {
+
+    },
+    "Destination" : {
+
+    },
+    "EC2" : {
+
+    },
+    "Edit Tunnel" : {
+
+    },
+    "Edit…" : {
+
+    },
+    "Enter an absolute path to an executable file." : {
+
+    },
+    "Failed: %@" : {
+
+    },
+    "Ferry" : {
+
+    },
+    "Ferry could not read its cache: %@" : {
+
+    },
+    "Ferry opens a new Terminal window running `ferry connect`. macOS asks once for permission to control Terminal." : {
+
+    },
+    "Ferry reads profiles from ~/.aws and never stores credentials. Changing regions rescans that profile." : {
+
+    },
+    "Forward a local port to a database or service through an EC2 or SSH host." : {
+
+    },
+    "Found" : {
+
+    },
+    "General" : {
+
+    },
+    "host key changed" : {
+
+    },
+    "host not connected to SSM" : {
+
+    },
+    "Hostname" : {
+
+    },
+    "Include this profile in scans" : {
+
+    },
+    "Instance" : {
+
+    },
+    "Instance/Host" : {
+
+    },
+    "Invalid %@: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Invalid %1$@: %2$@"
           }
         }
       }
     },
-    "Launch at Login": {},
-    "Log Level": {},
-    "No Hosts Yet": {},
-    "No SSM": {},
-    "No profiles found in ~/.aws/config or ~/.aws/credentials.": {},
-    "Not Found": {},
-    "Not Scanned": {},
-    "Not reachable via SSM. Use Connect With > SSH.": {},
-    "Override Path": {},
-    "Override path for %@": {},
-    "Pending": {},
-    "Press Return to connect": {},
-    "Profile %@ needs to sign in again.": {},
-    "Profiles": {},
-    "Quit Ferry": {},
-    "Recent": {},
-    "Refresh": {},
-    "Regions to scan": {},
-    "Resolve Hosts on Demand": {},
-    "Running": {},
-    "SSH": {},
-    "SSH Config": {},
-    "SSM Lost": {},
-    "SSM Online": {},
-    "SSM Shell": {},
-    "SSO Expired": {},
-    "SSO Session Expired": {},
-    "SSO session expired. Sign in again.": {},
-    "SSO session for %@ expired. Sign in again.": {},
-    "Scan %@": {},
-    "Scan Failed": {},
-    "Scan failed (%@)": {},
-    "Scanning %u of %u": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "Scanning %1$u of %2$u"
+    "invalid preset" : {
+
+    },
+    "Kind" : {
+
+    },
+    "Last Seen" : {
+
+    },
+    "Launch at Login" : {
+
+    },
+    "Leave Remote Host empty to forward to the via host itself." : {
+
+    },
+    "Local Port" : {
+
+    },
+    "local port in use" : {
+
+    },
+    "localhost:%@ → %@:%@ via %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "localhost:%1$@ → %2$@:%3$@ via %4$@"
           }
         }
       }
     },
-    "Scanning Sources": {},
-    "Search Hosts": {},
-    "Search hosts, instance IDs, IPs": {},
-    "Settings": {},
-    "Show in Finder": {},
-    "Sign In": {},
-    "Skips `ssh -G` for every host during scans. Turn on if your config uses `Match exec`, which runs a command on each resolve.": {},
-    "Stopped": {},
-    "Terminal": {},
-    "This host is no longer in the cache. Refresh and try again.": {},
-    "Tools": {},
-    "Version": {},
-    "·": {}
+    "Log Level" : {
+
+    },
+    "Manual" : {
+
+    },
+    "Method" : {
+
+    },
+    "Name" : {
+
+    },
+    "New Tunnel" : {
+
+    },
+    "New Tunnel (⌘N)" : {
+
+    },
+    "New Tunnel…" : {
+
+    },
+    "No Host Selected" : {
+
+    },
+    "No Hosts Yet" : {
+
+    },
+    "No profiles found in ~/.aws/config or ~/.aws/credentials." : {
+
+    },
+    "No SSM" : {
+
+    },
+    "No Tunnels Yet" : {
+
+    },
+    "Not Found" : {
+
+    },
+    "Not reachable via SSM. Use Connect With > SSH." : {
+
+    },
+    "Not Scanned" : {
+
+    },
+    "Open Ferry" : {
+
+    },
+    "Opens Quick Search from any app." : {
+
+    },
+    "Optional, e.g. db.internal" : {
+
+    },
+    "Orders DB" : {
+
+    },
+    "Override Path" : {
+
+    },
+    "Override path for %@" : {
+
+    },
+    "Pending" : {
+
+    },
+    "Port" : {
+
+    },
+    "Port %@ is in use by %@ (PID %@)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Port %1$@ is in use by %2$@ (PID %3$@)"
+          }
+        }
+      }
+    },
+    "Press Return to connect" : {
+
+    },
+    "Private IP" : {
+
+    },
+    "Profile %@ needs to sign in again." : {
+
+    },
+    "Profile %@ signs out in %u minutes. Sign in to keep tunnels up." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Profile %@ signs out in %u minute. Sign in to keep tunnels up."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Profile %@ signs out in %u minutes. Sign in to keep tunnels up."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Profiles" : {
+
+    },
+    "Public DNS" : {
+
+    },
+    "Public IP" : {
+
+    },
+    "Quick Search" : {
+
+    },
+    "Quit Ferry" : {
+
+    },
+    "Recent" : {
+
+    },
+    "Reconnect Automatically" : {
+
+    },
+    "Reconnecting in %us (attempt %u)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Reconnecting in %1$us (attempt %2$u)"
+          }
+        }
+      }
+    },
+    "Refresh" : {
+
+    },
+    "Refresh (⌘R)" : {
+
+    },
+    "Region" : {
+
+    },
+    "Regions to scan" : {
+
+    },
+    "Remote Host" : {
+
+    },
+    "Remote Port" : {
+
+    },
+    "Resolve Hosts on Demand" : {
+
+    },
+    "Retry" : {
+
+    },
+    "Running" : {
+
+    },
+    "Save" : {
+
+    },
+    "Scan %@" : {
+
+    },
+    "Scan Failed" : {
+
+    },
+    "Scan failed (%@)" : {
+
+    },
+    "Scanning %u of %u" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Scanning %1$u of %2$u"
+          }
+        }
+      }
+    },
+    "Scanning Sources" : {
+
+    },
+    "Search hosts" : {
+
+    },
+    "Search Hosts" : {
+
+    },
+    "Search hosts, instance IDs, IPs" : {
+
+    },
+    "Settings" : {
+
+    },
+    "Show Details" : {
+
+    },
+    "Show Details (⌘I)" : {
+
+    },
+    "Show in Finder" : {
+
+    },
+    "Sign In" : {
+
+    },
+    "Skips `ssh -G` for every host during scans. Turn on if your config uses `Match exec`, which runs a command on each resolve." : {
+
+    },
+    "Source" : {
+
+    },
+    "Sources" : {
+
+    },
+    "SSH" : {
+
+    },
+    "SSH authentication failed" : {
+
+    },
+    "SSH Config" : {
+
+    },
+    "SSM" : {
+
+    },
+    "SSM Lost" : {
+
+    },
+    "SSM Online" : {
+
+    },
+    "SSM Shell" : {
+
+    },
+    "SSO Expired" : {
+
+    },
+    "SSO session expired" : {
+
+    },
+    "SSO Session Expired" : {
+
+    },
+    "SSO session expired. Sign in again." : {
+
+    },
+    "SSO Session Expiring" : {
+
+    },
+    "SSO session for %@ expired. Sign in again." : {
+
+    },
+    "Start %@" : {
+
+    },
+    "Start Tunnel" : {
+
+    },
+    "Start When Ferry Opens" : {
+
+    },
+    "Starting" : {
+
+    },
+    "State" : {
+
+    },
+    "Status" : {
+
+    },
+    "Stop %@" : {
+
+    },
+    "Stop Tunnel" : {
+
+    },
+    "Stopped" : {
+
+    },
+    "Subnet" : {
+
+    },
+    "Tags" : {
+
+    },
+    "Terminal" : {
+
+    },
+    "The preset is removed." : {
+
+    },
+    "The tunnel is up again." : {
+
+    },
+    "The tunnel stops and its preset is removed." : {
+
+    },
+    "This host is no longer in the cache. Refresh and try again." : {
+
+    },
+    "This Mac" : {
+
+    },
+    "Tools" : {
+
+    },
+    "Tunnel %@ Failed" : {
+
+    },
+    "Tunnel %@ Reconnected" : {
+
+    },
+    "Tunnels" : {
+
+    },
+    "Tunnels need a newer Ferry core." : {
+
+    },
+    "Up" : {
+
+    },
+    "Up for %@" : {
+
+    },
+    "User" : {
+
+    },
+    "Version" : {
+
+    },
+    "Via Host" : {
+
+    },
+    "VPC" : {
+
+    }
   },
-  "version": "1.0"
+  "version" : "1.0"
 }
