@@ -106,6 +106,9 @@ schemes:
     test:
       config: Debug
       targets: [FerryTests]
+      # Tests run inside Ferry.app; keep it off the user's real ferry.db.
+      environmentVariables:
+        FERRY_DATA_DIR: /tmp/ferry-xctest
     run:
       config: Debug
     archive:

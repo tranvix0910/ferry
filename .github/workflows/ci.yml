@@ -60,8 +60,7 @@ jobs:
       - name: Swift bindings drift
         run: git diff --exit-code -- apps/macos/Ferry/Core/Generated
       - run: sh tests/ffi-swift/run.sh
-      # No test target yet; switch to `xcodebuild test` once one exists.
-      - run: xcodebuild -project apps/macos/Ferry.xcodeproj -scheme Ferry -configuration Debug -derivedDataPath build/dd build
+      - run: xcodebuild -project apps/macos/Ferry.xcodeproj -scheme Ferry -configuration Debug -derivedDataPath build/dd test
         env:
           FERRY_SKIP_RUST: "1"
 
@@ -91,8 +90,6 @@ jobs:
     name: Windows app (${{ matrix.platform }})
     runs-on: windows-latest
     timeout-minutes: 60
-    # shortcut: the WinUI shell (#5) has never been built on Windows; drop this once the job is green.
-    continue-on-error: true
     strategy:
       fail-fast: false
       matrix:
