@@ -47,6 +47,8 @@ targets:
         # Run Script phases call cargo and write outside the sandboxed paths.
         ENABLE_USER_SCRIPT_SANDBOXING: NO
         DEAD_CODE_STRIPPING: YES
+        SWIFT_EMIT_LOC_STRINGS: YES
+        LOCALIZATION_PREFERS_STRING_CATALOGS: YES
       configs:
         # Xcode drops Hardened Runtime for ad-hoc ("-") signing. Release has no debug dylib, so force it there;
         # in Debug it would break loading Ferry.debug.dylib (library validation, no Team ID).
@@ -61,6 +63,19 @@ targets:
           mkdir -p "$helpers"
           cp "$SRCROOT/../../target/universal/release/ferry" "$helpers/ferry"
           codesign --force --options runtime --timestamp=none --sign "${EXPANDED_CODE_SIGN_IDENTITY:--}" "$helpers/ferry"
+  FerryTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [FerryTests]
+    dependencies:
+      - target: Ferry
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/Ferry.app/Contents/MacOS/Ferry
+        BUNDLE_LOADER: $(TEST_HOST)
+        SWIFT_INCLUDE_PATHS: $(SRCROOT)/Frameworks/FerryCore.xcframework/macos-arm64_x86_64/Headers
+        CODE_SIGN_IDENTITY: "-"
 aggregateTargets:
   # Separate target so the xcframework exists before the app target processes it (avoids a build cycle).
   RustCore:
@@ -75,6 +90,9 @@ schemes:
     build:
       targets:
         Ferry: all
+    test:
+      config: Debug
+      targets: [FerryTests]
     run:
       config: Debug
     archive:

@@ -1,0 +1,248 @@
+import SwiftUI
+
+/// Settings window: macOS tabbed style (PLAN §5.1).
+struct SettingsView: View {
+    @Bindable var model: SettingsModel
+
+    var body: some View {
+        TabView {
+            Tab("General", systemImage: IconKey.settings.symbol()) { GeneralSettings(model: model) }
+            Tab("AWS", systemImage: IconKey.hostEc2.symbol()) { AwsSettings(model: model) }
+            Tab("SSH", systemImage: IconKey.hostSsh.symbol()) { SshSettings(model: model) }
+            Tab("Advanced", systemImage: "wrench.and.screwdriver") { AdvancedSettings(model: model) }
+        }
+        .scenePadding()
+        .frame(width: 560, height: 460)
+        .task { await model.load() }
+    }
+}
+
+struct GeneralSettings: View {
+    @Bindable var model: SettingsModel
+
+    var body: some View {
+        Form {
+            Section {
+                Toggle("Launch at Login", isOn: Binding(get: { model.launchAtLogin }, set: model.setLaunchAtLogin))
+                if let error = model.launchError {
+                    Label(error, systemImage: IconKey.warning.symbol())
+                        .font(.caption)
+                        .foregroundStyle(.orange)
+                }
+            }
+            Section {
+                Picker("Default Terminal", selection: Binding(get: { model.terminal }, set: model.setTerminal)) {
+                    Label("Terminal", systemImage: IconKey.terminal.symbol()).tag("TerminalApp")
+                }
+            } footer: {
+                Text("Ferry opens a new Terminal window running `ferry connect`. macOS asks once for permission to control Terminal.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Section {
+                LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")
+            }
+        }
+        .formStyle(.grouped)
+    }
+}
+
+struct AwsSettings: View {
+    @Bindable var model: SettingsModel
+
+    var body: some View {
+        Form {
+            Section {
+                if let error = model.profilesError {
+                    Label(error, systemImage: IconKey.error.symbol()).foregroundStyle(.red)
+                } else if model.profiles.isEmpty {
+                    Text("No profiles found in ~/.aws/config or ~/.aws/credentials.")
+                        .foregroundStyle(.secondary)
+                }
+                ForEach(model.profiles) { profile in
+                    ProfileRow(model: model, profile: profile)
+                }
+            } header: {
+                Text("Profiles")
+            } footer: {
+                Text("Ferry reads profiles from ~/.aws and never stores credentials. Changing regions rescans that profile.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .formStyle(.grouped)
+    }
+}
+
+private struct ProfileRow: View {
+    let model: SettingsModel
+    let profile: ProfileSetting
+
+    var body: some View {
+        let status = model.status(profile.name)
+        HStack(spacing: 12) {
+            Image(icon: .hostEc2)
+                .symbolRenderingMode(.hierarchical)
+                .font(.title3)
+                .foregroundStyle(profile.scan ? Theme.teal : .secondary)
+                .frame(width: 24)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(profile.name).font(.body.weight(.medium))
+                HStack(spacing: 4) {
+                    Text(status.account.map { "Account \($0)" } ?? String(localized: "Account Unknown"))
+                        .monospacedDigit()
+                    Text("·")
+                    Label(status.text, systemImage: status.ok ? "checkmark.circle" : IconKey.warning.symbol())
+                        .foregroundStyle(status.ok ? Color.secondary : .orange)
+                }
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+            }
+            Spacer()
+            RegionMenu(model: model, profile: profile)
+                .disabled(!profile.scan)
+            Toggle("Scan \(profile.name)", isOn: Binding(get: { profile.scan }, set: { model.setScan(profile.name, $0) }))
+                .labelsHidden()
+                .toggleStyle(.switch)
+                .controlSize(.small)
+                .help("Include this profile in scans")
+        }
+        .padding(.vertical, 2)
+    }
+}
+
+private struct RegionMenu: View {
+    let model: SettingsModel
+    let profile: ProfileSetting
+
+    var body: some View {
+        Menu {
+            Button {
+                model.clearRegions(profile.name)
+            } label: {
+                if profile.regions.isEmpty { Label("All Enabled Regions", systemImage: "checkmark") } else { Text("All Enabled Regions") }
+            }
+            Divider()
+            ForEach(SettingsModel.regions, id: \.self) { region in
+                Button {
+                    model.toggleRegion(profile.name, region)
+                } label: {
+                    if profile.regions.contains(region) { Label(region, systemImage: "checkmark") } else { Text(region) }
+                }
+            }
+        } label: {
+            Text(title).monospacedDigit()
+        }
+        .menuStyle(.button)
+        .fixedSize()
+        .help("Regions to scan")
+    }
+
+    private var title: String {
+        switch profile.regions.count {
+        case 0: String(localized: "All Regions")
+        case 1: profile.regions.first ?? ""
+        default: String(localized: "\(profile.regions.count) Regions")
+        }
+    }
+}
+
+struct SshSettings: View {
+    @Bindable var model: SettingsModel
+
+    var body: some View {
+        Form {
+            Section {
+                LabeledContent("Config File") {
+                    Text(model.sshConfigPath).font(.body.monospaced()).textSelection(.enabled)
+                }
+                Toggle(isOn: Binding(get: { model.resolveOnDemand }, set: model.setResolveOnDemand)) {
+                    Text("Resolve Hosts on Demand")
+                    Text("Skips `ssh -G` for every host during scans. Turn on if your config uses `Match exec`, which runs a command on each resolve.")
+                }
+            }
+        }
+        .formStyle(.grouped)
+    }
+}
+
+struct AdvancedSettings: View {
+    @Bindable var model: SettingsModel
+
+    var body: some View {
+        Form {
+            Section("Tools") {
+                ForEach($model.tools) { $tool in
+                    ToolPathRow(tool: $tool) { model.commitOverride(tool.id) }
+                }
+            }
+            Section {
+                LabeledContent("Data Folder") {
+                    HStack {
+                        Text(model.dataDir.isEmpty ? "—" : model.dataDir)
+                            .font(.caption.monospaced())
+                            .textSelection(.enabled)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                        Button("Show in Finder", systemImage: "folder") {
+                            NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: model.dataDir)])
+                        }
+                        .labelStyle(.iconOnly)
+                        .buttonStyle(.borderless)
+                        .help("Show in Finder")
+                        .disabled(model.dataDir.isEmpty)
+                    }
+                }
+                Picker("Log Level", selection: Binding(get: { model.logLevel }, set: model.setLogLevel)) {
+                    ForEach(SettingsModel.logLevels, id: \.self) { Text($0.capitalized).tag($0) }
+                }
+            }
+        }
+        .formStyle(.grouped)
+    }
+}
+
+private struct ToolPathRow: View {
+    @Binding var tool: ToolPath
+    let commit: () -> Bool
+    @State private var invalid = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text(tool.title).font(.body.monospaced())
+                Spacer()
+                if let detected = tool.detected {
+                    Label("Found", systemImage: "checkmark.circle.fill")
+                        .foregroundStyle(.green)
+                        .help(detected)
+                } else {
+                    Label("Not Found", systemImage: IconKey.warning.symbol())
+                        .foregroundStyle(.orange)
+                }
+            }
+            .font(.callout)
+            .symbolRenderingMode(.hierarchical)
+            TextField("Override Path", text: $tool.override, prompt: Text(tool.detected ?? "/path/to/\(tool.title)"))
+                .font(.caption.monospaced())
+                .onSubmit { invalid = !commit() }
+                .accessibilityLabel(Text("Override path for \(tool.title)"))
+            if invalid {
+                Label("Enter an absolute path to an executable file.", systemImage: IconKey.error.symbol())
+                    .font(.caption)
+                    .foregroundStyle(.red)
+            }
+        }
+    }
+}
+
+#Preview("Settings") {
+    SettingsView(model: .sample())
+}
+
+#Preview("General") { GeneralSettings(model: .sample()).frame(width: 520, height: 400) }
+#Preview("AWS") { AwsSettings(model: .sample()).frame(width: 520, height: 400) }
+#Preview("SSH") { SshSettings(model: .sample()).frame(width: 520, height: 400) }
+#Preview("Advanced") { AdvancedSettings(model: .sample()).frame(width: 520, height: 400) }
