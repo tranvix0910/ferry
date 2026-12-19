@@ -1,0 +1,14 @@
+<Window
+    x:Class="Ferry.App.TrayFlyoutWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Window.SystemBackdrop>
+        <DesktopAcrylicBackdrop />
+    </Window.SystemBackdrop>
+
+    <!-- Placeholder: Quick Search and the host list land in M1. -->
+    <StackPanel Padding="16" Spacing="12">
+        <AutoSuggestBox x:Uid="QuickSearchBox" QueryIcon="Find" />
+        <TextBlock x:Uid="FlyoutEmptyText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+    </StackPanel>
+</Window>

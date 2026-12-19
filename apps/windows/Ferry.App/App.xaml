@@ -1,0 +1,17 @@
+<Application
+    x:Class="Ferry.App.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+            </ResourceDictionary.MergedDictionaries>
+            <!-- Brand colors: design/app-icon/README.md. Text and status keep system colors. -->
+            <Color x:Key="FerryTealColor">#2EC4B6</Color>
+            <Color x:Key="FerryNavyColor">#0E4D7A</Color>
+            <SolidColorBrush x:Key="FerryTealBrush" Color="{StaticResource FerryTealColor}" />
+            <SolidColorBrush x:Key="FerryNavyBrush" Color="{StaticResource FerryNavyColor}" />
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

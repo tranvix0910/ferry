@@ -10,3 +10,8 @@ obj/
 .vs/
 *.user
 # generated bindings live in apps/*/Core; commit them (CI checks drift)
+# Build outputs
+/build/
+apps/macos/Frameworks/
+*.dylib
+*.a

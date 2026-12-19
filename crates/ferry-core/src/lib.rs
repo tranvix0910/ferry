@@ -3,6 +3,7 @@
 
 pub mod error;
 pub mod icons;
+pub mod logging;
 pub mod validate;
 
 pub use error::CoreError;

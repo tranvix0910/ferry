@@ -11,6 +11,20 @@ publish = false
 [lib]
 crate-type = ["lib", "staticlib", "cdylib"]
 
+[[bin]]
+name = "uniffi-bindgen"
+path = "uniffi-bindgen.rs"
+required-features = ["bindgen"]
+
+[features]
+bindgen = ["uniffi/cli"]
+
 [dependencies]
 ferry-core.workspace = true
-# uniffi is added in M0 ("UniFFI hello from Swift and C#"), pinned to the version uniffi-bindgen-cs supports.
+thiserror.workspace = true
+# Pinned to the uniffi-rs version uniffi-bindgen-cs v0.12.1+v0.32.2 targets.
+uniffi = { version = "=0.32.2", features = ["tokio"] }
+tokio = { version = "1", features = ["time"] }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt"] }
