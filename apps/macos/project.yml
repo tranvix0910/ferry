@@ -41,7 +41,7 @@ targets:
         SWIFT_INCLUDE_PATHS: $(FERRY_CORE_SLICE)/Headers
         LIBRARY_SEARCH_PATHS: $(FERRY_CORE_SLICE)
         OTHER_LDFLAGS: -lferry_ffi
-        MARKETING_VERSION: "0.0.1"
+        MARKETING_VERSION: "0.3.0"
         CURRENT_PROJECT_VERSION: "1"
         GENERATE_INFOPLIST_FILE: YES
         # Sparkle keys (SUFeedURL, SUPublicEDKey) merged into the generated plist.
