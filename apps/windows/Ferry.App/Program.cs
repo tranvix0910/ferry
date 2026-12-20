@@ -13,6 +13,8 @@ public static class Program
     [STAThread]
     private static void Main()
     {
+        // A WinUI app that dies before its first window shows nothing; leave a trace the user can send.
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => WriteCrashLog(e.ExceptionObject);
         // Exits the process for Velopack hook invocations; applies an update downloaded by a previous run.
         VelopackApp.Build().Run();
         _ = DownloadUpdateAsync();
@@ -24,6 +26,21 @@ public static class Program
                 new DispatcherQueueSynchronizationContext(DispatcherQueue.GetForCurrentThread()));
             _ = new App();
         });
+    }
+
+    /// %LOCALAPPDATA%\Ferry\logs\startup-crash.log, next to the core's log files.
+    internal static void WriteCrashLog(object error)
+    {
+        try
+        {
+            var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Ferry", "logs");
+            Directory.CreateDirectory(dir);
+            File.AppendAllText(Path.Combine(dir, "startup-crash.log"), $"{DateTime.Now:O} {error}{Environment.NewLine}");
+        }
+        catch (Exception)
+        {
+            // Nothing else to report to.
+        }
     }
 
     // shortcut: silent download, applied on the next start; add a "Restart to update" prompt when users ask.

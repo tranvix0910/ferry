@@ -107,3 +107,11 @@ jobs:
       - run: dotnet build apps/windows/Ferry.sln -c Debug -p:Platform=${{ matrix.platform }}
         env:
           FERRY_TARGETS: ${{ matrix.platform == 'x64' && 'x86_64-pc-windows-msvc' || 'x86_64-pc-windows-msvc,aarch64-pc-windows-msvc' }}
+      # The installer ships `dotnet publish` output; without resources.pri the app exits before its first window.
+      - name: Publish and check XAML resources
+        shell: pwsh
+        run: |
+          $rid = '${{ matrix.platform }}' -eq 'x64' ? 'win-x64' : 'win-arm64'
+          dotnet publish apps/windows/Ferry.App/Ferry.App.csproj -c Release -p:Platform=${{ matrix.platform }} -r $rid --self-contained -p:SkipRustBuild=true -o build/publish
+          if (-not (Test-Path build/publish/resources.pri)) { throw 'resources.pri missing from publish output' }
+          Get-ChildItem build/publish -Recurse -Filter *.xbf | Measure-Object | ForEach-Object { if ($_.Count -eq 0) { throw 'no compiled XAML (.xbf) in publish output' } }
