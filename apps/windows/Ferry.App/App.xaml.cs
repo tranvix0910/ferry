@@ -23,7 +23,11 @@ public partial class App : Application
     private NetworkWatcher? _network;
     private Windows.UI.ViewManagement.UISettings? _ui;
 
-    public App() => InitializeComponent();
+    public App()
+    {
+        UnhandledException += (_, e) => Program.WriteCrashLog(e.Exception);
+        InitializeComponent();
+    }
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {

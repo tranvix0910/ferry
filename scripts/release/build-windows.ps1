@@ -56,6 +56,8 @@ try {
         dotnet publish apps/windows/Ferry.App/Ferry.App.csproj -c Release "-p:Platform=$arch" -r $r --self-contained `
             "-p:Version=$version" -p:SkipRustBuild=true -o $publish
         if ($LASTEXITCODE) { exit $LASTEXITCODE }
+        # Without these the installed app exits before its first window (v0.3.0 shipped that way).
+        if (-not (Test-Path (Join-Path $publish 'Ferry.pri'))) { throw "Ferry.pri missing from $publish" }
         # The app finds the CLI next to Ferry.exe (ferry-ffi ferry_cli()).
         Copy-Item "target/$($rust[$arch])/release/ferry.exe" $publish -Force
 

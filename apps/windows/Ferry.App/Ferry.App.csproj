@@ -15,6 +15,9 @@
     <!-- Unpackaged (Velopack installs it); bundle the Windows App SDK runtime so no separate install is needed. -->
     <WindowsPackageType>None</WindowsPackageType>
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <!-- Unpackaged apps need this to emit resources.pri and the compiled XAML (.xbf); without it the
+         published app has no XAML resources and exits at startup with no window. -->
+    <EnableMsixTooling>true</EnableMsixTooling>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <!-- CsWin32 P/Invoke (RegisterHotKey, window subclassing) uses pointers. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
