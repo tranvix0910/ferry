@@ -107,7 +107,7 @@ jobs:
       - run: dotnet build apps/windows/Ferry.sln -c Debug -p:Platform=${{ matrix.platform }}
         env:
           FERRY_TARGETS: ${{ matrix.platform == 'x64' && 'x86_64-pc-windows-msvc' || 'x86_64-pc-windows-msvc,aarch64-pc-windows-msvc' }}
-      # The installer ships `dotnet publish` output; without the app's PRI and .xbf it exits before its first window.
+      # The installer ships `dotnet publish` output; without the app's PRI it exits before its first window.
       - name: Publish and check XAML resources
         shell: pwsh
         run: |
@@ -116,6 +116,5 @@ jobs:
           # Unpackaged apps name the app's PRI after the assembly (Ferry.pri), not resources.pri.
           Get-ChildItem build/publish -Filter *.pri | ForEach-Object Name
           if (-not (Test-Path build/publish/Ferry.pri)) { throw 'Ferry.pri missing from publish output' }
-          $xbf = @(Get-ChildItem build/publish -Recurse -Filter *.xbf)
-          "xbf files: $($xbf.Count)"
-          if ($xbf.Count -eq 0) { throw 'no compiled XAML (.xbf) in publish output' }
+          # Release embeds the compiled XAML (.xbf) inside Ferry.pri, so there are no loose .xbf files.
+          "Ferry.pri: $((Get-Item build/publish/Ferry.pri).Length) bytes"
