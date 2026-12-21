@@ -4,6 +4,16 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-21
+
+### Fixed
+
+- macOS: the 0.3.0 `.dmg` aborted at launch with "Library not loaded: Sparkle.framework". Ad-hoc builds were signed with Hardened Runtime, whose library validation rejects the ad-hoc Sparkle framework. Ad-hoc builds now skip Hardened Runtime (Developer ID builds keep it), and the release script launches the signed app before packaging it.
+
+### Added
+
+- Homebrew: `brew install --cask tranvix0910/tap/ferry` installs the app and links the `ferry` CLI.
+
 ## [0.3.0] - 2026-12-18
 
 First release with packaged builds. It includes everything from M0, v0.1, v0.2 and v0.3.

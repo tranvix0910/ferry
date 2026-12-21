@@ -1,72 +1,212 @@
+<div align="center">
+
+<img src="design/app-icon/export/ferry-256.png" alt="Ferry app icon" width="128" height="128">
+
 # Ferry
 
-A lightweight menu bar (macOS) and tray (Windows) app that finds your hosts, EC2 instances or any SSH server, and connects to them in one step: SSM shell, SSH, or port forwarding.
+**Find a host, press Enter, get a shell.**
 
-> **Status:** alpha, v0.3. The Rust core, the `ferry` CLI and the macOS app build and run. The Windows app is written and its view-model tests pass, but it has not been built or run on Windows yet. Tunnels, power actions and the native SSO sign-in have only been tested against fakes and mocks so far.
+A menu bar (macOS) and tray (Windows) app for EC2 instances and SSH servers:
+SSM shells, SSH, SSH over SSM and port-forward tunnels, from one search box.
 
-## Features
+[![CI](https://github.com/tranvix0910/ferry/actions/workflows/ci.yml/badge.svg)](https://github.com/tranvix0910/ferry/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/tranvix0910/ferry?label=release)](https://github.com/tranvix0910/ferry/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Platforms](https://img.shields.io/badge/platforms-macOS%2026%2B%20%7C%20Windows%2011-lightgrey)
 
-- **Menu bar panel / tray flyout:** type a few letters, press Enter, get an SSM or SSH shell.
-- **Quick Search:** a global hotkey (Option-Space on macOS, Ctrl+Alt+Space on Windows) opens a centered search window from anywhere.
-- **Main window:** sidebar with All Hosts, Recent, Favorites, Tunnels, Groups and Sources (AWS profiles, SSH config, manual hosts), a sortable host table and a detail pane with addresses and tags.
-- **Connect methods:** SSM shell, SSH, and SSH over SSM (`ssh` with `ferry proxy-ssm` as ProxyCommand, no open port 22 needed).
-- **Tunnels:** saved port-forward presets over SSM (to the instance or a remote host such as RDS) or `ssh -L`, bound on 127.0.0.1 only, with auto reconnect, start on launch and port-conflict checks.
-- **Favorites, groups, history:** star a host (Cmd-D / Ctrl+D), drag hosts into groups, and Recent comes from your connect history. Search ranks favorites and recent hosts first.
-- **Manual hosts:** add any SSH host by hand (Cmd-N / Ctrl+N), with the same validation `ferry connect` uses.
-- **Native SSO sign-in:** the AWS device flow inside Ferry, with the code shown in large type. The token goes to `~/.aws/sso/cache` in the AWS CLI format, so both tools share it. Falls back to `aws sso login`.
-- **EC2 power actions:** Start, Stop and Reboot with a confirmation that shows account, region and instance. Production-tagged hosts require typing the name. Read-only mode hides them.
-- **Open in AWS Console** and **settings export/import** (JSON; credentials, tokens and machine paths never leave the machine).
-- **Notifications:** tunnel failed, tunnel reconnected, SSO session about to expire (with Sign In).
-- **Auto-update:** Sparkle on macOS, Velopack on Windows.
+[Install](#install) · [Features](#features) · [Screenshots](#screenshots) · [CLI](#command-line) · [Building](#building) · [Architecture](#architecture)
 
-| Menu bar panel | Quick Search | Main window |
-|---|---|---|
-| ![Panel with tunnels, light](docs/screenshots/panel-with-tunnels-light.png) | ![Quick Search, dark](docs/screenshots/quick-search-dark.png) | ![Main window, light](docs/screenshots/main-window-light.png) |
+<br>
 
-| Favorites and groups | Tunnels | Tunnel editor |
-|---|---|---|
-| ![Group with inspector, light](docs/screenshots/favorites-groups-light.png) | ![Tunnels, light](docs/screenshots/tunnels-light.png) | ![Tunnel editor, light](docs/screenshots/tunnel-editor-light.png) |
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/main-window-inspector-dark.png">
+  <img src="docs/screenshots/main-window-inspector-light.png" alt="Ferry main window: sidebar with sources and groups, host table with SSM status, and the inspector for an EC2 instance" width="900">
+</picture>
 
-| SSO sign-in | Power confirmation | Manual host |
-|---|---|---|
-| ![SSO device code, light](docs/screenshots/sso-device-code-light.png) | ![Stop a production host, dark](docs/screenshots/power-confirm-production-dark.png) | ![Manual host editor, dark](docs/screenshots/manual-host-editor-dark.png) |
+</div>
 
-Screenshots are rendered offscreen from sample data, so glass controls show a material stand-in instead of live Liquid Glass.
+## Why Ferry
+
+Getting a shell on an EC2 instance usually means finding the instance ID in the console, remembering the profile and region, then typing an `aws ssm start-session` command. Ferry indexes every AWS profile and your `~/.ssh/config` once, so the next connect is a few keystrokes from the menu bar.
+
+- **Fast:** click the menu bar icon or press the global hotkey, type a few letters, press Enter.
+- **Uses what you already have:** `~/.aws` profiles and SSO, `~/.ssh/config`, ssh-agent, and the terminal you already use. Ferry stores no credentials.
+- **Native on both platforms:** SwiftUI with Liquid Glass on macOS 26, WinUI 3 with Mica on Windows 11, one shared Rust core.
 
 ## Install
 
-Download the latest build from [Releases](https://github.com/tranvix0910/ferry/releases):
+### macOS with Homebrew
 
-- **macOS 26+:** `Ferry-<version>.dmg`. Open it and drag Ferry to Applications. The `ferry` CLI ships inside the app at `Ferry.app/Contents/Helpers/ferry`; link it onto your PATH with `ln -s /Applications/Ferry.app/Contents/Helpers/ferry /usr/local/bin/ferry`.
-- **Windows 11 22H2+:** `Ferry-win-x64-Setup.exe` or `Ferry-win-arm64-Setup.exe`.
+```bash
+brew install --cask tranvix0910/tap/ferry
+xattr -dr com.apple.quarantine /Applications/Ferry.app
+```
 
-Both apps update themselves from GitHub Releases. Until signing secrets are configured, builds are unsigned: macOS Gatekeeper blocks the app (right-click > Open) and Windows SmartScreen warns. Ferry needs the AWS CLI v2 and the Session Manager plugin for SSM features, and OpenSSH for SSH.
+This installs `Ferry.app` and links the `ferry` CLI onto your PATH. Builds are not notarized yet, so the second command is needed: without it macOS blocks the app and kills the CLI.
 
-## Goals
+### Direct download
 
-- Click the menu bar icon, type a few letters, press Enter, get a shell. Under 5 seconds.
-- Native on both platforms: SwiftUI with Liquid Glass on macOS 26, WinUI 3 with Mica on Windows 11.
-- Reuses what you already have: `~/.aws` profiles and SSO, `~/.ssh/config`, ssh-agent. Ferry stores no credentials.
-- Port-forward tunnels (RDS, internal services) that survive sleep/wake and network changes.
+Get the latest build from [Releases](https://github.com/tranvix0910/ferry/releases/latest).
+
+| Platform | File | Notes |
+|---|---|---|
+| macOS 26+ (Apple silicon and Intel) | `Ferry-<version>.dmg` | Drag Ferry to Applications. The CLI is at `Ferry.app/Contents/Helpers/ferry`: `ln -s /Applications/Ferry.app/Contents/Helpers/ferry /usr/local/bin/ferry` |
+| Windows 11 22H2+ x64 | `Ferry-win-x64-Setup.exe` | Or `Ferry-win-x64-Portable.zip` |
+| Windows 11 22H2+ Arm64 | `Ferry-win-arm64-Setup.exe` | Or `Ferry-win-arm64-Portable.zip` |
+
+Both apps update themselves from GitHub Releases (Sparkle on macOS, Velopack on Windows). Until signing is set up, Gatekeeper blocks the macOS app (right-click > Open) and SmartScreen warns on Windows.
+
+### Requirements
+
+| Feature | Needs |
+|---|---|
+| SSM shell, SSM tunnels, SSH over SSM | [AWS CLI v2](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) and the [Session Manager plugin](https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-install-plugin.html) (`brew install awscli` and `brew install --cask session-manager-plugin`) |
+| SSH, SSH tunnels | OpenSSH (built into macOS and Windows 11) |
+| AWS inventory | A profile in `~/.aws/config` with `ec2:DescribeInstances` and `ssm:DescribeInstanceInformation` |
+
+Run `ferry doctor` to see which tools, profiles and paths Ferry finds.
+
+## Features
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+**Connect**
+- SSM shell, SSH, and SSH over SSM (`ssh` with `ferry proxy-ssm` as ProxyCommand, no open port 22).
+- Opens in Terminal, iTerm2, Ghostty or WezTerm on macOS, and Windows Terminal or a console window on Windows.
+- Quick Search from anywhere: Option-Space on macOS, Ctrl+Alt+Space on Windows.
+
+**Tunnels**
+- Saved port-forward presets over SSM, to the instance or a remote host such as RDS, or over `ssh -L`.
+- Bound to 127.0.0.1 only, with port-conflict checks and start on launch.
+- Reconnect with backoff after sleep, network changes and SSM idle timeouts.
+
+</td>
+<td width="50%" valign="top">
+
+**Organize**
+- Inventory from every AWS profile and region, `~/.ssh/config`, and hosts you add by hand.
+- Favorites (Cmd-D / Ctrl+D), groups by drag and drop, and Recent from your connect history.
+- Search matches names, instance IDs, IPs and tags, with favorites and recent hosts ranked first.
+
+**AWS**
+- Native SSO sign-in (device flow) that writes the same token cache as the AWS CLI.
+- Start, Stop and Reboot with a two-step confirmation. Hosts tagged as production require typing the name. Read-only mode turns the actions off.
+- Open in AWS Console, settings export and import, and notifications for tunnel failures and SSO expiry.
+
+</td>
+</tr>
+</table>
+
+## Screenshots
+
+Screenshots follow your GitHub theme (light or dark). They are rendered from sample data, so glass controls show a material stand-in for live Liquid Glass.
+
+<table>
+<tr>
+<th width="33%">Menu bar panel</th>
+<th width="33%">Quick Search</th>
+<th width="33%">Tunnel editor</th>
+</tr>
+<tr>
+<td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/panel-with-tunnels-dark.png"><img src="docs/screenshots/panel-with-tunnels-light.png" alt="Menu bar panel with active, reconnecting and failed tunnels, and recent hosts"></picture></td>
+<td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/quick-search-dark.png"><img src="docs/screenshots/quick-search-light.png" alt="Quick Search window filtering hosts"></picture></td>
+<td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/tunnel-editor-dark.png"><img src="docs/screenshots/tunnel-editor-light.png" alt="Tunnel editor for an SSM port forward to a remote host"></picture></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<th width="50%">Tunnels</th>
+<th width="50%">Favorites and groups</th>
+</tr>
+<tr>
+<td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/tunnels-dark.png"><img src="docs/screenshots/tunnels-light.png" alt="Tunnels list with status and uptime"></picture></td>
+<td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/favorites-groups-dark.png"><img src="docs/screenshots/favorites-groups-light.png" alt="A host group with the inspector open"></picture></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<th width="33%">SSO sign-in</th>
+<th width="33%">Power confirmation</th>
+<th width="33%">Settings</th>
+</tr>
+<tr>
+<td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/sso-device-code-dark.png"><img src="docs/screenshots/sso-device-code-light.png" alt="SSO device code with Copy Code and Open Browser"></picture></td>
+<td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/power-confirm-production-dark.png"><img src="docs/screenshots/power-confirm-production-light.png" alt="Stopping a production instance requires typing its name"></picture></td>
+<td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/settings-aws-dark.png"><img src="docs/screenshots/settings-aws-light.png" alt="AWS settings with profiles and regions"></picture></td>
+</tr>
+</table>
+
+## Command line
+
+The `ferry` CLI uses the same core and database as the apps.
+
+```bash
+ferry doctor                                    # tools, profiles and paths Ferry detects
+ferry list --refresh                            # scan AWS profiles and ~/.ssh/config
+ferry list api                                  # cached hosts, fuzzy filtered
+ferry connect <host-id>                         # SSM for EC2, SSH otherwise
+ferry connect <host-id> --method ssh-over-ssm   # SSH through an SSM tunnel
+ferry connect <host-id> --print                 # print the command (token redacted)
+ferry login <profile>                           # aws sso login
+ferry login <profile> --native                  # Ferry's own SSO device flow
+```
+
+SSH over SSM from plain `ssh` or `~/.ssh/config`:
+
+```bash
+ssh -o ProxyCommand="ferry proxy-ssm %h %p --profile prod --region us-east-1" ec2-user@i-0123456789abcdef0
+```
+
+The SSH user for `ssh-over-ssm` comes from the `ssh.user.<profile>` setting (default `ec2-user`). Tunnels are managed in the apps; the CLI has no tunnel command yet.
 
 ## Architecture
 
-One Rust core, two thin native shells. See [docs/PLAN.md](docs/PLAN.md).
+One Rust core with all the logic, and two thin native shells that call it through [UniFFI](https://mozilla.github.io/uniffi-rs/) bindings.
+
+```mermaid
+flowchart LR
+    subgraph Apps
+        mac["macOS app<br/>SwiftUI, Liquid Glass"]
+        win["Windows app<br/>WinUI 3, Mica"]
+        cli["ferry CLI"]
+    end
+    ffi["ferry-ffi<br/>UniFFI: Swift and C#"]
+    core["ferry-core<br/>inventory, connect, tunnels,<br/>AWS, SSO, SQLite store"]
+    plat["ferry-platform<br/>processes, terminals, ports"]
+    mac --> ffi
+    win --> ffi
+    ffi --> core
+    cli --> core
+    core --> plat
+    core -- "AWS SDK" --> aws[("EC2, SSM, SSO")]
+    plat -- "spawns" --> tools["aws ssm start-session<br/>session-manager-plugin<br/>ssh"]
+```
 
 | Path | What |
 |---|---|
-| `crates/ferry-core` | All logic: config, AWS, inventory, connect, tunnels, storage |
-| `crates/ferry-platform` | OS layer: process supervision, terminals, port owner |
-| `crates/ferry-ffi` | UniFFI bindings for Swift and C# |
-| `crates/ferry-cli` | The `ferry` command |
-| `apps/macos` | SwiftUI shell |
-| `apps/windows` | WinUI 3 shell |
+| [`crates/ferry-core`](crates/ferry-core) | All logic: config, AWS, inventory, connect, tunnels, storage. `#![forbid(unsafe_code)]` |
+| [`crates/ferry-platform`](crates/ferry-platform) | OS layer: process supervision, terminal launchers, port owner lookup |
+| [`crates/ferry-ffi`](crates/ferry-ffi) | UniFFI bindings for Swift and C# |
+| [`crates/ferry-cli`](crates/ferry-cli) | The `ferry` command |
+| [`apps/macos`](apps/macos) | SwiftUI app, Sparkle updates |
+| [`apps/windows`](apps/windows) | WinUI 3 app, Velopack installer |
+
+The design and its decisions are in [docs/PLAN.md](docs/PLAN.md).
+
+### Security
+
+- Ferry never stores AWS keys or SSH keys. It reads `~/.aws` and `~/.ssh/config`, and the SSO token cache it writes is the AWS CLI's own format (mode 0600).
+- The SSM session token is passed to the plugin through an environment variable and redacted in printed commands and logs.
+- Tunnels listen on 127.0.0.1 only. Settings export never includes secrets or machine paths.
+- Report vulnerabilities as described in [SECURITY.md](SECURITY.md).
 
 ## Building
 
-Requires Rust (stable, 1.88+). Ferry reads `~/.aws` and `~/.ssh/config` and stores no credentials.
-
-### CLI
+Requires Rust 1.88+.
 
 ```bash
 cargo build
@@ -74,50 +214,29 @@ cargo test
 cargo run -p ferry-cli -- doctor
 ```
 
-Usage:
-
-```bash
-ferry doctor                          # tools, profiles and paths Ferry detects
-ferry list [query]                    # cached hosts, fuzzy filtered
-ferry connect <host-id>               # SSM for EC2, SSH otherwise
-ferry connect <host-id> --method ssh-over-ssm --print   # show the command (token redacted)
-ferry login <profile>                 # aws sso login
-ferry login <profile> --native        # Ferry's own SSO device flow
-```
-
-SSH over SSM from plain `ssh` (also what `--method ssh-over-ssm` runs):
-
-```bash
-ssh -o ProxyCommand="ferry proxy-ssm %h %p --profile prod --region us-east-1" ec2-user@i-0123456789abcdef0
-```
-
-Tunnels are created, started and stopped in the apps (Tunnels screen, or the toggles in the panel/flyout). The CLI has no tunnel command yet.
-
-### macOS app
-
-Requires macOS 26+ and Xcode 26+. The Xcode project runs `scripts/build-apple.sh` (universal `ferry-ffi` + `ferry`, Swift bindings, `FerryCore.xcframework`) before compiling.
+**macOS app:** macOS 26+ and Xcode 26+. The Xcode project runs `scripts/build-apple.sh` (universal Rust libraries, Swift bindings, `FerryCore.xcframework`) before compiling.
 
 ```bash
 xcodebuild -project apps/macos/Ferry.xcodeproj -scheme Ferry -configuration Debug -derivedDataPath build/dd build
 open build/dd/Build/Products/Debug/Ferry.app
 ```
 
-Details (XcodeGen, signing, screenshots): [apps/macos/README.md](apps/macos/README.md).
-
-### Windows app (unverified)
-
-Not yet built or run on Windows (CI builds it on windows-latest). The intended steps, on Windows 11 with Visual Studio 2022, the .NET 8 SDK and `uniffi-bindgen-cs`:
+**Windows app:** Windows 11 with Visual Studio 2022, the .NET 8 SDK and `uniffi-bindgen-cs`.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts/build-windows.ps1
 dotnet build apps/windows/Ferry.sln -c Debug -p:Platform=x64
 ```
 
-Details: [apps/windows/README.md](apps/windows/README.md). Release builds and signing: [docs/RELEASING.md](docs/RELEASING.md).
+Set `FERRY_DATA_DIR` to an absolute path to keep test runs away from your real database. More detail: [apps/macos/README.md](apps/macos/README.md), [apps/windows/README.md](apps/windows/README.md), and [docs/RELEASING.md](docs/RELEASING.md) for release builds and signing.
 
-## Roadmap
+## Status
 
-Tracked as [GitHub milestones](https://github.com/tranvix0910/ferry/milestones): M0 Foundations → v0.1 macOS → v0.1 Windows → v0.2 Tunnels and Quick Search → v0.3 Daily driver.
+Ferry is alpha (v0.3). The macOS app and the CLI have been used against real AWS accounts: inventory across profiles, SSM shells in Terminal, iTerm2 and Ghostty, SSM tunnels and SSH over SSM. The Windows installer builds in CI and starts on Windows 11, but most Windows features still need a check on real hardware. Native SSO sign-in and EC2 power actions are tested against mocks only. Open work is tracked in [milestones](https://github.com/tranvix0910/ferry/milestones) and [issues](https://github.com/tranvix0910/ferry/issues).
+
+## Contributing
+
+Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [changelog](CHANGELOG.md).
 
 ## License
 

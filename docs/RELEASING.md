@@ -19,6 +19,7 @@ Every signing step runs only when its secrets exist. With no secrets you get an 
    - Sparkle reads `https://github.com/tranvix0910/ferry/releases/latest/download/appcast.xml`.
    - Velopack's `GithubSource` reads `releases.win-x64.json` / `releases.win-arm64.json` from the latest release.
 5. Update winget (below).
+6. Update the Homebrew cask in [tranvix0910/homebrew-tap](https://github.com/tranvix0910/homebrew-tap): set `version` and `sha256` (`shasum -a 256 Ferry-X.Y.Z.dmg`) in `Casks/ferry.rb`, then check with `brew install --cask tranvix0910/tap/ferry`.
 
 The version comes from the tag (`v0.3.0` -> `0.3.0`) and is stamped into `CFBundleShortVersionString`, `CFBundleVersion` (Sparkle compares this one) and the Windows assembly / Velopack version.
 
