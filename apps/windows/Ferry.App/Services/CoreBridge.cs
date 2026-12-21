@@ -43,6 +43,17 @@ internal sealed class CoreBridge : EventListener, IDisposable
     /// Session values are redacted by the core, so this is safe for the clipboard.
     public string ConnectCommand(string id, ConnectMethod? method) => Ready().ConnectCommand(id, method);
     public Task<AwsProfile[]> Profiles() => Ready().Profiles();
+    // Built-in terminal and AWS profile editing. Create/delete back up ~/.aws/config and credentials first (core contract).
+    /// `ferry connect` argv for an in-app terminal tab; records the connect in Recent.
+    public string[] ConnectArgv(string id, ConnectMethod? method) => Ready().ConnectArgv(id, method);
+    public string ProfileSwitchCommand(string? profile, ShellFlavor shell) => Ready().ProfileSwitchCommand(profile, shell);
+    public void CreateSsoProfile(SsoProfileInput input) => Ready().CreateSsoProfile(input);
+    /// The input holds the secret access key: never log it.
+    public void CreateKeyProfile(KeyProfileInput input) => Ready().CreateKeyProfile(input);
+    public bool DeleteProfile(string name) => Ready().DeleteProfile(name);
+    /// Raised with (tab title, argv) when Connect should open in Ferry's terminal window; App shows it.
+    public event Action<string, string[]>? TerminalTabRequested;
+    public void OpenTerminalTab(string title, string[] argv) => TerminalTabRequested?.Invoke(title, argv);
     public Task<ScanSummary> Refresh(RefreshScope scope) => Ready().Refresh(scope);
     /// Native device flow (sends CoreEvent.DeviceCode, falls back to the AWS CLI). SignInFinished fires either way.
     public async Task SsoLogin(string profile)

@@ -935,6 +935,32 @@ public protocol FerryCoreProtocol: AnyObject, Sendable {
     func powerPlan(id: String, action: PowerAction) throws  -> PowerPlan
     
     /**
+     * Argv for an in-app terminal tab: `<ferry> connect <id> --method <m>`. Records the connect in
+     * history like `connect` does; the CLI handles the session token itself.
+     */
+    func connectArgv(id: String, method: ConnectMethod?) throws  -> [String]
+    
+    /**
+     * Adds an access-key profile: keys to `~/.aws/credentials`, region to `~/.aws/config`.
+     */
+    func createKeyProfile(input: KeyProfileInput) throws 
+    
+    /**
+     * Adds an SSO profile to `~/.aws/config`. The old file is backed up first.
+     */
+    func createSsoProfile(input: SsoProfileInput) throws 
+    
+    /**
+     * Removes the profile from both AWS files (backed up first). False when it was in neither.
+     */
+    func deleteProfile(name: String) throws  -> Bool
+    
+    /**
+     * The line to type into an in-app terminal to switch `AWS_PROFILE` (`None` clears it).
+     */
+    func profileSwitchCommand(profile: String?, shell: ShellFlavor) throws  -> String
+    
+    /**
      * `sts:GetCallerIdentity` for the profile.
      */
     func callerIdentity(profile: String) async throws  -> AccountInfo
@@ -1457,6 +1483,72 @@ open func powerPlan(id: String, action: PowerAction)throws  -> PowerPlan  {
             self.uniffiCloneHandle(),
         FfiConverterString.lower(id),
         FfiConverterTypePowerAction_lower(action),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Argv for an in-app terminal tab: `<ferry> connect <id> --method <m>`. Records the connect in
+     * history like `connect` does; the CLI handles the session token itself.
+     */
+open func connectArgv(id: String, method: ConnectMethod?)throws  -> [String]  {
+    return try  FfiConverterSequenceString.lift(try rustCallWithError(FfiConverterTypeFfiError_lift) {
+        uniffiCallStatus in
+    uniffi_ferry_ffi_fn_method_ferrycore_connect_argv(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterOptionTypeConnectMethod.lower(method),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Adds an access-key profile: keys to `~/.aws/credentials`, region to `~/.aws/config`.
+     */
+open func createKeyProfile(input: KeyProfileInput)throws   {try rustCallWithError(FfiConverterTypeFfiError_lift) {
+        uniffiCallStatus in
+    uniffi_ferry_ffi_fn_method_ferrycore_create_key_profile(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeKeyProfileInput_lower(input),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Adds an SSO profile to `~/.aws/config`. The old file is backed up first.
+     */
+open func createSsoProfile(input: SsoProfileInput)throws   {try rustCallWithError(FfiConverterTypeFfiError_lift) {
+        uniffiCallStatus in
+    uniffi_ferry_ffi_fn_method_ferrycore_create_sso_profile(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeSsoProfileInput_lower(input),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Removes the profile from both AWS files (backed up first). False when it was in neither.
+     */
+open func deleteProfile(name: String)throws  -> Bool  {
+    return try  FfiConverterBool.lift(try rustCallWithError(FfiConverterTypeFfiError_lift) {
+        uniffiCallStatus in
+    uniffi_ferry_ffi_fn_method_ferrycore_delete_profile(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(name),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The line to type into an in-app terminal to switch `AWS_PROFILE` (`None` clears it).
+     */
+open func profileSwitchCommand(profile: String?, shell: ShellFlavor)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeFfiError_lift) {
+        uniffiCallStatus in
+    uniffi_ferry_ffi_fn_method_ferrycore_profile_switch_command(
+            self.uniffiCloneHandle(),
+        FfiConverterOptionString.lower(profile),
+        FfiConverterTypeShellFlavor_lower(shell),uniffiCallStatus
     )
 })
 }
@@ -2163,6 +2255,68 @@ public func FfiConverterTypeHostSummary_lower(_ value: HostSummary) -> RustBuffe
 }
 
 
+public struct KeyProfileInput: Equatable, Hashable {
+    public var name: String
+    public var accessKeyId: String
+    public var secretAccessKey: String
+    public var region: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(name: String, accessKeyId: String, secretAccessKey: String, region: String?) {
+        self.name = name
+        self.accessKeyId = accessKeyId
+        self.secretAccessKey = secretAccessKey
+        self.region = region
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension KeyProfileInput: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeKeyProfileInput: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> KeyProfileInput {
+        return
+            try KeyProfileInput(
+                name: FfiConverterString.read(from: &buf), 
+                accessKeyId: FfiConverterString.read(from: &buf), 
+                secretAccessKey: FfiConverterString.read(from: &buf), 
+                region: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: KeyProfileInput, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterString.write(value.accessKeyId, into: &buf)
+        FfiConverterString.write(value.secretAccessKey, into: &buf)
+        FfiConverterOptionString.write(value.region, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeKeyProfileInput_lift(_ buf: RustBuffer) throws -> KeyProfileInput {
+    return try FfiConverterTypeKeyProfileInput.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeKeyProfileInput_lower(_ value: KeyProfileInput) -> RustBuffer {
+    return FfiConverterTypeKeyProfileInput.lower(value)
+}
+
+
 /**
  * A host the user typed in. `id` is `manual:<uuid>`, empty when creating one.
  */
@@ -2479,6 +2633,76 @@ public func FfiConverterTypeSourceStatus_lift(_ buf: RustBuffer) throws -> Sourc
 #endif
 public func FfiConverterTypeSourceStatus_lower(_ value: SourceStatus) -> RustBuffer {
     return FfiConverterTypeSourceStatus.lower(value)
+}
+
+
+public struct SsoProfileInput: Equatable, Hashable {
+    public var name: String
+    public var startUrl: String
+    public var ssoRegion: String
+    public var accountId: String
+    public var roleName: String
+    public var region: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(name: String, startUrl: String, ssoRegion: String, accountId: String, roleName: String, region: String?) {
+        self.name = name
+        self.startUrl = startUrl
+        self.ssoRegion = ssoRegion
+        self.accountId = accountId
+        self.roleName = roleName
+        self.region = region
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SsoProfileInput: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSsoProfileInput: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SsoProfileInput {
+        return
+            try SsoProfileInput(
+                name: FfiConverterString.read(from: &buf), 
+                startUrl: FfiConverterString.read(from: &buf), 
+                ssoRegion: FfiConverterString.read(from: &buf), 
+                accountId: FfiConverterString.read(from: &buf), 
+                roleName: FfiConverterString.read(from: &buf), 
+                region: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SsoProfileInput, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterString.write(value.startUrl, into: &buf)
+        FfiConverterString.write(value.ssoRegion, into: &buf)
+        FfiConverterString.write(value.accountId, into: &buf)
+        FfiConverterString.write(value.roleName, into: &buf)
+        FfiConverterOptionString.write(value.region, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSsoProfileInput_lift(_ buf: RustBuffer) throws -> SsoProfileInput {
+    return try FfiConverterTypeSsoProfileInput.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSsoProfileInput_lower(_ value: SsoProfileInput) -> RustBuffer {
+    return FfiConverterTypeSsoProfileInput.lower(value)
 }
 
 
@@ -3618,6 +3842,85 @@ public func FfiConverterTypeRefreshScope_lower(_ value: RefreshScope) -> RustBuf
 
 
 
+/**
+ * The shell running in an in-app terminal tab.
+ */
+
+public enum ShellFlavor: Equatable, Hashable {
+    
+    /**
+     * zsh, bash, fish, sh.
+     */
+    case posix
+    case powerShell
+    case cmd
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension ShellFlavor: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeShellFlavor: FfiConverterRustBuffer {
+    typealias SwiftType = ShellFlavor
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ShellFlavor {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .posix
+        
+        case 2: return .powerShell
+        
+        case 3: return .cmd
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: ShellFlavor, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .posix:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .powerShell:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .cmd:
+            writeInt(&buf, Int32(3))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeShellFlavor_lift(_ buf: RustBuffer) throws -> ShellFlavor {
+    return try FfiConverterTypeShellFlavor.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeShellFlavor_lower(_ value: ShellFlavor) -> RustBuffer {
+    return FfiConverterTypeShellFlavor.lower(value)
+}
+
+
+
 
 public enum SsmStatus: Equatable, Hashable {
     
@@ -4377,6 +4680,21 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_ferry_ffi_checksum_method_ferrycore_power_plan() != 60414) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_ferry_ffi_checksum_method_ferrycore_connect_argv() != 59734) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_ferry_ffi_checksum_method_ferrycore_create_key_profile() != 19528) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_ferry_ffi_checksum_method_ferrycore_create_sso_profile() != 7776) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_ferry_ffi_checksum_method_ferrycore_delete_profile() != 44995) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_ferry_ffi_checksum_method_ferrycore_profile_switch_command() != 15676) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_ferry_ffi_checksum_method_ferrycore_caller_identity() != 51797) {

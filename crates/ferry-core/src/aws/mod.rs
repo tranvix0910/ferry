@@ -2,5 +2,6 @@
 
 pub mod credentials;
 pub mod power;
+pub mod profile_edit;
 pub mod profiles;
 pub mod sso_device;

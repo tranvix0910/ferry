@@ -106,6 +106,17 @@ final class SettingsModel {
         save(SettingKey.terminal, value)
     }
 
+    func deleteProfile(_ name: String) async {
+        guard let bridge else { return }
+        do {
+            _ = try await bridge.deleteProfile(name)
+            profilesError = nil
+        } catch {
+            profilesError = errorMessage(error)
+        }
+        await load()
+    }
+
     // MARK: AWS
 
     func setScan(_ profile: String, _ on: Bool) {

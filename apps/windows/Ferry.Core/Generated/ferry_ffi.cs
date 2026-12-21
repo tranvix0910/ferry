@@ -923,6 +923,16 @@ static class _UniFFILib {
     
     
     
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
 
     static _UniFFILib() {
         _UniFFILib.uniffiCheckContractApiVersion();
@@ -1336,6 +1346,61 @@ static class _UniFFILib {
     public static extern
 #endif
      RustBuffer uniffi_ferry_ffi_fn_method_ferrycore_power_plan(ulong @ptr,RustBuffer @id,RustBuffer @action,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     RustBuffer uniffi_ferry_ffi_fn_method_ferrycore_connect_argv(ulong @ptr,RustBuffer @id,RustBuffer @method,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     void uniffi_ferry_ffi_fn_method_ferrycore_create_key_profile(ulong @ptr,RustBuffer @input,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     void uniffi_ferry_ffi_fn_method_ferrycore_create_sso_profile(ulong @ptr,RustBuffer @input,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     sbyte uniffi_ferry_ffi_fn_method_ferrycore_delete_profile(ulong @ptr,RustBuffer @name,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     RustBuffer uniffi_ferry_ffi_fn_method_ferrycore_profile_switch_command(ulong @ptr,RustBuffer @profile,RustBuffer @shell,ref UniffiRustCallStatus _uniffi_out_err
     );
 
     #if NET8_0_OR_GREATER
@@ -2369,6 +2434,61 @@ static class _UniFFILib {
     [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+     ushort uniffi_ferry_ffi_checksum_method_ferrycore_connect_argv(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_ferry_ffi_checksum_method_ferrycore_create_key_profile(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_ferry_ffi_checksum_method_ferrycore_create_sso_profile(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_ferry_ffi_checksum_method_ferrycore_delete_profile(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_ferry_ffi_checksum_method_ferrycore_profile_switch_command(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
      ushort uniffi_ferry_ffi_checksum_method_ferrycore_caller_identity(
     );
 
@@ -2686,6 +2806,36 @@ static class _UniFFILib {
             var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_ferrycore_power_plan();
             if (checksum != 60414) {
                 throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_power_plan` checksum `60414`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_ferrycore_connect_argv();
+            if (checksum != 59734) {
+                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_connect_argv` checksum `59734`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_ferrycore_create_key_profile();
+            if (checksum != 19528) {
+                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_create_key_profile` checksum `19528`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_ferrycore_create_sso_profile();
+            if (checksum != 7776) {
+                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_create_sso_profile` checksum `7776`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_ferrycore_delete_profile();
+            if (checksum != 44995) {
+                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_delete_profile` checksum `44995`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_ferrycore_profile_switch_command();
+            if (checksum != 15676) {
+                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_profile_switch_command` checksum `15676`, library returned `{checksum}`");
             }
         }
         {
@@ -3330,6 +3480,32 @@ internal interface IFerryCore {
     /// <exception cref="FfiException"></exception>
     PowerPlan PowerPlan(string @id, PowerAction @action);
     /// <summary>
+    /// Argv for an in-app terminal tab: `<ferry> connect <id> --method <m>`. Records the connect in
+    /// history like `connect` does; the CLI handles the session token itself.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    string[] ConnectArgv(string @id, ConnectMethod? @method);
+    /// <summary>
+    /// Adds an access-key profile: keys to `~/.aws/credentials`, region to `~/.aws/config`.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    void CreateKeyProfile(KeyProfileInput @input);
+    /// <summary>
+    /// Adds an SSO profile to `~/.aws/config`. The old file is backed up first.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    void CreateSsoProfile(SsoProfileInput @input);
+    /// <summary>
+    /// Removes the profile from both AWS files (backed up first). False when it was in neither.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    bool DeleteProfile(string @name);
+    /// <summary>
+    /// The line to type into an in-app terminal to switch `AWS_PROFILE` (`None` clears it).
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    string ProfileSwitchCommand(string? @profile, ShellFlavor @shell);
+    /// <summary>
     /// `sts:GetCallerIdentity` for the profile.
     /// </summary>
     /// <exception cref="FfiException"></exception>
@@ -3892,6 +4068,69 @@ internal class FerryCore : IFerryCore, IDisposable {
     
     
     /// <summary>
+    /// Argv for an in-app terminal tab: `<ferry> connect <id> --method <m>`. Records the connect in
+    /// history like `connect` does; the CLI handles the session token itself.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    public string[] ConnectArgv(string @id, ConnectMethod? @method) {
+        return CallWithPointer(thisPtr => FfiConverterSequenceString.INSTANCE.Lift(
+    _UniffiHelpers.RustCallWithError(FfiConverterTypeFfiError.INSTANCE, (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_ferry_ffi_fn_method_ferrycore_connect_argv(thisPtr, FfiConverterString.INSTANCE.Lower(@id), FfiConverterOptionalTypeConnectMethod.INSTANCE.Lower(@method), ref _status)
+)));
+    }
+    
+    
+    /// <summary>
+    /// Adds an access-key profile: keys to `~/.aws/credentials`, region to `~/.aws/config`.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    public void CreateKeyProfile(KeyProfileInput @input) {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCallWithError(FfiConverterTypeFfiError.INSTANCE, (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_ferry_ffi_fn_method_ferrycore_create_key_profile(thisPtr, FfiConverterTypeKeyProfileInput.INSTANCE.Lower(@input), ref _status)
+));
+    }
+    
+    
+    
+    /// <summary>
+    /// Adds an SSO profile to `~/.aws/config`. The old file is backed up first.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    public void CreateSsoProfile(SsoProfileInput @input) {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCallWithError(FfiConverterTypeFfiError.INSTANCE, (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_ferry_ffi_fn_method_ferrycore_create_sso_profile(thisPtr, FfiConverterTypeSsoProfileInput.INSTANCE.Lower(@input), ref _status)
+));
+    }
+    
+    
+    
+    /// <summary>
+    /// Removes the profile from both AWS files (backed up first). False when it was in neither.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    public bool DeleteProfile(string @name) {
+        return CallWithPointer(thisPtr => FfiConverterBoolean.INSTANCE.Lift(
+    _UniffiHelpers.RustCallWithError(FfiConverterTypeFfiError.INSTANCE, (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_ferry_ffi_fn_method_ferrycore_delete_profile(thisPtr, FfiConverterString.INSTANCE.Lower(@name), ref _status)
+)));
+    }
+    
+    
+    /// <summary>
+    /// The line to type into an in-app terminal to switch `AWS_PROFILE` (`None` clears it).
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    public string ProfileSwitchCommand(string? @profile, ShellFlavor @shell) {
+        return CallWithPointer(thisPtr => FfiConverterString.INSTANCE.Lift(
+    _UniffiHelpers.RustCallWithError(FfiConverterTypeFfiError.INSTANCE, (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_ferry_ffi_fn_method_ferrycore_profile_switch_command(thisPtr, FfiConverterOptionalString.INSTANCE.Lower(@profile), FfiConverterTypeShellFlavor.INSTANCE.Lower(@shell), ref _status)
+)));
+    }
+    
+    
+    /// <summary>
     /// `sts:GetCallerIdentity` for the profile.
     /// </summary>
     /// <exception cref="FfiException"></exception>
@@ -4422,6 +4661,44 @@ class FfiConverterTypeHostSummary: FfiConverterRustBuffer<HostSummary> {
 
 
 
+internal record KeyProfileInput (
+    string Name, 
+    string AccessKeyId, 
+    string SecretAccessKey, 
+    string? Region
+) {
+}
+
+class FfiConverterTypeKeyProfileInput: FfiConverterRustBuffer<KeyProfileInput> {
+    public static FfiConverterTypeKeyProfileInput INSTANCE = new FfiConverterTypeKeyProfileInput();
+
+    public override KeyProfileInput Read(BigEndianStream stream) {
+        return new KeyProfileInput(
+            Name: FfiConverterString.INSTANCE.Read(stream),
+            AccessKeyId: FfiConverterString.INSTANCE.Read(stream),
+            SecretAccessKey: FfiConverterString.INSTANCE.Read(stream),
+            Region: FfiConverterOptionalString.INSTANCE.Read(stream)
+        );
+    }
+
+    public override int AllocationSize(KeyProfileInput value) {
+        return 0
+            + FfiConverterString.INSTANCE.AllocationSize(value.Name)
+            + FfiConverterString.INSTANCE.AllocationSize(value.AccessKeyId)
+            + FfiConverterString.INSTANCE.AllocationSize(value.SecretAccessKey)
+            + FfiConverterOptionalString.INSTANCE.AllocationSize(value.Region);
+    }
+
+    public override void Write(KeyProfileInput value, BigEndianStream stream) {
+            FfiConverterString.INSTANCE.Write(value.Name, stream);
+            FfiConverterString.INSTANCE.Write(value.AccessKeyId, stream);
+            FfiConverterString.INSTANCE.Write(value.SecretAccessKey, stream);
+            FfiConverterOptionalString.INSTANCE.Write(value.Region, stream);
+    }
+}
+
+
+
 /// <summary>
 /// A host the user typed in. `id` is `manual:<uuid>`, empty when creating one.
 /// </summary>
@@ -4616,6 +4893,52 @@ class FfiConverterTypeSourceStatus: FfiConverterRustBuffer<SourceStatus> {
             FfiConverterString.INSTANCE.Write(value.Source, stream);
             FfiConverterUInt32.INSTANCE.Write(value.HostCount, stream);
             FfiConverterOptionalTypeErrorInfo.INSTANCE.Write(value.Error, stream);
+    }
+}
+
+
+
+internal record SsoProfileInput (
+    string Name, 
+    string StartUrl, 
+    string SsoRegion, 
+    string AccountId, 
+    string RoleName, 
+    string? Region
+) {
+}
+
+class FfiConverterTypeSsoProfileInput: FfiConverterRustBuffer<SsoProfileInput> {
+    public static FfiConverterTypeSsoProfileInput INSTANCE = new FfiConverterTypeSsoProfileInput();
+
+    public override SsoProfileInput Read(BigEndianStream stream) {
+        return new SsoProfileInput(
+            Name: FfiConverterString.INSTANCE.Read(stream),
+            StartUrl: FfiConverterString.INSTANCE.Read(stream),
+            SsoRegion: FfiConverterString.INSTANCE.Read(stream),
+            AccountId: FfiConverterString.INSTANCE.Read(stream),
+            RoleName: FfiConverterString.INSTANCE.Read(stream),
+            Region: FfiConverterOptionalString.INSTANCE.Read(stream)
+        );
+    }
+
+    public override int AllocationSize(SsoProfileInput value) {
+        return 0
+            + FfiConverterString.INSTANCE.AllocationSize(value.Name)
+            + FfiConverterString.INSTANCE.AllocationSize(value.StartUrl)
+            + FfiConverterString.INSTANCE.AllocationSize(value.SsoRegion)
+            + FfiConverterString.INSTANCE.AllocationSize(value.AccountId)
+            + FfiConverterString.INSTANCE.AllocationSize(value.RoleName)
+            + FfiConverterOptionalString.INSTANCE.AllocationSize(value.Region);
+    }
+
+    public override void Write(SsoProfileInput value, BigEndianStream stream) {
+            FfiConverterString.INSTANCE.Write(value.Name, stream);
+            FfiConverterString.INSTANCE.Write(value.StartUrl, stream);
+            FfiConverterString.INSTANCE.Write(value.SsoRegion, stream);
+            FfiConverterString.INSTANCE.Write(value.AccountId, stream);
+            FfiConverterString.INSTANCE.Write(value.RoleName, stream);
+            FfiConverterOptionalString.INSTANCE.Write(value.Region, stream);
     }
 }
 
@@ -5593,6 +5916,51 @@ class FfiConverterTypeRefreshScope : FfiConverterRustBuffer<RefreshScope>{
                 break;
             default:
                 throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypeRefreshScope.Write()", value));
+        }
+    }
+}
+
+
+
+
+
+
+
+/// <summary>
+/// The shell running in an in-app terminal tab.
+/// </summary>
+internal enum ShellFlavor: int {
+    /// <summary>
+    /// zsh, bash, fish, sh.
+    /// </summary>
+    Posix,
+    PowerShell,
+    Cmd
+}
+
+class FfiConverterTypeShellFlavor: FfiConverterRustBuffer<ShellFlavor> {
+    public static FfiConverterTypeShellFlavor INSTANCE = new FfiConverterTypeShellFlavor();
+
+    public override ShellFlavor Read(BigEndianStream stream) {
+        var value = stream.ReadInt();
+        switch (value) {
+            case 1: return ShellFlavor.Posix;
+            case 2: return ShellFlavor.PowerShell;
+            case 3: return ShellFlavor.Cmd;
+            default: throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypeShellFlavor.Read()", value));
+        }
+    }
+
+    public override int AllocationSize(ShellFlavor value) {
+        return 4;
+    }
+
+    public override void Write(ShellFlavor value, BigEndianStream stream) {
+        switch (value) {
+            case ShellFlavor.Posix: stream.WriteInt(1); break;
+            case ShellFlavor.PowerShell: stream.WriteInt(2); break;
+            case ShellFlavor.Cmd: stream.WriteInt(3); break;
+            default: throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypeShellFlavor.Write()", value));
         }
     }
 }

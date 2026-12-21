@@ -16,9 +16,11 @@ namespace Ferry.App;
 internal sealed partial class SettingsWindow : Window
 {
     public SettingsViewModel ViewModel { get; }
+    private readonly CoreBridge _core;
 
     public SettingsWindow(CoreBridge core, HotkeyService hotkey)
     {
+        _core = core;
         ViewModel = new SettingsViewModel(core, hotkey);
         InitializeComponent();
         Title = Strings.Get("SettingsWindowTitle");
@@ -58,6 +60,17 @@ internal sealed partial class SettingsWindow : Window
     private void OnTerminalChanged(object sender, SelectionChangedEventArgs e)
     {
         if (TerminalBox.SelectedIndex >= 0) ViewModel.Terminal = ViewModel.Terminals[TerminalBox.SelectedIndex];
+    }
+
+    private async void OnNewProfileClick(object sender, RoutedEventArgs e)
+    {
+        if (await Dialogs.NewProfile(Content.XamlRoot, _core)) await ViewModel.LoadProfiles();
+    }
+
+    private async void OnDeleteProfileClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { DataContext: ProfileItem item }) return;
+        if (await Dialogs.DeleteProfile(Content.XamlRoot, _core, item.Name, m => ViewModel.Error = m)) await ViewModel.LoadProfiles();
     }
 
     private void OnOpenDataFolder(object sender, RoutedEventArgs e)

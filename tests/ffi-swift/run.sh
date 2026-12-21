@@ -17,4 +17,5 @@ swiftc -o "$out/ffi-swift" \
   "$gen/ferry_ffi.swift" "$root/tests/ffi-swift/main.swift" \
   "$lib"
 # Never touch the real ~/Library/Application Support/Ferry/ferry.db.
-FERRY_DATA_DIR="$(mktemp -d)" "$out/ffi-swift"
+tmp="$(mktemp -d)"
+FERRY_DATA_DIR="$tmp" AWS_CONFIG_FILE="$tmp/aws-config" AWS_SHARED_CREDENTIALS_FILE="$tmp/aws-credentials" "$out/ffi-swift"

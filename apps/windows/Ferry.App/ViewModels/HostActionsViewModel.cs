@@ -53,7 +53,10 @@ internal abstract partial class HostActionsViewModel : ObservableObject
         ErrorMessage = null;
         try
         {
-            await Core.Connect(row.Host.Id, method);
+            if (Settings.UsesBuiltinTerminal(Core.Setting(Settings.Terminal)))
+                Core.OpenTerminalTab(row.Name, Core.ConnectArgv(row.Host.Id, method));
+            else
+                await Core.Connect(row.Host.Id, method);
             Reload(); // Recent changed.
             return true;
         }

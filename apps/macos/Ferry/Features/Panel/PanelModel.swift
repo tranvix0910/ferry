@@ -288,7 +288,12 @@ final class PanelModel {
         guard let bridge else { return }
         Task {
             do {
-                try await bridge.connect(hostID, method: method)
+                if await bridge.setting(SettingKey.terminal) == TerminalModel.builtin {
+                    let title = await bridge.hostDetail(hostID)?.summary.name ?? hostID
+                    try await TerminalModel.shared.openConnect(hostID: hostID, title: title, method: method)
+                } else {
+                    try await bridge.connect(hostID, method: method)
+                }
             } catch {
                 show(errorMessage(error))
             }

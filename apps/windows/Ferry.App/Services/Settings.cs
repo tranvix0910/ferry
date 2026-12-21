@@ -7,6 +7,9 @@ internal static class Settings
 {
     /// Read by the core (ferry-ffi TERMINAL_SETTING): a TerminalKind name.
     public const string Terminal = "terminal";
+    /// Terminal value the shell handles itself: sessions open as tabs in Ferry's terminal window, not through the core.
+    /// The core doesn't know it and falls back to an installed terminal if it ever reads it.
+    public const string BuiltinTerminal = "Builtin";
     /// Read by the core (ferry-core RESOLVE_ON_DEMAND_KEY): "true" runs `ssh -G` only when connecting.
     public const string SshResolveOnDemand = "ssh.resolve_on_demand";
     /// Read by the core (ferry-core READ_ONLY_SETTING): "true" refuses power actions; the shells hide them.
@@ -18,6 +21,9 @@ internal static class Settings
     public const string RefreshOnOpen = "windows.refresh_on_open";
     /// Quick Search shortcut as Hotkey.ToString(), e.g. "Ctrl+Alt+Space". Unset = Hotkey.Default.
     public const string QuickSearchHotkey = "windows.quick_search_hotkey";
+
+    /// True when Connect should open an in-app terminal tab (FerryCore.ConnectArgv) instead of FerryCore.Connect.
+    public static bool UsesBuiltinTerminal(string? terminal) => terminal == BuiltinTerminal;
 
     public static HashSet<string> ParseList(string? value) =>
         (value ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToHashSet();
