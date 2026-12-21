@@ -42,10 +42,12 @@ for bin in "$app/Contents/MacOS/Ferry" "$app/Contents/Helpers/ferry"; do
   [[ "$(lipo -archs "$bin")" == *arm64* && "$(lipo -archs "$bin")" == *x86_64* ]] || { echo "not universal: $bin" >&2; exit 1; }
 done
 
-# Sign inside-out (Sparkle's documented order), Hardened Runtime everywhere; notarization needs a secure timestamp.
-ts=--timestamp=none
-[[ "$identity" != - ]] && ts=--timestamp
-sign() { codesign --force --options runtime "$ts" --sign "$identity" "$@"; }
+# Sign inside-out (Sparkle's documented order). Developer ID builds get Hardened Runtime and a secure
+# timestamp for notarization. Ad-hoc builds get neither: under Hardened Runtime, library validation
+# refuses to load the ad-hoc Sparkle.framework and the app aborts at launch ("Library missing").
+opts=(--timestamp=none)
+[[ "$identity" != - ]] && opts=(--options runtime --timestamp)
+sign() { codesign --force "${opts[@]}" --sign "$identity" "$@"; }
 sparkle=$app/Contents/Frameworks/Sparkle.framework
 sign "$sparkle/Versions/B/XPCServices/Installer.xpc"
 sign --preserve-metadata=entitlements "$sparkle/Versions/B/XPCServices/Downloader.xpc"
@@ -55,6 +57,11 @@ sign "$sparkle"
 sign "$app/Contents/Helpers/ferry"
 sign --preserve-metadata=entitlements "$app"
 codesign --verify --deep --strict "$app"
+# Launch smoke test: dyld resolves every linked framework under the final signature, then the app is killed.
+FERRY_DATA_DIR="$root/$work/smoke-data" "$app/Contents/MacOS/Ferry" & pid=$!
+sleep 5
+kill -0 "$pid" 2>/dev/null || { echo "Ferry.app exited at launch; check its signature" >&2; exit 1; }
+kill "$pid"; wait "$pid" 2>/dev/null || true
 
 dmg=$out/Ferry-$version.dmg
 mkdir -p "$work/dmg"

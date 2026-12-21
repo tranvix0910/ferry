@@ -35,7 +35,16 @@ Screenshots are rendered offscreen from sample data, so glass controls show a ma
 
 ## Install
 
-Download the latest build from [Releases](https://github.com/tranvix0910/ferry/releases):
+**macOS with Homebrew** installs the app and links the `ferry` CLI onto your PATH:
+
+```bash
+brew install --cask tranvix0910/tap/ferry
+xattr -dr com.apple.quarantine /Applications/Ferry.app
+```
+
+The second command is needed while builds are unsigned; without it macOS blocks the app and kills the CLI.
+
+Or download the latest build from [Releases](https://github.com/tranvix0910/ferry/releases):
 
 - **macOS 26+:** `Ferry-<version>.dmg`. Open it and drag Ferry to Applications. The `ferry` CLI ships inside the app at `Ferry.app/Contents/Helpers/ferry`; link it onto your PATH with `ln -s /Applications/Ferry.app/Contents/Helpers/ferry /usr/local/bin/ferry`.
 - **Windows 11 22H2+:** `Ferry-win-x64-Setup.exe` or `Ferry-win-arm64-Setup.exe`.
