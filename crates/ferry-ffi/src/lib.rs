@@ -149,6 +149,15 @@ impl From<CoreError> for FfiError {
     }
 }
 
+/// The `ferry connect --method` value.
+fn method_flag(method: ConnectMethod) -> &'static str {
+    match method {
+        ConnectMethod::SsmShell => "ssm",
+        ConnectMethod::Ssh => "ssh",
+        ConnectMethod::SshOverSsm => "ssh-over-ssm",
+    }
+}
+
 fn io_err(e: impl std::fmt::Display) -> FfiError {
     FfiError::Io {
         message: e.to_string(),
@@ -613,11 +622,7 @@ impl FerryCore {
             binary: "ferry".into(),
         })?;
         let term = self.terminal()?;
-        let flag = match method {
-            ConnectMethod::SsmShell => "ssm",
-            ConnectMethod::Ssh => "ssh",
-            ConnectMethod::SshOverSsm => "ssh-over-ssm",
-        };
+        let flag = method_flag(method);
         let args = [ferry.to_string_lossy().as_ref(), "connect", &id, "--method", flag].map(String::from);
         let this = self.clone();
         tokio::task::spawn_blocking(move || this.platform.open_terminal(term, &args))
@@ -712,6 +717,7 @@ impl FerryCore {
 
 mod library;
 mod power;
+mod profiles;
 mod settings_ext;
 mod sso;
 mod tunnels;

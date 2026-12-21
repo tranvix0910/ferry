@@ -33,7 +33,7 @@ mkdir -p "$out"
 # Universal Rust core + CLI, then the app (Xcode signs ad-hoc; the real signature is applied below).
 scripts/build-apple.sh
 (cd apps/macos && xcodegen generate --quiet)
-FERRY_SKIP_RUST=1 xcodebuild -project apps/macos/Ferry.xcodeproj -scheme Ferry -configuration Release \
+FERRY_SKIP_RUST=1 xcodebuild -project apps/macos/Ferry.xcodeproj -scheme Ferry -configuration Release -skipPackagePluginValidation \
   -derivedDataPath "$work/dd" -destination 'generic/platform=macOS' \
   MARKETING_VERSION="$version" CURRENT_PROJECT_VERSION="$version" \
   SPARKLE_PUBLIC_ED_KEY="${FERRY_SPARKLE_PUBLIC_KEY:-}" build -quiet

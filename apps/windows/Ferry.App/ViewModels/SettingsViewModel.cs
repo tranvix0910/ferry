@@ -160,7 +160,8 @@ internal sealed partial class SettingsViewModel : ObservableObject
     }
 
     /// TerminalKind names the Windows core accepts (ferry-platform). The core falls back to an installed one.
-    public string[] Terminals { get; } = ["WindowsTerminal", "Console"];
+    /// "Builtin" is handled by the shell (Settings.BuiltinTerminal): sessions open in Ferry's terminal window.
+    public string[] Terminals { get; } = ["WindowsTerminal", "Console", Settings.BuiltinTerminal];
 
     private string _terminal;
     public string Terminal
@@ -253,6 +254,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
 internal sealed partial class ProfileItem(AwsProfile profile, bool included, Action changed) : ObservableObject
 {
     public string Name => profile.Name;
+    public string DeleteName => string.Format(Strings.Get("ProfileDeleteAccessibleFormat"), profile.Name);
 
     /// "SSO · eu-west-1"
     public string Detail => string.Join(" · ", new[] { Strings.Get($"ProfileKind{profile.Kind}"), profile.Region }.Where(s => !string.IsNullOrEmpty(s)));

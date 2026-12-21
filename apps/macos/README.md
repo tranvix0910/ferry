@@ -5,7 +5,7 @@ SwiftUI menu bar app (macOS 26+, Swift 6 strict concurrency, Liquid Glass). See 
 ## Build
 
 ```sh
-xcodebuild -project apps/macos/Ferry.xcodeproj -scheme Ferry -configuration Debug build
+xcodebuild -project apps/macos/Ferry.xcodeproj -scheme Ferry -configuration Debug -skipPackagePluginValidation build
 ```
 
 The `RustCore` aggregate target runs `scripts/build-apple.sh` first. It builds `ferry-ffi` and `ferry` for arm64 and x86_64, merges them with `lipo`, regenerates the UniFFI Swift bindings in `Ferry/Core/Generated/` (committed, rewritten only when they change) and writes `Frameworks/FerryCore.xcframework` (gitignored). A Run Script phase copies the universal `ferry` CLI into `Ferry.app/Contents/Helpers/`.

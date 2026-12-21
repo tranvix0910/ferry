@@ -217,13 +217,15 @@ fn iso(secs: i64) -> Result<String, CoreError> {
         .map_err(|e| CoreError::AwsConfig(e.to_string()))
 }
 
-/// Writes via a 0600 temp file and rename, so a crash never leaves a half-written token.
-fn write_private(path: &Path, data: &[u8]) -> std::io::Result<()> {
+/// Writes via a 0600 temp file and rename, so a crash never leaves a half-written file.
+pub(crate) fn write_private(path: &Path, data: &[u8]) -> std::io::Result<()> {
     use std::io::Write;
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir)?;
     }
-    let tmp = path.with_extension("json.tmp");
+    let mut tmp = path.as_os_str().to_owned();
+    tmp.push(".ferry-tmp");
+    let tmp = std::path::PathBuf::from(tmp);
     let mut opts = std::fs::OpenOptions::new();
     opts.write(true).create(true).truncate(true);
     #[cfg(unix)]

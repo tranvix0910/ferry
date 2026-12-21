@@ -76,6 +76,7 @@ Run `ferry doctor` to see which tools, profiles and paths Ferry finds.
 - SSM shell, SSH, and SSH over SSM (`ssh` with `ferry proxy-ssm` as ProxyCommand, no open port 22).
 - Opens in Terminal, iTerm2, Ghostty or WezTerm on macOS, and Windows Terminal or a console window on Windows.
 - Quick Search from anywhere: Option-Space on macOS, Ctrl+Alt+Space on Windows.
+- Built-in terminal tabs with an AWS profile picker that switches `AWS_PROFILE` in the running shell.
 
 **Tunnels**
 - Saved port-forward presets over SSM, to the instance or a remote host such as RDS, or over `ssh -L`.
@@ -92,6 +93,7 @@ Run `ferry doctor` to see which tools, profiles and paths Ferry finds.
 
 **AWS**
 - Native SSO sign-in (device flow) that writes the same token cache as the AWS CLI.
+- Create SSO or access-key profiles and delete profiles in the app; `~/.aws` files are backed up first.
 - Start, Stop and Reboot with a two-step confirmation. Hosts tagged as production require typing the name. Read-only mode turns the actions off.
 - Open in AWS Console, settings export and import, and notifications for tunnel failures and SSO expiry.
 
@@ -217,7 +219,7 @@ cargo run -p ferry-cli -- doctor
 **macOS app:** macOS 26+ and Xcode 26+. The Xcode project runs `scripts/build-apple.sh` (universal Rust libraries, Swift bindings, `FerryCore.xcframework`) before compiling.
 
 ```bash
-xcodebuild -project apps/macos/Ferry.xcodeproj -scheme Ferry -configuration Debug -derivedDataPath build/dd build
+xcodebuild -project apps/macos/Ferry.xcodeproj -scheme Ferry -configuration Debug -derivedDataPath build/dd -skipPackagePluginValidation build
 open build/dd/Build/Products/Debug/Ferry.app
 ```
 

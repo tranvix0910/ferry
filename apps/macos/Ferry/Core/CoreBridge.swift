@@ -132,6 +132,28 @@ actor CoreBridge {
         try await ready().profiles()
     }
 
+    // MARK: Profile editing and the in-app terminal
+
+    func createSsoProfile(_ input: SsoProfileInput) throws {
+        try ready().createSsoProfile(input: input)
+    }
+
+    func createKeyProfile(_ input: KeyProfileInput) throws {
+        try ready().createKeyProfile(input: input)
+    }
+
+    func deleteProfile(_ name: String) throws -> Bool {
+        try ready().deleteProfile(name: name)
+    }
+
+    func profileSwitchCommand(_ profile: String?, shell: ShellFlavor) throws -> String {
+        try ready().profileSwitchCommand(profile: profile, shell: shell)
+    }
+
+    func connectArgv(_ id: String, method: ConnectMethod?) throws -> [String] {
+        try ready().connectArgv(id: id, method: method)
+    }
+
     func setting(_ key: String) -> String? {
         (try? core?.setting(key: key)) ?? nil
     }

@@ -41,10 +41,16 @@ struct GeneralSettings: View {
             }
             Section {
                 Picker("Default Terminal", selection: Binding(get: { model.terminal }, set: { model.setTerminal($0) })) {
+                    Label("Built-in", systemImage: "rectangle.on.rectangle").tag(TerminalModel.builtin)
                     Label("Terminal", systemImage: IconKey.terminal.symbol()).tag("TerminalApp")
+                    Text("iTerm2").tag("ITerm2")
+                    Text("Ghostty").tag("Ghostty")
+                    Text("WezTerm").tag("WezTerm")
                 }
             } footer: {
-                Text("Ferry opens a new Terminal window running `ferry connect`. macOS asks once for permission to control Terminal.")
+                Text(model.terminal == TerminalModel.builtin
+                    ? "Connect opens a tab in Ferry's Terminal window (⌥⌘T), with an AWS profile picker in its toolbar."
+                    : "Ferry opens a new window in that app running `ferry connect`. macOS asks once for permission to control it.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -58,6 +64,8 @@ struct GeneralSettings: View {
 
 struct AwsSettings: View {
     @Bindable var model: SettingsModel
+    @State private var showNewProfile = false
+    @State private var deleting: String?
 
     var body: some View {
         Form {
@@ -70,16 +78,37 @@ struct AwsSettings: View {
                 }
                 ForEach(model.profiles) { profile in
                     ProfileRow(model: model, profile: profile)
+                        .contextMenu {
+                            Button("Delete Profile…", systemImage: "trash", role: .destructive) { deleting = profile.name }
+                        }
                 }
             } header: {
-                Text("Profiles")
+                HStack {
+                    Text("Profiles")
+                    Spacer()
+                    Button("New Profile…", systemImage: "plus") { showNewProfile = true }
+                        .buttonStyle(.borderless)
+                }
             } footer: {
-                Text("Ferry reads profiles from ~/.aws and never stores credentials. Changing regions rescans that profile.")
+                Text("Profiles live in ~/.aws; Ferry keeps no copy. Right-click a profile to delete it. Changing regions rescans that profile.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)
+        .sheet(isPresented: $showNewProfile) {
+            ProfileEditorSheet { _ in Task { await model.load() } }
+        }
+        .confirmationDialog(
+            "Delete profile \(deleting ?? "")?",
+            isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } })
+        ) {
+            Button("Delete", role: .destructive) {
+                if let name = deleting { Task { await model.deleteProfile(name) } }
+            }
+        } message: {
+            Text("Ferry removes it from ~/.aws/config and ~/.aws/credentials. Both files are backed up first.")
+        }
     }
 }
 

@@ -151,4 +151,89 @@ internal static class Dialogs
     {
         if (HostFilters.IsHttps(url)) await Windows.System.Launcher.LaunchUriAsync(new Uri(url!));
     }
+    /// "New profile…" (terminal toolbar, Settings > AWS): SSO or access key. True when the core wrote the profile.
+    /// The secret goes in a PasswordBox and only reaches the core; it is never logged or shown.
+    public static async Task<bool> NewProfile(XamlRoot root, CoreBridge core)
+    {
+        var form = new NewProfileViewModel(Strings.Get);
+        var kind = new RadioButtons { Header = Strings.Get("ProfileKindHeader"), SelectedIndex = 0, MaxColumns = 2 };
+        kind.Items.Add(Strings.Get("ProfileKindSsoOption"));
+        kind.Items.Add(Strings.Get("ProfileKindKeyOption"));
+        TextBox Box(string header, Action<string> set, string? placeholder = null)
+        {
+            var box = new TextBox { Header = Strings.Get(header), PlaceholderText = placeholder is null ? "" : Strings.Get(placeholder) };
+            box.TextChanged += (_, _) => set(box.Text);
+            return box;
+        }
+        var name = Box("ProfileNameHeader", v => form.Name = v);
+        var sso = new StackPanel { Spacing = 12 };
+        sso.Children.Add(Box("ProfileStartUrlHeader", v => form.StartUrl = v, "ProfileStartUrlPlaceholder"));
+        sso.Children.Add(Box("ProfileSsoRegionHeader", v => form.SsoRegion = v, "ProfileRegionPlaceholder"));
+        sso.Children.Add(Box("ProfileAccountIdHeader", v => form.AccountId = v));
+        sso.Children.Add(Box("ProfileRoleHeader", v => form.RoleName = v));
+        var key = new StackPanel { Spacing = 12, Visibility = Visibility.Collapsed };
+        key.Children.Add(Box("ProfileAccessKeyHeader", v => form.AccessKeyId = v));
+        var secret = new PasswordBox { Header = Strings.Get("ProfileSecretHeader") };
+        secret.PasswordChanged += (_, _) => form.SecretAccessKey = secret.Password;
+        key.Children.Add(secret);
+        kind.SelectionChanged += (_, _) =>
+        {
+            form.IsSso = kind.SelectedIndex == 0;
+            sso.Visibility = form.IsSso ? Visibility.Visible : Visibility.Collapsed;
+            key.Visibility = form.IsSso ? Visibility.Collapsed : Visibility.Visible;
+        };
+        var message = new TextBlock
+        {
+            Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"],
+            TextWrapping = TextWrapping.Wrap,
+            Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
+        };
+        // Narrator reads the form problem as it changes.
+        AutomationProperties.SetLiveSetting(message, Microsoft.UI.Xaml.Automation.Peers.AutomationLiveSetting.Polite);
+
+        var body = new StackPanel { Spacing = 12, MinWidth = 420 };
+        body.Children.Add(kind);
+        body.Children.Add(name);
+        body.Children.Add(sso);
+        body.Children.Add(key);
+        body.Children.Add(Box("ProfileDefaultRegionHeader", v => form.Region = v, "ProfileOptionalPlaceholder"));
+        body.Children.Add(message);
+        body.Children.Add(new TextBlock
+        {
+            Text = Strings.Get("ProfileBackupText"),
+            Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"],
+            TextWrapping = TextWrapping.Wrap,
+        });
+
+        var dialog = Dialog(root, Strings.Get("ProfileNewTitle"), new ScrollViewer { Content = body }, Strings.Get("ProfileCreateButton"));
+        void Update()
+        {
+            dialog.IsPrimaryButtonEnabled = form.CanSave;
+            message.Text = form.SaveError ?? (form.ErrorKey is { } k ? Strings.Get(k) : "");
+        }
+        form.PropertyChanged += (_, _) => Update();
+        Update();
+        // A core rejection keeps the dialog open with the reason shown.
+        dialog.PrimaryButtonClick += (_, args) => args.Cancel = !form.Save(core.CreateSsoProfile, core.CreateKeyProfile);
+        dialog.Opened += (_, _) => name.Focus(FocusState.Programmatic);
+        return await dialog.ShowAsync() == ContentDialogResult.Primary;
+    }
+
+    /// "Delete profile…": names the profile and says both AWS files are backed up. True when deleted.
+    public static async Task<bool> DeleteProfile(XamlRoot root, CoreBridge core, string name, Action<string> showError)
+    {
+        if (!await Confirm(root, string.Format(Strings.Get("ProfileDeleteTitleFormat"), name),
+                string.Format(Strings.Get("ProfileDeleteTextFormat"), name), Strings.Get("ProfileDeleteButton")))
+            return false;
+        try
+        {
+            core.DeleteProfile(name);
+            return true;
+        }
+        catch (FfiException)
+        {
+            showError(string.Format(Strings.Get("ProfileDeleteErrorFormat"), name));
+            return false;
+        }
+    }
 }

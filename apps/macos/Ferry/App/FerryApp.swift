@@ -26,8 +26,7 @@ struct FerryApp: App {
         MenuBarExtra {
             PanelView(model: model)
         } label: {
-            Image(model.tunnels.menuBarIcon)
-                .accessibilityLabel("Ferry")
+            MenuBarLabel(model: model, terminal: .shared)
         }
         .menuBarExtraStyle(.window)
 
@@ -46,9 +45,34 @@ struct FerryApp: App {
             HostCommands()
         }
 
+        Window("Terminal", id: TerminalModel.windowID) {
+            TerminalWindowView(model: .shared)
+        }
+        .defaultSize(width: 900, height: 560)
+        .defaultLaunchBehavior(.suppressed)
+        .restorationBehavior(.disabled)
+        .keyboardShortcut("t", modifiers: [.command, .option])
+
         Settings {
             SettingsView(model: settings)
         }
+    }
+}
+
+/// The menu bar icon. It lives as long as the app, so it also opens the Terminal window when a
+/// connect lands there from the panel or Quick Search.
+private struct MenuBarLabel: View {
+    let model: PanelModel
+    let terminal: TerminalModel
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        Image(model.tunnels.menuBarIcon)
+            .accessibilityLabel("Ferry")
+            .onChange(of: terminal.openRequests) {
+                openWindow(id: TerminalModel.windowID)
+                NSApp.activate()
+            }
     }
 }
 
@@ -68,6 +92,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Tunnel children run in their own process group, so quitting must stop them (PLAN §2: no orphans on quit).
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        TerminalModel.shared.closeAll()
         Task {
             await CoreBridge.shared.shutdown()
             await MainActor.run { sender.reply(toApplicationShouldTerminate: true) }

@@ -60,7 +60,7 @@ jobs:
       - name: Swift bindings drift
         run: git diff --exit-code -- apps/macos/Ferry/Core/Generated
       - run: sh tests/ffi-swift/run.sh
-      - run: xcodebuild -project apps/macos/Ferry.xcodeproj -scheme Ferry -configuration Debug -derivedDataPath build/dd test
+      - run: xcodebuild -project apps/macos/Ferry.xcodeproj -scheme Ferry -configuration Debug -derivedDataPath build/dd -skipPackagePluginValidation test
         env:
           FERRY_SKIP_RUST: "1"
 

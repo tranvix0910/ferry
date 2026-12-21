@@ -815,4 +815,136 @@
   <data name="ImportReplaceButton" xml:space="preserve">
     <value>Replace</value>
   </data>
+  <data name="TerminalBuiltin" xml:space="preserve">
+    <value>Built-in (Ferry terminal)</value>
+  </data>
+  <data name="TrayTerminal" xml:space="preserve">
+    <value>Terminal</value>
+  </data>
+  <data name="TerminalWindowTitle" xml:space="preserve">
+    <value>Ferry terminal</value>
+  </data>
+  <data name="TerminalProfileLabel" xml:space="preserve">
+    <value>AWS profile</value>
+  </data>
+  <data name="TerminalProfileBoxName" xml:space="preserve">
+    <value>AWS profile for the current tab</value>
+  </data>
+  <data name="TerminalNoProfile" xml:space="preserve">
+    <value>No profile</value>
+  </data>
+  <data name="TerminalNewProfileButton" xml:space="preserve">
+    <value>New profile…</value>
+  </data>
+  <data name="TerminalDeleteProfileButton" xml:space="preserve">
+    <value>Delete profile…</value>
+  </data>
+  <data name="TerminalProfileSwitchErrorText" xml:space="preserve">
+    <value>Ferry can't switch to this profile: its name has characters the shell would read as commands.</value>
+  </data>
+  <data name="TerminalWebViewErrorText" xml:space="preserve">
+    <value>The terminal needs the Microsoft Edge WebView2 Runtime. Install it from Microsoft, then open a new tab.</value>
+  </data>
+  <data name="TerminalStartErrorText" xml:space="preserve">
+    <value>Ferry couldn't start the shell for this tab.</value>
+  </data>
+  <data name="TerminalExitedFormat" xml:space="preserve">
+    <value>[Process exited with code {0}. Close the tab or open a new one.]</value>
+  </data>
+  <data name="NewProfileButtonText.Text" xml:space="preserve">
+    <value>New profile…</value>
+  </data>
+  <data name="ProfileDeleteAccessibleFormat" xml:space="preserve">
+    <value>Delete profile {0}</value>
+  </data>
+  <data name="ProfileNewTitle" xml:space="preserve">
+    <value>New AWS profile</value>
+  </data>
+  <data name="ProfileCreateButton" xml:space="preserve">
+    <value>Create</value>
+  </data>
+  <data name="ProfileKindHeader" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="ProfileKindSsoOption" xml:space="preserve">
+    <value>SSO (IAM Identity Center)</value>
+  </data>
+  <data name="ProfileKindKeyOption" xml:space="preserve">
+    <value>Access key</value>
+  </data>
+  <data name="ProfileNameHeader" xml:space="preserve">
+    <value>Profile name</value>
+  </data>
+  <data name="ProfileStartUrlHeader" xml:space="preserve">
+    <value>SSO start URL</value>
+  </data>
+  <data name="ProfileStartUrlPlaceholder" xml:space="preserve">
+    <value>https://my-org.awsapps.com/start</value>
+  </data>
+  <data name="ProfileSsoRegionHeader" xml:space="preserve">
+    <value>SSO region</value>
+  </data>
+  <data name="ProfileRegionPlaceholder" xml:space="preserve">
+    <value>us-east-1</value>
+  </data>
+  <data name="ProfileAccountIdHeader" xml:space="preserve">
+    <value>Account ID</value>
+  </data>
+  <data name="ProfileRoleHeader" xml:space="preserve">
+    <value>Role name</value>
+  </data>
+  <data name="ProfileAccessKeyHeader" xml:space="preserve">
+    <value>Access key ID</value>
+  </data>
+  <data name="ProfileSecretHeader" xml:space="preserve">
+    <value>Secret access key</value>
+  </data>
+  <data name="ProfileDefaultRegionHeader" xml:space="preserve">
+    <value>Default region</value>
+  </data>
+  <data name="ProfileOptionalPlaceholder" xml:space="preserve">
+    <value>Optional</value>
+  </data>
+  <data name="ProfileBackupText" xml:space="preserve">
+    <value>Ferry adds the profile to ~/.aws/config (access keys go to ~/.aws/credentials) and backs up each file first.</value>
+  </data>
+  <data name="ProfileNameInvalid" xml:space="preserve">
+    <value>Enter a profile name without spaces.</value>
+  </data>
+  <data name="ProfileStartUrlInvalid" xml:space="preserve">
+    <value>Enter the start URL, starting with https://.</value>
+  </data>
+  <data name="ProfileSsoRegionRequired" xml:space="preserve">
+    <value>Enter the SSO region.</value>
+  </data>
+  <data name="ProfileAccountIdInvalid" xml:space="preserve">
+    <value>Enter the 12-digit account ID.</value>
+  </data>
+  <data name="ProfileRoleRequired" xml:space="preserve">
+    <value>Enter the role name.</value>
+  </data>
+  <data name="ProfileAccessKeyRequired" xml:space="preserve">
+    <value>Enter the access key ID.</value>
+  </data>
+  <data name="ProfileSecretRequired" xml:space="preserve">
+    <value>Enter the secret access key.</value>
+  </data>
+  <data name="ProfileSaveInvalidFormat" xml:space="preserve">
+    <value>Ferry can't save this profile: check the {0}.</value>
+  </data>
+  <data name="ProfileSaveConfigText" xml:space="preserve">
+    <value>Ferry can't save this profile: a profile with this name already exists, or the AWS files can't be read.</value>
+  </data>
+  <data name="ProfileDeleteTitleFormat" xml:space="preserve">
+    <value>Delete profile {0}?</value>
+  </data>
+  <data name="ProfileDeleteTextFormat" xml:space="preserve">
+    <value>Ferry removes {0} from ~/.aws/config and ~/.aws/credentials. Both files are backed up first.</value>
+  </data>
+  <data name="ProfileDeleteButton" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="ProfileDeleteErrorFormat" xml:space="preserve">
+    <value>Ferry couldn't delete profile {0}.</value>
+  </data>
 </root>

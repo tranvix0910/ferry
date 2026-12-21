@@ -17,6 +17,7 @@ public partial class App : Application
     private QuickSearchWindow? _quickSearch;
     private HotkeyService? _hotkey;
     private SettingsWindow? _settings;
+    private TerminalWindow? _terminal;
     private TaskbarIcon? _tray;
     private TunnelsViewModel? _tunnels;
     private Notifications? _notifications;
@@ -51,6 +52,7 @@ public partial class App : Application
         _notifications.Invoked += OnNotificationInvoked;
         _tunnels.Notice += OnTunnelNotice;
         _core.EventReceived += OnCoreEvent;
+        _core.TerminalTabRequested += (title, argv) => Terminal().OpenConnect(title, argv);
         _network = new NetworkWatcher(_core);
 
         // The main window lives (hidden) until Quit, so its HWND receives WM_HOTKEY.
@@ -67,6 +69,7 @@ public partial class App : Application
     {
         var menu = new MenuFlyout();
         menu.Items.Add(new MenuFlyoutItem { Text = Strings.Get("TrayOpen"), Command = new RelayCommand(ShowMain) });
+        menu.Items.Add(new MenuFlyoutItem { Text = Strings.Get("TrayTerminal"), Command = new RelayCommand(() => Terminal().ShowWindow()) });
         menu.Items.Add(new MenuFlyoutItem { Text = Strings.Get("TraySettings"), Command = new RelayCommand(ShowSettings) });
         menu.Items.Add(new MenuFlyoutItem { Text = Strings.Get("TrayQuit"), Command = new RelayCommand(Quit) });
 
@@ -156,6 +159,9 @@ public partial class App : Application
 
     private void ShowTunnels() => _main?.ShowTunnels();
 
+    // Closing the terminal window ends its sessions; the next open starts a new one.
+    private TerminalWindow Terminal() => _terminal is { IsClosed: false } t ? t : _terminal = new TerminalWindow(_core!);
+
     private void ShowSettings() => (_settings ??= new SettingsWindow(_core!, _hotkey!)).Show();
 
     private async void Quit()
@@ -164,6 +170,8 @@ public partial class App : Application
         _hotkey?.Dispose();
         _network?.Dispose();
         _notifications?.Dispose();
+        // Closing the window disposes every tab, which ends its pseudo console and process.
+        if (_terminal is { IsClosed: false }) _terminal.Close();
         // Let an in-flight refresh finish writing the cache before the core goes away.
         if (_core is not null) await _core.Shutdown();
         _core?.Dispose();
