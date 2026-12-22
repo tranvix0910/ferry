@@ -234,7 +234,7 @@ Set `FERRY_DATA_DIR` to an absolute path to keep test runs away from your real d
 
 ## Status
 
-Ferry is alpha (v0.3). The macOS app and the CLI have been used against real AWS accounts: inventory across profiles, SSM shells in Terminal, iTerm2 and Ghostty, SSM tunnels and SSH over SSM. The Windows installer builds in CI and starts on Windows 11, but most Windows features still need a check on real hardware. Native SSO sign-in and EC2 power actions are tested against mocks only. Open work is tracked in [milestones](https://github.com/tranvix0910/ferry/milestones) and [issues](https://github.com/tranvix0910/ferry/issues).
+Ferry is alpha (v0.4). The macOS app and the CLI have been used against real AWS accounts: inventory across profiles, SSM shells in Terminal, iTerm2 and Ghostty, SSM tunnels and SSH over SSM. The Windows installer builds in CI and starts on Windows 11, but most Windows features still need a check on real hardware. Native SSO sign-in and EC2 power actions are tested against mocks only. Open work is tracked in [milestones](https://github.com/tranvix0910/ferry/milestones) and [issues](https://github.com/tranvix0910/ferry/issues).
 
 ## Contributing
 

@@ -4,6 +4,8 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-22
+
 ### Added
 
 - Built-in terminal: set Default Terminal to Built-in and Connect opens a tab in Ferry's Terminal window (macOS: SwiftTerm, ⌥⌘T; Windows: xterm.js in WebView2 on ConPTY, from the tray menu). New shell tabs come with an AWS profile picker that sets `AWS_PROFILE` in the running shell.
