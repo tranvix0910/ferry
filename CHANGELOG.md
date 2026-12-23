@@ -4,6 +4,8 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-23
+
 ### Changed
 
 - macOS: the built-in terminal now lives under Terminal in the main window's sidebar instead of a separate window. ⌥⌘T and Built-in connects switch the main window to it; sessions keep running while you switch to other sidebar items. Terminal colors are a fixed dark theme.
