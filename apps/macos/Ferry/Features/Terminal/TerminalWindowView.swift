@@ -1,7 +1,7 @@
 import SwiftTerm
 import SwiftUI
 
-/// Terminal window: tabs of shells and `ferry connect` sessions, with an AWS profile picker.
+/// The main window's Terminal section: tabs of shells and `ferry connect` sessions, with an AWS profile picker.
 struct TerminalWindowView: View {
     @Bindable var model: TerminalModel
     @State private var showNewProfile = false
@@ -14,6 +14,8 @@ struct TerminalWindowView: View {
             if let session = model.current {
                 TerminalHost(session: session)
                     .id(session.id)
+                    .padding(6)
+                    .background(Color(white: 0.11)) // matches the terminal view's own background
                     .overlay(alignment: .bottom) {
                         if !session.running {
                             Label("Session ended", systemImage: "stop.circle")
@@ -41,9 +43,7 @@ struct TerminalWindowView: View {
                 ProfileMenu(model: model, showNewProfile: $showNewProfile, deleting: $deleting)
             }
         }
-        .navigationTitle(model.current?.title ?? String(localized: "Terminal"))
         .task { await model.loadProfiles() }
-        .onDisappear { model.closeAll() }
         .sheet(isPresented: $showNewProfile) {
             ProfileEditorSheet { name in
                 Task {

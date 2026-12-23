@@ -26,7 +26,7 @@ struct FerryApp: App {
         MenuBarExtra {
             PanelView(model: model)
         } label: {
-            MenuBarLabel(model: model, terminal: .shared)
+            MenuBarLabel(model: model, main: main, terminal: .shared)
         }
         .menuBarExtraStyle(.window)
 
@@ -41,17 +41,11 @@ struct FerryApp: App {
                 Button("Check for Updates…") { updater.check() }
                     .disabled(!updater.enabled)
                 Button("Quick Search") { quickSearch.toggle() }
+                Button("Terminal") { TerminalModel.shared.requestWindow() }
+                    .keyboardShortcut("t", modifiers: [.command, .option])
             }
             HostCommands()
         }
-
-        Window("Terminal", id: TerminalModel.windowID) {
-            TerminalWindowView(model: .shared)
-        }
-        .defaultSize(width: 900, height: 560)
-        .defaultLaunchBehavior(.suppressed)
-        .restorationBehavior(.disabled)
-        .keyboardShortcut("t", modifiers: [.command, .option])
 
         Settings {
             SettingsView(model: settings)
@@ -59,10 +53,11 @@ struct FerryApp: App {
     }
 }
 
-/// The menu bar icon. It lives as long as the app, so it also opens the Terminal window when a
-/// connect lands there from the panel or Quick Search.
+/// The menu bar icon. It lives as long as the app, so it also brings up the main window's Terminal
+/// section when a connect lands there from the panel or Quick Search.
 private struct MenuBarLabel: View {
     let model: PanelModel
+    let main: MainWindowModel
     let terminal: TerminalModel
     @Environment(\.openWindow) private var openWindow
 
@@ -70,7 +65,8 @@ private struct MenuBarLabel: View {
         Image(model.tunnels.menuBarIcon)
             .accessibilityLabel("Ferry")
             .onChange(of: terminal.openRequests) {
-                openWindow(id: TerminalModel.windowID)
+                main.sidebar = .terminal
+                openWindow(id: MainWindowView.id)
                 NSApp.activate()
             }
     }
