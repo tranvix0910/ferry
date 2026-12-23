@@ -20,6 +20,10 @@ final class TerminalSession: NSObject, Identifiable, LocalProcessTerminalViewDel
         self.profile = profile
         view = LocalProcessTerminalView(frame: CGRect(x: 0, y: 0, width: 800, height: 480))
         view.font = NSFont.monospacedSystemFont(ofSize: 13, weight: .regular)
+        // Fixed dark colors, like most terminals: readable in light and dark mode alike.
+        view.nativeBackgroundColor = NSColor(white: 0.11, alpha: 1)
+        view.nativeForegroundColor = NSColor(white: 0.9, alpha: 1)
+        view.caretColor = NSColor(red: 0.18, green: 0.77, blue: 0.71, alpha: 1)
         super.init()
         view.processDelegate = self
     }
@@ -57,7 +61,6 @@ final class TerminalSession: NSObject, Identifiable, LocalProcessTerminalViewDel
 @MainActor @Observable
 final class TerminalModel {
     static let shared = TerminalModel()
-    static let windowID = "terminal"
     /// `terminal` setting value that routes Connect into this window.
     static let builtin = "Builtin"
 
@@ -66,7 +69,7 @@ final class TerminalModel {
     private(set) var profiles: [AwsProfile] = []
     /// Profile for new shell tabs; the last one picked.
     private(set) var defaultProfile: String?
-    /// Bumped to ask the app to bring the Terminal window forward.
+    /// Bumped to ask the app to show the main window's Terminal section.
     private(set) var openRequests = 0
     var error: String?
 

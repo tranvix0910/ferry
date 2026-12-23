@@ -12,7 +12,8 @@ struct MainWindowView: View {
         .searchable(text: $model.query, placement: .toolbar, prompt: Text("Search hosts, instance IDs, IPs"))
         .toolbar { MainToolbar(model: model) }
         .navigationTitle(title)
-        .navigationSubtitle(Text("\(model.rows.count) Hosts"))
+        .navigationSubtitle(model.sidebar == .terminal
+            ? Text("\(TerminalModel.shared.sessions.count) Sessions") : Text("\(model.rows.count) Hosts"))
         .frame(minWidth: 820, minHeight: 440)
         .focusedSceneValue(\.mainWindow, model)
         .task { await model.start() }
@@ -42,7 +43,8 @@ struct MainWindowView: View {
                     .navigationSplitViewColumnWidth(min: 200, ideal: 230, max: 320)
             } detail: {
                 detail
-                    .inspector(isPresented: $model.showInspector) {
+                    .inspector(isPresented: Binding(get: { model.showInspector && model.sidebar != .terminal },
+                                                    set: { if model.sidebar != .terminal { model.showInspector = $0 } })) {
                         HostInspector(model: model)
                             .inspectorColumnWidth(min: 300, ideal: 320, max: 420)
                     }
@@ -51,7 +53,11 @@ struct MainWindowView: View {
     }
 
     @ViewBuilder private var detail: some View {
-        if model.sidebar == .tunnels { TunnelsView(model: model.panel.tunnels) } else { HostTable(model: model) }
+        switch model.sidebar {
+        case .tunnels: TunnelsView(model: model.panel.tunnels)
+        case .terminal: TerminalWindowView(model: .shared)
+        default: HostTable(model: model)
+        }
     }
 
     private var title: String {
@@ -60,6 +66,7 @@ struct MainWindowView: View {
         case .recent: String(localized: "Recent")
         case .favorites: String(localized: "Favorites")
         case .tunnels: String(localized: "Tunnels")
+        case .terminal: String(localized: "Terminal")
         case let .group(id): model.panel.groups.first { $0.id == id }?.name ?? String(localized: "Group")
         case let .aws(profile): profile
         case .ssh: String(localized: "SSH Config")
@@ -82,6 +89,7 @@ private struct Sidebar: View {
                 row("Recent", .recent, .recent, count: nil)
                 row("Favorites", .favorite, .favorites, count: model.panel.favorites.count, filled: true)
                 row("Tunnels", .tunnel, .tunnels, count: model.panel.tunnels.active.count)
+                row("Terminal", .terminal, .terminal, count: TerminalModel.shared.sessions.count)
             }
             Section {
                 ForEach(model.panel.groups, id: \.id) { group in
@@ -398,8 +406,8 @@ private struct MainToolbar: ToolbarContent {
                 .disabled(model.selection == nil)
                 .help("Connect (↩)")
         }
-        if model.sidebar != .tunnels {
-            // Tunnels has its own ⌘N (New Tunnel).
+        if model.sidebar != .tunnels && model.sidebar != .terminal {
+            // Tunnels has its own ⌘N (New Tunnel); Terminal uses ⌘T.
             ToolbarItem(placement: .primaryAction) {
                 Button("Add Host", systemImage: "plus") { model.addHost() }
                     .keyboardShortcut("n")

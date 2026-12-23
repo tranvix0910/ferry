@@ -3,7 +3,7 @@ import Observation
 
 /// Main window sidebar rows (PLAN §5.1): All Hosts, Recent, Favorites, Tunnels, groups, then one row per source.
 enum SidebarItem: Hashable {
-    case all, recent, favorites, tunnels
+    case all, recent, favorites, tunnels, terminal
     case group(id: String)
     case aws(profile: String)
     case ssh, manual
@@ -58,7 +58,7 @@ final class MainWindowModel {
         case .all: found
         case .recent: query.isEmpty ? recent : recent.filter { ids.contains($0.id) }
         case .favorites: found.filter { panel.isFavorite($0.id) }
-        case .tunnels: []
+        case .tunnels, .terminal: []
         case let .group(id):
             found.filter { [members = Set(panel.groups.first { $0.id == id }?.hostIds ?? [])] in members.contains($0.id) }
         case let .aws(profile): found.filter { $0.kind == .ec2 && $0.profile == profile }

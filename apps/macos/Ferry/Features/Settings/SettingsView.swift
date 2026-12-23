@@ -49,7 +49,7 @@ struct GeneralSettings: View {
                 }
             } footer: {
                 Text(model.terminal == TerminalModel.builtin
-                    ? "Connect opens a tab in Ferry's Terminal window (⌥⌘T), with an AWS profile picker in its toolbar."
+                    ? "Connect opens a tab under Terminal in Ferry's main window (⌥⌘T), with an AWS profile picker in its toolbar."
                     : "Ferry opens a new window in that app running `ferry connect`. macOS asks once for permission to control it.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
