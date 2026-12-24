@@ -2744,8 +2744,8 @@ static class _UniFFILib {
     static void uniffiCheckApiChecksums() {
         {
             var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_func_free_local_port();
-            if (checksum != 55268) {
-                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_func_free_local_port` checksum `55268`, library returned `{checksum}`");
+            if (checksum != 62232) {
+                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_func_free_local_port` checksum `62232`, library returned `{checksum}`");
             }
         }
         {
@@ -7371,7 +7371,8 @@ internal static class _UniFFIAsync {
 #pragma warning restore 8625
 internal static class FerryFfiMethods {
     /// <summary>
-    /// `preferred`, or the next of the following 20 ports free on 127.0.0.1.
+    /// `preferred`, or the next of the following 20 ports free on 127.0.0.1. Privileged ports map to
+    /// 8000 above them (80 -> 8080), since binding them needs root.
     /// </summary>
     public static ushort? FreeLocalPort(ushort @preferred) {
         return FfiConverterOptionalUInt16.INSTANCE.Lift(
