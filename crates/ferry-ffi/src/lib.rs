@@ -294,7 +294,7 @@ fn summary(h: &Host) -> HostSummary {
     }
 }
 
-fn detail(h: &Host, hosts: &[Host]) -> HostDetail {
+fn detail(h: &Host, hosts: &[Host], ec2: ConnectMethod) -> HostDetail {
     let mut d = HostDetail {
         summary: summary(h),
         account_id: None,
@@ -320,7 +320,7 @@ fn detail(h: &Host, hosts: &[Host]) -> HostDetail {
             .last_seen
             .duration_since(UNIX_EPOCH)
             .map_or(0, |d| d.as_secs() as i64),
-        default_method: connect::default_method(h, hosts),
+        default_method: connect::default_method(h, hosts, ec2),
     };
     match &h.source {
         HostSource::Ec2 {
@@ -371,10 +371,15 @@ impl Inventory {
     }
 
     /// The method to use: `requested`, else the PLAN §4.6 default. SSM needs an EC2 host.
-    fn method(&self, host: &Host, requested: Option<ConnectMethod>) -> Result<ConnectMethod, FfiError> {
+    fn method(
+        &self,
+        host: &Host,
+        requested: Option<ConnectMethod>,
+        ec2: ConnectMethod,
+    ) -> Result<ConnectMethod, FfiError> {
         let method = match requested {
             Some(m) => m,
-            None => connect::default_method(host, &self.hosts)
+            None => connect::default_method(host, &self.hosts, ec2)
                 .ok_or_else(|| FfiError::NotReachableViaSsm { id: host.id.clone() })?,
         };
         if method != ConnectMethod::Ssh && !matches!(host.source, HostSource::Ec2 { .. }) {
@@ -414,6 +419,8 @@ pub struct FerryCore {
     /// One refresh at a time; a second call waits and then scans again.
     refreshing: tokio::sync::Mutex<()>,
     tunnels: tunnels::Tunnels,
+    /// Holds `mux/`, the ssh control sockets of in-app SSH-over-SSM tabs.
+    data_dir: PathBuf,
 }
 
 impl FerryCore {
@@ -428,7 +435,13 @@ impl FerryCore {
             inventory: Mutex::new(inventory),
             refreshing: tokio::sync::Mutex::new(()),
             tunnels,
+            data_dir: data_dir.to_owned(),
         }))
+    }
+
+    /// The `connect.ec2` setting. Read it before locking the inventory (lock order: inventory, store).
+    fn ec2_method(&self) -> ConnectMethod {
+        connect::ec2_method(&lock(&self.store)).unwrap_or(ConnectMethod::SshOverSsm)
     }
 
     fn reload(&self) -> Result<(), FfiError> {
@@ -606,17 +619,19 @@ impl FerryCore {
     }
 
     pub fn host_detail(&self, id: String) -> Option<HostDetail> {
+        let ec2 = self.ec2_method();
         let inv = lock(&self.inventory);
-        inv.host(&id).ok().map(|h| detail(h, &inv.hosts))
+        inv.host(&id).ok().map(|h| detail(h, &inv.hosts, ec2))
     }
 
     /// Opens the configured terminal running `ferry connect <id> --method <m>`.
     pub async fn connect(self: Arc<Self>, id: String, method: Option<ConnectMethod>) -> Result<(), FfiError> {
         validate::host_id(&id)?;
+        let ec2 = self.ec2_method();
         let method = {
             let inv = lock(&self.inventory);
             let host = inv.host(&id)?;
-            inv.method(host, method)?
+            inv.method(host, method, ec2)?
         };
         let ferry = ferry_cli().ok_or_else(|| FfiError::MissingBinary {
             binary: "ferry".into(),
@@ -639,9 +654,10 @@ impl FerryCore {
     /// The command `connect` would run, with session values redacted. Never calls StartSession.
     pub fn connect_command(&self, id: String, method: Option<ConnectMethod>) -> Result<String, FfiError> {
         validate::host_id(&id)?;
+        let ec2 = self.ec2_method();
         let inv = lock(&self.inventory);
         let host = inv.host(&id)?;
-        let method = inv.method(host, method)?;
+        let method = inv.method(host, method, ec2)?;
         if method == ConnectMethod::SshOverSsm {
             return self.ssh_over_ssm_command(host);
         }
@@ -719,6 +735,7 @@ mod library;
 mod power;
 mod profiles;
 mod settings_ext;
+mod ssh;
 mod sso;
 mod tunnels;
 

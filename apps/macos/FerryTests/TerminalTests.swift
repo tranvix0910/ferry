@@ -98,4 +98,76 @@ struct TerminalSessionTests {
         _ = await wait(for: "Exiting session", in: s, seconds: 15)
         s.terminate()
     }
+
+    /// Opt-in: `TEST_RUNNER_FERRY_DATA_DIR=<scanned data dir> TEST_RUNNER_FERRY_E2E_SSH_HOST=<EC2 host id>
+    /// TEST_RUNNER_FERRY_E2E_SSH_USER=<user> TEST_RUNNER_FERRY_E2E_SSH_KEY=<key file> xcodebuild test`
+    /// runs SSH over SSM in the terminal view, then the port probe and a forward over its connection.
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["FERRY_E2E_SSH_HOST"] != nil))
+    func realSshOverSsmWithPortForward() async throws {
+        let env = ProcessInfo.processInfo.environment
+        let id = env["FERRY_E2E_SSH_HOST"]!
+        let bridge = CoreBridge.shared
+        try await bridge.setSshSettings(id, user: env["FERRY_E2E_SSH_USER"] ?? "ec2-user", auth: .key,
+                                        identityFile: env["FERRY_E2E_SSH_KEY"])
+        #expect(try await bridge.sshSettings(id).saved)
+        let argv = try await bridge.connectArgv(id, method: .sshOverSsm)
+        #expect(argv.contains("ControlMaster=auto"))
+        let s = TerminalSession(title: "e2e", isShell: false, profile: nil, hostID: id)
+        s.start(argv: argv, environment: TerminalModel.environment(base: env, profile: nil))
+        let check = try await bridge.muxArgv(id, .check)
+        var up = false
+        for _ in 0..<40 where !up {
+            up = await TerminalModel.run(check) == 0
+            if !up { try? await Task.sleep(for: .seconds(1)) }
+        }
+        #expect(up, "\(text(s))")
+        s.type("echo FERRY_E2E_$(hostname)")
+        #expect(await wait(for: "FERRY_E2E_ip-", in: s, seconds: 20), "\(text(s))")
+
+        // One probe line over the master.
+        let probe = try await bridge.muxArgv(id, .probe)
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: probe[0])
+        p.arguments = Array(probe.dropFirst())
+        let pipe = Pipe()
+        p.standardOutput = pipe
+        try p.run()
+        let line = String(decoding: pipe.fileHandleForReading.availableData, as: UTF8.self)
+        p.terminate()
+        #expect(parsePorts(line: line.trimmingCharacters(in: .newlines)) != nil, "\(line)")
+
+        // Forward the host's sshd and read its banner locally.
+        let local = try #require(freeLocalPort(preferred: 18022))
+        #expect(await TerminalModel.run(try await bridge.muxArgv(id, .forward(local: local, remote: 22))) == 0)
+        #expect(await TerminalModel.run(["/usr/bin/nc", "-z", "-w", "3", "127.0.0.1", "\(local)"]) == 0)
+        #expect(await TerminalModel.run(try await bridge.muxArgv(id, .cancel(local: local, remote: 22))) == 0)
+
+        s.type("exit")
+        _ = await wait(for: "closed", in: s, seconds: 15)
+        s.terminate()
+        #expect(await TerminalModel.run(check) != 0)
+    }
+}
+
+@MainActor
+struct SshSetupTests {
+    @Test func saveNeedsUserAndKeyFileForKeyAuth() {
+        let m = SshSetupModel(hostID: "aws:1:r:i-0", title: "web", bridge: .shared, then: nil)
+        #expect(!m.canSave)
+        m.user = "ubuntu"
+        #expect(m.canSave)
+        m.auth = .key
+        #expect(!m.canSave)
+        m.keyFile = "/tmp/k.pem"
+        #expect(m.canSave)
+        m.auth = .password
+        m.user = "  "
+        #expect(!m.canSave)
+    }
+
+    @Test func runReportsExitStatus() async {
+        #expect(await TerminalModel.run(["/usr/bin/true"]) == 0)
+        #expect(await TerminalModel.run(["/usr/bin/false"]) == 1)
+        #expect(await TerminalModel.run(["/nonexistent"]) == -1)
+    }
 }

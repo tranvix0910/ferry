@@ -18,6 +18,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
         UpdateHotkeyState();
         _launchAtLogin = Startup.IsEnabled;
         _refreshOnOpen = core.Setting(Settings.RefreshOnOpen) != "false";
+        _ec2Method = Settings.Ec2Method(core.Setting(Settings.ConnectEc2));
         _resolveOnDemand = core.Setting(Settings.SshResolveOnDemand) == "true";
         _terminal = core.Setting(Settings.Terminal) ?? Terminals[0];
         _readOnly = core.Setting(Settings.ReadOnly) == "true";
@@ -52,6 +53,17 @@ internal sealed partial class SettingsViewModel : ObservableObject
         set
         {
             if (SetProperty(ref _refreshOnOpen, value)) Save(Settings.RefreshOnOpen, value ? "true" : "false");
+        }
+    }
+
+    private string _ec2Method;
+    /// "Connect to EC2 with": one of Settings.Ec2Methods.
+    public string Ec2Method
+    {
+        get => _ec2Method;
+        set
+        {
+            if (value is not null && SetProperty(ref _ec2Method, value)) Save(Settings.ConnectEc2, value);
         }
     }
 
@@ -213,6 +225,8 @@ internal sealed partial class SettingsViewModel : ObservableObject
             _core.ImportConfig(json, merge);
             _readOnly = _core.Setting(Settings.ReadOnly) == "true";
             OnPropertyChanged(nameof(ReadOnly));
+            _ec2Method = Settings.Ec2Method(_core.Setting(Settings.ConnectEc2));
+            OnPropertyChanged(nameof(Ec2Method));
             Error = null;
             Notice = Strings.Get("ImportDoneText");
             return true;

@@ -154,6 +154,18 @@ actor CoreBridge {
         try ready().connectArgv(id: id, method: method)
     }
 
+    func sshSettings(_ id: String) throws -> SshSettings {
+        try ready().sshSettings(id: id)
+    }
+
+    func setSshSettings(_ id: String, user: String, auth: SshAuth, identityFile: String?) throws {
+        try ready().setSshSettings(id: id, user: user, auth: auth, identityFile: identityFile)
+    }
+
+    func muxArgv(_ id: String, _ op: MuxOp) throws -> [String] {
+        try ready().muxArgv(id: id, op: op)
+    }
+
     func setting(_ key: String) -> String? {
         (try? core?.setting(key: key)) ?? nil
     }

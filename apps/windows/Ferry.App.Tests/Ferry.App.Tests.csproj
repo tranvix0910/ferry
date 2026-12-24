@@ -16,6 +16,7 @@
     <Compile Include="..\Ferry.App\ViewModels\TunnelEditorViewModel.cs" Link="TunnelEditorViewModel.cs" />
     <Compile Include="..\Ferry.App\ViewModels\ManualHostEditorViewModel.cs" Link="ManualHostEditorViewModel.cs" />
     <Compile Include="..\Ferry.App\ViewModels\NewProfileViewModel.cs" Link="NewProfileViewModel.cs" />
+    <Compile Include="..\Ferry.App\ViewModels\SshSettingsViewModel.cs" Link="SshSettingsViewModel.cs" />
     <Compile Include="..\Ferry.App\ViewModels\TerminalProfilesViewModel.cs" Link="TerminalProfilesViewModel.cs" />
     <Compile Include="..\Ferry.App\Services\TerminalLaunch.cs" Link="TerminalLaunch.cs" />
   </ItemGroup>

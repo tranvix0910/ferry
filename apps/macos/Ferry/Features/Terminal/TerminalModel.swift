@@ -10,14 +10,24 @@ final class TerminalSession: NSObject, Identifiable, LocalProcessTerminalViewDel
     /// Plain shells can switch `AWS_PROFILE`; connect tabs use the host's own profile.
     let isShell: Bool
     private(set) var running = true
-    /// The profile last typed into this shell, if any.
+    /// The profile last typed into this shell, or the host's profile for a connect tab.
     var profile: String?
+    /// The EC2 host of an SSH-over-SSM tab, whose ports Ferry lists.
+    let hostID: String?
+    /// Ports listening on the host, from the probe.
+    var ports: [DetectedPort] = []
+    /// Remote port -> local port forwarded over this tab's connection.
+    var forwards: [UInt16: UInt16] = [:]
+    var autoForward = false
+    @ObservationIgnored var probe: Process?
+    @ObservationIgnored var probeBuffer = ""
     @ObservationIgnored let view: LocalProcessTerminalView
 
-    init(title: String, isShell: Bool, profile: String?) {
+    init(title: String, isShell: Bool, profile: String?, hostID: String? = nil) {
         self.title = title
         self.isShell = isShell
         self.profile = profile
+        self.hostID = hostID
         view = LocalProcessTerminalView(frame: CGRect(x: 0, y: 0, width: 800, height: 480))
         view.font = NSFont.monospacedSystemFont(ofSize: 13, weight: .regular)
         // Fixed dark colors, like most terminals: readable in light and dark mode alike.
@@ -38,6 +48,7 @@ final class TerminalSession: NSObject, Identifiable, LocalProcessTerminalViewDel
     }
 
     func terminate() {
+        probe?.terminate()
         if running { view.terminate() }
         running = false
     }
@@ -50,6 +61,8 @@ final class TerminalSession: NSObject, Identifiable, LocalProcessTerminalViewDel
 
     func processTerminated(source: TerminalView, exitCode: Int32?) {
         running = false
+        probe?.terminate()
+        forwards = [:]
     }
 
     func processFailedToStart(source: TerminalView, error: LocalProcessError) {
@@ -106,21 +119,123 @@ final class TerminalModel {
         openRequests += 1
     }
 
-    func openShell() {
+    func openShell(profile: String? = nil) {
+        let profile = profile ?? defaultProfile
         let env = ProcessInfo.processInfo.environment
         let shell = Self.loginShell(env)
-        let session = TerminalSession(title: (shell as NSString).lastPathComponent, isShell: true, profile: defaultProfile)
+        let session = TerminalSession(title: (shell as NSString).lastPathComponent, isShell: true, profile: profile)
         add(session)
-        session.start(argv: [shell, "-l"], environment: Self.environment(base: env, profile: defaultProfile))
+        session.start(argv: [shell, "-l"], environment: Self.environment(base: env, profile: profile))
     }
 
-    /// Runs `ferry connect` for the host in a new tab.
+    /// Runs `ferry connect` (or ssh itself, for SSH over SSM) for the host in a new tab.
     func openConnect(hostID: String, title: String, method: ConnectMethod?) async throws {
         guard let bridge else { return }
+        let detail = await bridge.hostDetail(hostID)
+        let method = method ?? detail?.defaultMethod
         let argv = try await bridge.connectArgv(hostID, method: method)
-        let session = TerminalSession(title: title, isShell: false, profile: nil)
+        let ssh = method == .sshOverSsm
+        let session = TerminalSession(title: title, isShell: false, profile: detail?.summary.profile,
+                                      hostID: ssh ? hostID : nil)
         add(session)
         session.start(argv: argv, environment: Self.environment(base: ProcessInfo.processInfo.environment, profile: nil))
+        if ssh { Task { await watchPorts(session, hostID: hostID) } }
+    }
+
+    // MARK: Ports
+
+    /// Waits for the tab's ssh to become the connection master, then runs the port probe over it.
+    /// Nothing here opens another SSM session or authenticates again.
+    private func watchPorts(_ session: TerminalSession, hostID: String) async {
+        guard let bridge, await bridge.setting(SettingKey.detectPorts) != "false",
+              let check = try? await bridge.muxArgv(hostID, .check),
+              let probeArgv = try? await bridge.muxArgv(hostID, .probe) else { return }
+        // Typing a password or passphrase can take a while.
+        while session.running, await Self.run(check) != 0 {
+            try? await Task.sleep(for: .seconds(2))
+        }
+        guard session.running else { return }
+        session.autoForward = await bridge.setting(SettingKey.autoForward(hostID)) == "true"
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: probeArgv[0])
+        process.arguments = Array(probeArgv.dropFirst())
+        let pipe = Pipe()
+        process.standardOutput = pipe
+        process.standardError = FileHandle.nullDevice
+        process.standardInput = FileHandle.nullDevice
+        pipe.fileHandleForReading.readabilityHandler = { [weak self] handle in
+            let data = handle.availableData
+            if data.isEmpty { handle.readabilityHandler = nil; return }
+            let text = String(decoding: data, as: UTF8.self)
+            Task { @MainActor in self?.received(text, session) }
+        }
+        session.probe = process
+        try? process.run()
+    }
+
+    private func received(_ text: String, _ session: TerminalSession) {
+        session.probeBuffer += text
+        var lines = session.probeBuffer.components(separatedBy: "\n")
+        session.probeBuffer = lines.removeLast()
+        for line in lines {
+            guard let ports = parsePorts(line: line) else { continue }
+            if ports.map(\.port) != session.ports.map(\.port) { session.ports = ports }
+            if session.autoForward {
+                for p in ports where session.forwards[p.port] == nil { Task { await forward(p.port, in: session) } }
+            }
+        }
+    }
+
+    /// Forwards `remote` to a free local port (the same one when free) over the tab's connection.
+    func forward(_ remote: UInt16, in session: TerminalSession) async {
+        guard let bridge, let hostID = session.hostID, session.forwards[remote] == nil else { return }
+        guard let local = freeLocalPort(preferred: remote) else {
+            error = String(localized: "No free local port near \(remote).")
+            return
+        }
+        session.forwards[remote] = local // claims the port while ssh sets it up
+        do {
+            let argv = try await bridge.muxArgv(hostID, .forward(local: local, remote: remote))
+            if await Self.run(argv) != 0 {
+                session.forwards[remote] = nil
+                error = String(localized: "Could not forward port \(remote).")
+            }
+        } catch {
+            session.forwards[remote] = nil
+            self.error = errorMessage(error)
+        }
+    }
+
+    func stopForward(_ remote: UInt16, in session: TerminalSession) async {
+        guard let bridge, let hostID = session.hostID, let local = session.forwards[remote] else { return }
+        session.forwards[remote] = nil
+        if let argv = try? await bridge.muxArgv(hostID, .cancel(local: local, remote: remote)) {
+            _ = await Self.run(argv)
+        }
+    }
+
+    func setAutoForward(_ on: Bool, in session: TerminalSession) async {
+        guard let bridge, let hostID = session.hostID else { return }
+        session.autoForward = on
+        try? await bridge.setSetting(SettingKey.autoForward(hostID), on ? "true" : "false")
+        if on {
+            for p in session.ports { await forward(p.port, in: session) }
+        }
+    }
+
+    /// Runs a short helper command (ssh -O ...) and returns its exit status, -1 if it cannot start.
+    nonisolated static func run(_ argv: [String]) async -> Int32 {
+        guard let exe = argv.first else { return -1 }
+        return await withCheckedContinuation { done in
+            let p = Process()
+            p.executableURL = URL(fileURLWithPath: exe)
+            p.arguments = Array(argv.dropFirst())
+            p.standardInput = FileHandle.nullDevice
+            p.standardOutput = FileHandle.nullDevice
+            p.standardError = FileHandle.nullDevice
+            p.terminationHandler = { done.resume(returning: $0.terminationStatus) }
+            do { try p.run() } catch { done.resume(returning: -1) }
+        }
     }
 
     func close(_ id: TerminalSession.ID) {

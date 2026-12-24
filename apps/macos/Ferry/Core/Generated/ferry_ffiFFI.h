@@ -479,6 +479,21 @@ uint64_t uniffi_ferry_ffi_fn_method_ferrycore_caller_identity(uint64_t ptr, Rust
 uint64_t uniffi_ferry_ffi_fn_method_ferrycore_describe_regions(uint64_t ptr, RustBuffer profile
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_MUX_ARGV
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_MUX_ARGV
+RustBuffer uniffi_ferry_ffi_fn_method_ferrycore_mux_argv(uint64_t ptr, RustBuffer id, RustBuffer op, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_SET_SSH_SETTINGS
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_SET_SSH_SETTINGS
+void uniffi_ferry_ffi_fn_method_ferrycore_set_ssh_settings(uint64_t ptr, RustBuffer id, RustBuffer user, RustBuffer auth, RustBuffer identity_file, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_SSH_SETTINGS
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_SSH_SETTINGS
+RustBuffer uniffi_ferry_ffi_fn_method_ferrycore_ssh_settings(uint64_t ptr, RustBuffer id, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_SSO_LOGIN_NATIVE
 #define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_SSO_LOGIN_NATIVE
 uint64_t uniffi_ferry_ffi_fn_method_ferrycore_sso_login_native(uint64_t ptr, RustBuffer profile
@@ -517,6 +532,16 @@ uint64_t uniffi_ferry_ffi_fn_method_ferrycore_stop_tunnel(uint64_t ptr, RustBuff
 #ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_TUNNELS
 #define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_TUNNELS
 RustBuffer uniffi_ferry_ffi_fn_method_ferrycore_tunnels(uint64_t ptr, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_FUNC_FREE_LOCAL_PORT
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_FUNC_FREE_LOCAL_PORT
+RustBuffer uniffi_ferry_ffi_fn_func_free_local_port(uint16_t preferred, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_FUNC_PARSE_PORTS
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_FUNC_PARSE_PORTS
+RustBuffer uniffi_ferry_ffi_fn_func_parse_ports(RustBuffer line, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_FFI_FERRY_FFI_RUSTBUFFER_ALLOC
@@ -779,6 +804,18 @@ void ffi_ferry_ffi_rust_future_free_void(uint64_t handle
 void ffi_ferry_ffi_rust_future_complete_void(uint64_t handle, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_FUNC_FREE_LOCAL_PORT
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_FUNC_FREE_LOCAL_PORT
+uint16_t uniffi_ferry_ffi_checksum_func_free_local_port(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_FUNC_PARSE_PORTS
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_FUNC_PARSE_PORTS
+uint16_t uniffi_ferry_ffi_checksum_func_parse_ports(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_EVENTLISTENER_ON_EVENT
 #define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_EVENTLISTENER_ON_EVENT
 uint16_t uniffi_ferry_ffi_checksum_method_eventlistener_on_event(void
@@ -1004,6 +1041,24 @@ uint16_t uniffi_ferry_ffi_checksum_method_ferrycore_caller_identity(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_DESCRIBE_REGIONS
 #define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_DESCRIBE_REGIONS
 uint16_t uniffi_ferry_ffi_checksum_method_ferrycore_describe_regions(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_MUX_ARGV
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_MUX_ARGV
+uint16_t uniffi_ferry_ffi_checksum_method_ferrycore_mux_argv(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_SET_SSH_SETTINGS
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_SET_SSH_SETTINGS
+uint16_t uniffi_ferry_ffi_checksum_method_ferrycore_set_ssh_settings(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_SSH_SETTINGS
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_SSH_SETTINGS
+uint16_t uniffi_ferry_ffi_checksum_method_ferrycore_ssh_settings(void
     
 );
 #endif

@@ -106,15 +106,24 @@ impl FerryCore {
         profile_switch_line(profile.as_deref(), shell)
     }
 
-    /// Argv for an in-app terminal tab: `<ferry> connect <id> --method <m>`. Records the connect in
-    /// history like `connect` does; the CLI handles the session token itself.
+    /// Argv for an in-app terminal tab: `<ferry> connect <id> --method <m>`, or for SSH over SSM the
+    /// ssh command itself as a connection master (see `mux_argv`). Records the connect in history
+    /// like `connect` does; the CLI handles the session token itself.
     pub fn connect_argv(&self, id: String, method: Option<ConnectMethod>) -> Result<Vec<String>, FfiError> {
         validate::host_id(&id)?;
-        let method = {
+        let ec2 = self.ec2_method();
+        let (method, host) = {
             let inv = lock(&self.inventory);
             let host = inv.host(&id)?;
-            inv.method(host, method)?
+            (inv.method(host, method, ec2)?, host.clone())
         };
+        if method == ConnectMethod::SshOverSsm {
+            let argv = self.ssh_over_ssm_argv(&host)?;
+            if lock(&self.store).record_connect(&id, method).is_ok() {
+                let _ = self.reload();
+            }
+            return Ok(argv);
+        }
         let ferry = ferry_cli().ok_or_else(|| FfiError::MissingBinary {
             binary: "ferry".into(),
         })?;

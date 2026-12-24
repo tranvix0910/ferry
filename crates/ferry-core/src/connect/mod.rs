@@ -151,12 +151,23 @@ fn aws_missing(op: &str) -> CoreError {
     }
 }
 
-/// PLAN §4.6 default: SSH config/manual hosts use SSH; EC2 uses SSM when online, else SSH
-/// only if an SSH config entry matches. `None` means "Not reachable via SSM".
-pub fn default_method(host: &Host, hosts: &[Host]) -> Option<ConnectMethod> {
+/// Settings key for how Connect reaches an online EC2 host: `SshOverSsm` (default) or `SsmShell`.
+pub const EC2_METHOD_SETTING: &str = "connect.ec2";
+
+/// The `connect.ec2` choice; anything but `SsmShell` means SSH over SSM.
+pub fn ec2_method(store: &crate::store::Store) -> Result<ConnectMethod, CoreError> {
+    Ok(match store.setting(EC2_METHOD_SETTING)?.as_deref() {
+        Some("SsmShell") => ConnectMethod::SsmShell,
+        _ => ConnectMethod::SshOverSsm,
+    })
+}
+
+/// PLAN §4.6 default: SSH config/manual hosts use SSH; EC2 uses `ec2` (see [`ec2_method`]) when
+/// SSM is online, else SSH only if an SSH config entry matches. `None` means "Not reachable via SSM".
+pub fn default_method(host: &Host, hosts: &[Host], ec2: ConnectMethod) -> Option<ConnectMethod> {
     match &host.source {
         HostSource::SshConfig { .. } | HostSource::Manual { .. } => Some(ConnectMethod::Ssh),
-        HostSource::Ec2 { .. } if host.ssm == SsmStatus::Online => Some(ConnectMethod::SsmShell),
+        HostSource::Ec2 { .. } if host.ssm == SsmStatus::Online => Some(ec2),
         HostSource::Ec2 { .. } => ssh_alias_for(host, hosts).map(|_| ConnectMethod::Ssh),
     }
 }

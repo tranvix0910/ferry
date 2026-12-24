@@ -198,7 +198,8 @@ fn connect(p: &impl Platform, id: &str, method: Option<Method>, print: bool) -> 
         Some(Method::Ssm) => ConnectMethod::SsmShell,
         Some(Method::Ssh) => ConnectMethod::Ssh,
         Some(Method::SshOverSsm) => ConnectMethod::SshOverSsm,
-        None => connect::default_method(host, &hosts).context(msg::NOT_REACHABLE_VIA_SSM)?,
+        None => connect::default_method(host, &hosts, connect::ec2_method(&store)?)
+            .context(msg::NOT_REACHABLE_VIA_SSM)?,
     };
     if method != ConnectMethod::Ssh && !matches!(host.source, HostSource::Ec2 { .. }) {
         bail!(msg::SSM_NOT_EC2);
@@ -209,13 +210,10 @@ fn connect(p: &impl Platform, id: &str, method: Option<Method>, print: bool) -> 
     };
     let program = p.find_binary(kind).context(missing)?;
     if method == ConnectMethod::SshOverSsm {
-        let HostSource::Ec2 { profile, .. } = &host.source else {
-            bail!(msg::SSM_NOT_EC2);
-        };
         // ssh runs this same binary as the ProxyCommand.
         let ferry = std::env::current_exe()?.canonicalize()?;
-        let user = connect::proxy_ssm::user(&store, profile)?;
-        let inv = connect::proxy_ssm::invocation(&program, &ferry, host, &user)?;
+        let target = connect::proxy_ssm::host_ssh(&store, host)?;
+        let inv = connect::proxy_ssm::invocation(&program, &ferry, host, &target, None)?;
         if print {
             println!("{}", inv.redacted());
             return Ok(());

@@ -1,32 +1,11 @@
-//! Native SSO sign-in (#34) and the SSH-over-SSM command (#32).
+//! Native SSO sign-in (#34).
 
 use ferry_core::aws::sso_device;
-use ferry_core::connect::{self, proxy_ssm};
-use ferry_core::model::{Host, HostSource};
+use ferry_core::connect;
 use ferry_core::tunnel::sso;
 use ferry_platform::BinaryKind;
 
-use crate::{CoreEvent, FerryCore, FfiError, ferry_cli, io_err, lock};
-
-impl FerryCore {
-    /// `ssh -o ProxyCommand="<ferry> proxy-ssm ..." <user>@<instance-id>`; no session values involved.
-    pub(crate) fn ssh_over_ssm_command(&self, host: &Host) -> Result<String, FfiError> {
-        let HostSource::Ec2 { profile, .. } = &host.source else {
-            return Err(FfiError::Invalid {
-                field: "method".into(),
-                value: "SshOverSsm".into(),
-            });
-        };
-        let ssh = self
-            .binary(BinaryKind::Ssh)
-            .ok_or_else(|| FfiError::MissingBinary { binary: "ssh".into() })?;
-        let ferry = ferry_cli().ok_or_else(|| FfiError::MissingBinary {
-            binary: "ferry".into(),
-        })?;
-        let user = proxy_ssm::user(&lock(&self.store), profile)?;
-        Ok(proxy_ssm::invocation(&ssh, &ferry, host, &user)?.redacted())
-    }
-}
+use crate::{CoreEvent, FerryCore, FfiError, io_err};
 
 #[uniffi::export(async_runtime = "tokio")]
 impl FerryCore {
@@ -65,6 +44,7 @@ mod tests {
     use super::*;
     use crate::{ConnectMethod, EventListener};
     use ferry_core::inventory::search::fake_hosts;
+    use ferry_core::model::HostSource;
     use ferry_core::store::Store;
     use std::sync::Arc;
 

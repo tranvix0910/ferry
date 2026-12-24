@@ -10,7 +10,7 @@ struct SettingsView: View {
         TabView {
             Tab("General", systemImage: IconKey.settings.symbol()) { GeneralSettings(model: model) }
             Tab("AWS", systemImage: IconKey.hostEc2.symbol()) { AwsSettings(model: model) }
-            Tab("SSH", systemImage: IconKey.hostSsh.symbol()) { SshSettings(model: model) }
+            Tab("SSH", systemImage: IconKey.hostSsh.symbol()) { SshSettingsTab(model: model) }
             Tab("Advanced", systemImage: "wrench.and.screwdriver") { AdvancedSettings(model: model) }
         }
         .scenePadding()
@@ -51,6 +51,19 @@ struct GeneralSettings: View {
                 Text(model.terminal == TerminalModel.builtin
                     ? "Connect opens a tab under Terminal in Ferry's main window (⌥⌘T), with an AWS profile picker in its toolbar."
                     : "Ferry opens a new window in that app running `ferry connect`. macOS asks once for permission to control it.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Section {
+                Picker("Connect to EC2 with", selection: Binding(get: { model.ec2Method }, set: { model.setEc2Method($0) })) {
+                    Text("SSH over SSM").tag("SshOverSsm")
+                    Text("SSM Shell").tag("SsmShell")
+                }
+                Toggle("Detect listening ports", isOn: Binding(get: { model.detectPorts }, set: { model.setDetectPorts($0) }))
+            } footer: {
+                Text(model.ec2Method == "SshOverSsm"
+                    ? "SSH over SSM needs an SSH user and key per instance; Ferry asks the first time. The built-in terminal lists ports listening on the host so you can forward them, over the same connection."
+                    : "SSM Shell needs no SSH key. Session Manager may log what you type, depending on your account's settings.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -187,7 +200,7 @@ private struct RegionMenu: View {
     }
 }
 
-struct SshSettings: View {
+struct SshSettingsTab: View {
     @Bindable var model: SettingsModel
 
     var body: some View {
@@ -337,6 +350,6 @@ private struct ToolPathRow: View {
 
 #Preview("General") { GeneralSettings(model: .sample()).frame(width: 520, height: 400) }
 #Preview("AWS") { AwsSettings(model: .sample()).frame(width: 520, height: 400) }
-#Preview("SSH") { SshSettings(model: .sample()).frame(width: 520, height: 400) }
+#Preview("SSH") { SshSettingsTab(model: .sample()).frame(width: 520, height: 400) }
 #Preview("Advanced") { AdvancedSettings(model: .sample()).frame(width: 520, height: 400) }
 #endif

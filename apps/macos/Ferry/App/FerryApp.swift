@@ -69,6 +69,10 @@ private struct MenuBarLabel: View {
                 openWindow(id: MainWindowView.id)
                 NSApp.activate()
             }
+            .onChange(of: model.windowRequests) {
+                openWindow(id: MainWindowView.id)
+                NSApp.activate()
+            }
     }
 }
 

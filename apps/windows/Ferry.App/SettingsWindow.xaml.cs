@@ -31,6 +31,8 @@ internal sealed partial class SettingsWindow : Window
 
         foreach (var t in ViewModel.Terminals) TerminalBox.Items.Add(Strings.Get($"Terminal{t}"));
         TerminalBox.SelectedIndex = Math.Max(0, Array.IndexOf(ViewModel.Terminals, ViewModel.Terminal));
+        foreach (var m in Settings.Ec2Methods) Ec2MethodBox.Items.Add(Strings.Get($"Ec2Method{m}"));
+        Ec2MethodBox.SelectedIndex = Array.IndexOf(Settings.Ec2Methods, ViewModel.Ec2Method);
 
         AppWindow.Closing += (_, e) =>
         {
@@ -60,6 +62,11 @@ internal sealed partial class SettingsWindow : Window
     private void OnTerminalChanged(object sender, SelectionChangedEventArgs e)
     {
         if (TerminalBox.SelectedIndex >= 0) ViewModel.Terminal = ViewModel.Terminals[TerminalBox.SelectedIndex];
+    }
+
+    private void OnEc2MethodChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (Ec2MethodBox.SelectedIndex >= 0) ViewModel.Ec2Method = Settings.Ec2Methods[Ec2MethodBox.SelectedIndex];
     }
 
     private async void OnNewProfileClick(object sender, RoutedEventArgs e)
@@ -172,6 +179,7 @@ internal sealed partial class SettingsWindow : Window
             DefaultButton = ContentDialogButton.Primary,
         };
         var result = await dialog.ShowAsync();
-        if (result != ContentDialogResult.None) await ViewModel.Import(json, merge: result == ContentDialogResult.Primary);
+        if (result != ContentDialogResult.None && await ViewModel.Import(json, merge: result == ContentDialogResult.Primary))
+            Ec2MethodBox.SelectedIndex = Array.IndexOf(Settings.Ec2Methods, ViewModel.Ec2Method);
     }
 }

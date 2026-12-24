@@ -947,4 +947,58 @@
   <data name="ProfileDeleteErrorFormat" xml:space="preserve">
     <value>Ferry couldn't delete profile {0}.</value>
   </data>
+  <data name="Ec2MethodTitle.Text" xml:space="preserve">
+    <value>Connect to EC2 with</value>
+  </data>
+  <data name="Ec2MethodDescription.Text" xml:space="preserve">
+    <value>What Connect uses for online EC2 hosts. Connect with… still offers the others.</value>
+  </data>
+  <data name="Ec2MethodBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Connect to EC2 with</value>
+  </data>
+  <data name="Ec2MethodSshOverSsm" xml:space="preserve">
+    <value>SSH over SSM</value>
+  </data>
+  <data name="Ec2MethodSsmShell" xml:space="preserve">
+    <value>SSM Shell</value>
+  </data>
+  <data name="SshSettingsMenu" xml:space="preserve">
+    <value>SSH Settings…</value>
+  </data>
+  <data name="SshSettingsTitleFormat" xml:space="preserve">
+    <value>SSH settings for {0}</value>
+  </data>
+  <data name="SshSettingsText" xml:space="preserve">
+    <value>Used when Ferry connects to this host with SSH over Session Manager.</value>
+  </data>
+  <data name="SshUserHeader" xml:space="preserve">
+    <value>User</value>
+  </data>
+  <data name="SshAuthHeader" xml:space="preserve">
+    <value>Authentication</value>
+  </data>
+  <data name="SshAuthDefault" xml:space="preserve">
+    <value>ssh defaults (agent, ~/.ssh/config)</value>
+  </data>
+  <data name="SshAuthKey" xml:space="preserve">
+    <value>Key file</value>
+  </data>
+  <data name="SshAuthPassword" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="SshKeyFileHeader" xml:space="preserve">
+    <value>Key file</value>
+  </data>
+  <data name="SshKeyBrowseButton" xml:space="preserve">
+    <value>Browse…</value>
+  </data>
+  <data name="SshPasswordNote" xml:space="preserve">
+    <value>ssh asks for the password in the terminal. Ferry never stores it.</value>
+  </data>
+  <data name="SshSaveButton" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="SshSaveInvalidFormat" xml:space="preserve">
+    <value>Ferry can't save these settings: check the {0}.</value>
+  </data>
 </root>

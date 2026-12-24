@@ -14,6 +14,11 @@ internal static class Settings
     public const string SshResolveOnDemand = "ssh.resolve_on_demand";
     /// Read by the core (ferry-core READ_ONLY_SETTING): "true" refuses power actions; the shells hide them.
     public const string ReadOnly = "read_only";
+    /// Read by the core (ferry-core EC2_METHOD_SETTING): default Connect for online EC2 hosts. Unset = SshOverSsm.
+    public const string ConnectEc2 = "connect.ec2";
+    public static readonly string[] Ec2Methods = ["SshOverSsm", "SsmShell"];
+    /// The core treats anything but "SsmShell" as SSH over SSM.
+    public static string Ec2Method(string? value) => value == "SsmShell" ? "SsmShell" : "SshOverSsm";
     // shortcut: shell-side keys, not yet read by the macOS shell; move them into the core when macOS gets Settings.
     /// Comma-separated AWS profile names left out of refresh. New profiles are included by default.
     public const string ExcludedProfiles = "aws.excluded_profiles";

@@ -151,6 +151,76 @@ internal static class Dialogs
     {
         if (HostFilters.IsHttps(url)) await Windows.System.Launcher.LaunchUriAsync(new Uri(url!));
     }
+
+    /// Connect, asking for the EC2 host's SSH settings first when it would use SSH over SSM and none were saved.
+    /// False when cancelled or the connect failed.
+    public static async Task<bool> Connect(XamlRoot root, HostActionsViewModel vm, HostRow row, ConnectMethod? method) =>
+        (!vm.NeedsSshSettings(row, method) || await SshSettings(root, vm, row)) && await vm.Connect(row, method);
+
+    /// "SSH Settings…" for an EC2 host (SSH over SSM). True when saved. Passwords are typed in the terminal, never here.
+    public static async Task<bool> SshSettings(XamlRoot root, HostActionsViewModel vm, HostRow row)
+    {
+        if (vm.SshSettings(row) is not { } current) return false;
+        var form = new SshSettingsViewModel(current, Strings.Get);
+        var user = new TextBox { Header = Strings.Get("SshUserHeader"), Text = form.User };
+        user.TextChanged += (_, _) => form.User = user.Text;
+        var auth = new RadioButtons { Header = Strings.Get("SshAuthHeader"), SelectedIndex = Array.IndexOf(SshSettingsViewModel.Auths, form.Auth) };
+        foreach (var a in SshSettingsViewModel.Auths) auth.Items.Add(Strings.Get($"SshAuth{a}"));
+        auth.SelectionChanged += (_, _) => form.Auth = SshSettingsViewModel.Auths[Math.Max(0, auth.SelectedIndex)];
+
+        var path = new TextBox { Header = Strings.Get("SshKeyFileHeader"), Text = form.IdentityFile };
+        path.TextChanged += (_, _) => form.IdentityFile = path.Text;
+        var browse = new Button { Content = Strings.Get("SshKeyBrowseButton"), VerticalAlignment = VerticalAlignment.Bottom };
+        browse.Click += async (_, _) =>
+        {
+            // Unpackaged app: the WinAppSDK picker takes the owner window id and can start in any folder.
+            var picker = new Microsoft.Windows.Storage.Pickers.FileOpenPicker(root.ContentIslandEnvironment.AppWindowId)
+            {
+                SuggestedFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".ssh"),
+            };
+            if (await picker.PickSingleFileAsync() is { } file) path.Text = file.Path;
+        };
+        var keyRow = new Grid { ColumnSpacing = 8 };
+        keyRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        keyRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        Grid.SetColumn(browse, 1);
+        keyRow.Children.Add(path);
+        keyRow.Children.Add(browse);
+
+        var caption = (Style)Application.Current.Resources["CaptionTextBlockStyle"];
+        var passwordNote = new TextBlock { Text = Strings.Get("SshPasswordNote"), Style = caption, TextWrapping = TextWrapping.Wrap };
+        var message = new TextBlock
+        {
+            Style = caption,
+            TextWrapping = TextWrapping.Wrap,
+            Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["SystemFillColorCriticalBrush"],
+        };
+        AutomationProperties.SetLiveSetting(message, Microsoft.UI.Xaml.Automation.Peers.AutomationLiveSetting.Polite);
+
+        var body = new StackPanel { Spacing = 12, MinWidth = 420 };
+        body.Children.Add(new TextBlock { Text = Strings.Get("SshSettingsText"), TextWrapping = TextWrapping.Wrap });
+        body.Children.Add(user);
+        body.Children.Add(auth);
+        body.Children.Add(keyRow);
+        body.Children.Add(passwordNote);
+        body.Children.Add(message);
+
+        var dialog = Dialog(root, string.Format(Strings.Get("SshSettingsTitleFormat"), row.Name), new ScrollViewer { Content = body },
+            Strings.Get("SshSaveButton"));
+        void Update()
+        {
+            keyRow.Visibility = form.IsKey ? Visibility.Visible : Visibility.Collapsed;
+            passwordNote.Visibility = form.Auth == SshAuth.Password ? Visibility.Visible : Visibility.Collapsed;
+            dialog.IsPrimaryButtonEnabled = form.CanSave;
+            message.Text = form.SaveError ?? "";
+        }
+        form.PropertyChanged += (_, _) => Update();
+        Update();
+        // A core rejection (bad user, missing key file) keeps the dialog open with the reason shown.
+        dialog.PrimaryButtonClick += (_, args) => args.Cancel = !form.Save((u, a, f) => vm.SetSshSettings(row, u, a, f));
+        dialog.Opened += (_, _) => user.Focus(FocusState.Programmatic);
+        return await dialog.ShowAsync() == ContentDialogResult.Primary;
+    }
     /// "New profile…" (terminal toolbar, Settings > AWS): SSO or access key. True when the core wrote the profile.
     /// The secret goes in a PasswordBox and only reaches the core; it is never logged or shown.
     public static async Task<bool> NewProfile(XamlRoot root, CoreBridge core)
