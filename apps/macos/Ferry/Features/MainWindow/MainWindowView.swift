@@ -19,6 +19,7 @@ struct MainWindowView: View {
         .task { await model.start() }
         .onChange(of: model.panel.revision) { Task { await model.reload() } }
         .sheet(item: Bindable(model.panel).hostEditor) { ManualHostEditor(model: $0) }
+        .sheet(item: Bindable(model.panel).sshSetup) { SshSetupSheet(model: $0) }
         .sheet(isPresented: Binding(get: { model.panel.powerRequest != nil },
                                     set: { if !$0 { model.panel.powerRequest = nil } })) {
             PowerConfirmSheet(model: model.panel)
@@ -306,8 +307,7 @@ private struct HostMenu: View {
             model.connect()
         }
         Menu("Connect With") {
-            Button("SSM Shell") { model.selection = id; model.connect(method: .ssmShell) }
-            Button("SSH") { model.selection = id; model.connect(method: .ssh) }
+            ConnectMethodButtons(kind: host.kind) { model.selection = id; model.connect(method: $0) }
         }
         Divider()
         Button("Copy Connect Command", systemImage: IconKey.copy.symbol()) {
@@ -341,6 +341,7 @@ struct LibraryMenuItems: View {
         }
         if host.kind == .ec2 {
             Divider()
+            Button("SSH Settings…", systemImage: IconKey.hostSsh.symbol()) { panel.editSsh(host.id, title: host.name) }
             if power, !panel.readOnly {
                 PowerMenuItems(panel: panel, host: host)
             }
@@ -379,8 +380,21 @@ private struct ConnectWithButtons: View {
     let model: MainWindowModel
 
     var body: some View {
-        Button("SSM Shell") { model.connect(method: .ssmShell) }
-        Button("SSH") { model.connect(method: .ssh) }
+        ConnectMethodButtons(kind: model.selectedHost?.kind ?? .ec2) { model.connect(method: $0) }
+    }
+}
+
+/// The Connect With choices for a host kind: EC2 offers SSH over SSM, SSM Shell and SSH (config alias).
+struct ConnectMethodButtons: View {
+    let kind: HostKind
+    let connect: (ConnectMethod) -> Void
+
+    var body: some View {
+        if kind == .ec2 {
+            Button("SSH over SSM") { connect(.sshOverSsm) }
+            Button("SSM Shell") { connect(.ssmShell) }
+        }
+        Button("SSH") { connect(.ssh) }
     }
 }
 
@@ -391,6 +405,13 @@ private struct MainToolbar: ToolbarContent {
     @Bindable var model: MainWindowModel
 
     var body: some ToolbarContent {
+        // Terminal has its own toolbar items (profile menu); host actions there have nothing to act on.
+        if model.sidebar != .terminal {
+            hostItems
+        }
+    }
+
+    @ToolbarContentBuilder private var hostItems: some ToolbarContent {
         ToolbarItemGroup(placement: .primaryAction) {
             Button("Refresh", systemImage: IconKey.refresh.symbol()) {
                 Task { await model.refresh() }
@@ -406,8 +427,8 @@ private struct MainToolbar: ToolbarContent {
                 .disabled(model.selection == nil)
                 .help("Connect (↩)")
         }
-        if model.sidebar != .tunnels && model.sidebar != .terminal {
-            // Tunnels has its own ⌘N (New Tunnel); Terminal uses ⌘T.
+        if model.sidebar != .tunnels {
+            // Tunnels has its own ⌘N (New Tunnel).
             ToolbarItem(placement: .primaryAction) {
                 Button("Add Host", systemImage: "plus") { model.addHost() }
                     .keyboardShortcut("n")

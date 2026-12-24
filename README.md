@@ -73,10 +73,11 @@ Run `ferry doctor` to see which tools, profiles and paths Ferry finds.
 <td width="50%" valign="top">
 
 **Connect**
-- SSM shell, SSH, and SSH over SSM (`ssh` with `ferry proxy-ssm` as ProxyCommand, no open port 22).
+- SSH over SSM by default for EC2 (`ssh` with `ferry proxy-ssm` as ProxyCommand, no open port 22), with the SSH user and key or password set per instance. SSM shell and plain SSH are in Connect With.
 - Opens in Terminal, iTerm2, Ghostty or WezTerm on macOS, and Windows Terminal or a console window on Windows.
 - Quick Search from anywhere: Option-Space on macOS, Ctrl+Alt+Space on Windows.
 - Built-in terminal tabs with an AWS profile picker that switches `AWS_PROFILE` in the running shell.
+- On macOS, ports listening on an SSH-over-SSM host show up in the terminal and forward to localhost in one click, over the same SSH connection.
 
 **Tunnels**
 - Saved port-forward presets over SSM, to the instance or a remote host such as RDS, or over `ssh -L`.
@@ -150,7 +151,7 @@ The `ferry` CLI uses the same core and database as the apps.
 ferry doctor                                    # tools, profiles and paths Ferry detects
 ferry list --refresh                            # scan AWS profiles and ~/.ssh/config
 ferry list api                                  # cached hosts, fuzzy filtered
-ferry connect <host-id>                         # SSM for EC2, SSH otherwise
+ferry connect <host-id>                         # SSH over SSM for EC2, SSH otherwise
 ferry connect <host-id> --method ssh-over-ssm   # SSH through an SSM tunnel
 ferry connect <host-id> --print                 # print the command (token redacted)
 ferry login <profile>                           # aws sso login
@@ -234,7 +235,7 @@ Set `FERRY_DATA_DIR` to an absolute path to keep test runs away from your real d
 
 ## Status
 
-Ferry is alpha (v0.4). The macOS app and the CLI have been used against real AWS accounts: inventory across profiles, SSM shells in Terminal, iTerm2 and Ghostty, SSM tunnels and SSH over SSM. The Windows installer builds in CI and starts on Windows 11, but most Windows features still need a check on real hardware. Native SSO sign-in and EC2 power actions are tested against mocks only. Open work is tracked in [milestones](https://github.com/tranvix0910/ferry/milestones) and [issues](https://github.com/tranvix0910/ferry/issues).
+Ferry is alpha (v0.5). The macOS app and the CLI have been used against real AWS accounts: inventory across profiles, SSM shells in Terminal, iTerm2 and Ghostty, SSM tunnels and SSH over SSM. The Windows installer builds in CI and starts on Windows 11, but most Windows features still need a check on real hardware. Native SSO sign-in and EC2 power actions are tested against mocks only. Open work is tracked in [milestones](https://github.com/tranvix0910/ferry/milestones) and [issues](https://github.com/tranvix0910/ferry/issues).
 
 ## Contributing
 

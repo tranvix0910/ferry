@@ -43,6 +43,7 @@
 		6CB2ED603DC67EA9CBD741E1 /* ManualHostEditorModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BB61CE352500AB9CE94B5C0 /* ManualHostEditorModel.swift */; };
 		6D4CE70750AFDC3DAAF010EA /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 2ABC2E21995CC193F9C6192F /* Sparkle */; };
 		7414051EAB25CB0BECF1D888 /* DeviceCodeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 368E5D21FF9DE11FC0CD46A6 /* DeviceCodeView.swift */; };
+		749D9C5C5F570263C35E1581 /* SshSetupSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90B38AB5874DCFD01464048B /* SshSetupSheet.swift */; };
 		7E5FE31A1D8CD7CDF658383A /* ManualHostEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = D75B16EE0FEC7713D886B198 /* ManualHostEditor.swift */; };
 		80A56685596EB0DD6DF562DF /* TerminalTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C566EA9AA7A88E1979EA1FAC /* TerminalTests.swift */; };
 		8DE5598DC7FB17FE50F46CC9 /* IconMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6967EA4EC638D7B569B78056 /* IconMap.swift */; };
@@ -105,6 +106,7 @@
 		7BDBB7C85473D4541C85E86A /* SampleData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleData.swift; sourceTree = "<group>"; };
 		8678FDBB90763E4FE8FE745B /* CoreCopy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreCopy.swift; sourceTree = "<group>"; };
 		88B33ADEBD815D90E8BC36DC /* QuickSearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickSearchView.swift; sourceTree = "<group>"; };
+		90B38AB5874DCFD01464048B /* SshSetupSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SshSetupSheet.swift; sourceTree = "<group>"; };
 		913FB75FD5CC2C78C3F7EA6E /* DeviceCodeController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceCodeController.swift; sourceTree = "<group>"; };
 		94DEAFE98E2B4287C619A7CC /* MainWindowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainWindowView.swift; sourceTree = "<group>"; };
 		99ED58D5C5F2DB2389374775 /* PowerConfirmSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PowerConfirmSheet.swift; sourceTree = "<group>"; };
@@ -209,6 +211,7 @@
 			children = (
 				5C66397D9171516EFF8DF43C /* ProfileEditorModel.swift */,
 				05BDC6CB26DFDA9CF9AB01C2 /* ProfileEditorSheet.swift */,
+				90B38AB5874DCFD01464048B /* SshSetupSheet.swift */,
 				52E0961F8A562D464D291BAF /* TerminalModel.swift */,
 				2DB270DF9FC637A828C2B149 /* TerminalWindowView.swift */,
 			);
@@ -495,6 +498,7 @@
 				97CE52C9B514F5031E2B3BBD /* SettingKey.swift in Sources */,
 				984D204E96159B098C11AC48 /* SettingsModel.swift in Sources */,
 				58C128B21F931E6CC1321642 /* SettingsView.swift in Sources */,
+				749D9C5C5F570263C35E1581 /* SshSetupSheet.swift in Sources */,
 				46EC26F02C6FE7B8CB58A56A /* TerminalModel.swift in Sources */,
 				601A8A0B503E87BBCBFEFF3F /* TerminalWindowView.swift in Sources */,
 				3DA973E24DFC2F883F4CBE98 /* Theme.swift in Sources */,
@@ -583,7 +587,7 @@
 				);
 				LIBRARY_SEARCH_PATHS = "$(FERRY_CORE_SLICE)";
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 0.4.1;
+				MARKETING_VERSION = 0.5.0;
 				OTHER_CODE_SIGN_FLAGS = "--options=runtime";
 				OTHER_LDFLAGS = "-lferry_ffi";
 				PRODUCT_BUNDLE_IDENTIFIER = io.github.tranvix0910.ferry;
@@ -620,7 +624,7 @@
 				);
 				LIBRARY_SEARCH_PATHS = "$(FERRY_CORE_SLICE)";
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 0.4.1;
+				MARKETING_VERSION = 0.5.0;
 				OTHER_LDFLAGS = "-lferry_ffi";
 				PRODUCT_BUNDLE_IDENTIFIER = io.github.tranvix0910.ferry;
 				PRODUCT_NAME = Ferry;

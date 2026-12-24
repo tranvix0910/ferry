@@ -89,6 +89,19 @@
                             <ToggleSwitch x:Uid="RefreshOnOpenToggle" Grid.Column="2" OnContent="" OffContent="" MinWidth="0"
                                           IsOn="{x:Bind ViewModel.RefreshOnOpen, Mode=TwoWay}" />
                         </Grid>
+                        <Grid Style="{StaticResource CardStyle}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <fi:FluentIcon Icon="Cloud" FontSize="20" VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Uid="Ec2MethodTitle" />
+                                <TextBlock x:Uid="Ec2MethodDescription" Style="{StaticResource CaptionTextBlockStyle}"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <ComboBox x:Name="Ec2MethodBox" x:Uid="Ec2MethodBox" Grid.Column="2" MinWidth="180" VerticalAlignment="Center"
+                                      SelectionChanged="OnEc2MethodChanged" />
+                        </Grid>
                         <!-- Quick Search shortcut: click, then press the new combination. Esc cancels. -->
                         <Grid Style="{StaticResource CardStyle}">
                             <Grid.ColumnDefinitions>

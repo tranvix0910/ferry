@@ -933,6 +933,16 @@ static class _UniFFILib {
     
     
     
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
 
     static _UniFFILib() {
         _UniFFILib.uniffiCheckContractApiVersion();
@@ -1433,6 +1443,39 @@ static class _UniFFILib {
     [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+     RustBuffer uniffi_ferry_ffi_fn_method_ferrycore_mux_argv(ulong @ptr,RustBuffer @id,RustBuffer @op,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     void uniffi_ferry_ffi_fn_method_ferrycore_set_ssh_settings(ulong @ptr,RustBuffer @id,RustBuffer @user,RustBuffer @auth,RustBuffer @identityFile,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     RustBuffer uniffi_ferry_ffi_fn_method_ferrycore_ssh_settings(ulong @ptr,RustBuffer @id,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
      ulong uniffi_ferry_ffi_fn_method_ferrycore_sso_login_native(ulong @ptr,RustBuffer @profile
     );
 
@@ -1511,6 +1554,28 @@ static class _UniFFILib {
     public static extern
 #endif
      RustBuffer uniffi_ferry_ffi_fn_method_ferrycore_tunnels(ulong @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     RustBuffer uniffi_ferry_ffi_fn_func_free_local_port(ushort @preferred,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     RustBuffer uniffi_ferry_ffi_fn_func_parse_ports(RustBuffer @line,ref UniffiRustCallStatus _uniffi_out_err
     );
 
     #if NET8_0_OR_GREATER
@@ -2093,6 +2158,28 @@ static class _UniFFILib {
     [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+     ushort uniffi_ferry_ffi_checksum_func_free_local_port(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_ferry_ffi_checksum_func_parse_ports(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
      ushort uniffi_ferry_ffi_checksum_method_eventlistener_on_event(
     );
 
@@ -2511,6 +2598,39 @@ static class _UniFFILib {
     [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+     ushort uniffi_ferry_ffi_checksum_method_ferrycore_mux_argv(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_ferry_ffi_checksum_method_ferrycore_set_ssh_settings(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_ferry_ffi_checksum_method_ferrycore_ssh_settings(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
      ushort uniffi_ferry_ffi_checksum_method_ferrycore_sso_login_native(
     );
 
@@ -2622,6 +2742,18 @@ static class _UniFFILib {
         }
     }
     static void uniffiCheckApiChecksums() {
+        {
+            var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_func_free_local_port();
+            if (checksum != 55268) {
+                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_func_free_local_port` checksum `55268`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_func_parse_ports();
+            if (checksum != 54608) {
+                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_func_parse_ports` checksum `54608`, library returned `{checksum}`");
+            }
+        }
         {
             var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_eventlistener_on_event();
             if (checksum != 64828) {
@@ -2810,8 +2942,8 @@ static class _UniFFILib {
         }
         {
             var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_ferrycore_connect_argv();
-            if (checksum != 59734) {
-                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_connect_argv` checksum `59734`, library returned `{checksum}`");
+            if (checksum != 52812) {
+                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_connect_argv` checksum `52812`, library returned `{checksum}`");
             }
         }
         {
@@ -2848,6 +2980,24 @@ static class _UniFFILib {
             var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_ferrycore_describe_regions();
             if (checksum != 33569) {
                 throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_describe_regions` checksum `33569`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_ferrycore_mux_argv();
+            if (checksum != 46264) {
+                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_mux_argv` checksum `46264`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_ferrycore_set_ssh_settings();
+            if (checksum != 47968) {
+                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_set_ssh_settings` checksum `47968`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_ferrycore_ssh_settings();
+            if (checksum != 12446) {
+                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_ssh_settings` checksum `12446`, library returned `{checksum}`");
             }
         }
         {
@@ -3480,8 +3630,9 @@ internal interface IFerryCore {
     /// <exception cref="FfiException"></exception>
     PowerPlan PowerPlan(string @id, PowerAction @action);
     /// <summary>
-    /// Argv for an in-app terminal tab: `<ferry> connect <id> --method <m>`. Records the connect in
-    /// history like `connect` does; the CLI handles the session token itself.
+    /// Argv for an in-app terminal tab: `<ferry> connect <id> --method <m>`, or for SSH over SSM the
+    /// ssh command itself as a connection master (see `mux_argv`). Records the connect in history
+    /// like `connect` does; the CLI handles the session token itself.
     /// </summary>
     /// <exception cref="FfiException"></exception>
     string[] ConnectArgv(string @id, ConnectMethod? @method);
@@ -3515,6 +3666,19 @@ internal interface IFerryCore {
     /// </summary>
     /// <exception cref="FfiException"></exception>
     Task<string[]> DescribeRegions(string @profile);
+    /// <summary>
+    /// ssh argv for `op` over the master of the host's in-app SSH-over-SSM tab. It opens no new
+    /// SSM session and never prompts; without a master it just exits non-zero.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    string[] MuxArgv(string @id, MuxOp @op);
+    /// <summary>
+    /// Saves the host's SSH user and auth. `identity_file` is used only with `SshAuth::Key`.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    void SetSshSettings(string @id, string @user, SshAuth @auth, string? @identityFile);
+    /// <exception cref="FfiException"></exception>
+    SshSettings SshSettings(string @id);
     /// <summary>
     /// Signs in with Ferry's own SSO device flow: sends `CoreEvent::DeviceCode`, opens the browser,
     /// and writes the token to the AWS CLI cache. Falls back to `aws sso login` when that fails
@@ -4068,8 +4232,9 @@ internal class FerryCore : IFerryCore, IDisposable {
     
     
     /// <summary>
-    /// Argv for an in-app terminal tab: `<ferry> connect <id> --method <m>`. Records the connect in
-    /// history like `connect` does; the CLI handles the session token itself.
+    /// Argv for an in-app terminal tab: `<ferry> connect <id> --method <m>`, or for SSH over SSM the
+    /// ssh command itself as a connection master (see `mux_argv`). Records the connect in history
+    /// like `connect` does; the CLI handles the session token itself.
     /// </summary>
     /// <exception cref="FfiException"></exception>
     public string[] ConnectArgv(string @id, ConnectMethod? @method) {
@@ -4179,6 +4344,41 @@ internal class FerryCore : IFerryCore, IDisposable {
         FfiConverterTypeFfiError.INSTANCE
     );
     }
+    
+    /// <summary>
+    /// ssh argv for `op` over the master of the host's in-app SSH-over-SSM tab. It opens no new
+    /// SSM session and never prompts; without a master it just exits non-zero.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    public string[] MuxArgv(string @id, MuxOp @op) {
+        return CallWithPointer(thisPtr => FfiConverterSequenceString.INSTANCE.Lift(
+    _UniffiHelpers.RustCallWithError(FfiConverterTypeFfiError.INSTANCE, (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_ferry_ffi_fn_method_ferrycore_mux_argv(thisPtr, FfiConverterString.INSTANCE.Lower(@id), FfiConverterTypeMuxOp.INSTANCE.Lower(@op), ref _status)
+)));
+    }
+    
+    
+    /// <summary>
+    /// Saves the host's SSH user and auth. `identity_file` is used only with `SshAuth::Key`.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    public void SetSshSettings(string @id, string @user, SshAuth @auth, string? @identityFile) {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCallWithError(FfiConverterTypeFfiError.INSTANCE, (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_ferry_ffi_fn_method_ferrycore_set_ssh_settings(thisPtr, FfiConverterString.INSTANCE.Lower(@id), FfiConverterString.INSTANCE.Lower(@user), FfiConverterTypeSshAuth.INSTANCE.Lower(@auth), FfiConverterOptionalString.INSTANCE.Lower(@identityFile), ref _status)
+));
+    }
+    
+    
+    
+    /// <exception cref="FfiException"></exception>
+    public SshSettings SshSettings(string @id) {
+        return CallWithPointer(thisPtr => FfiConverterTypeSshSettings.INSTANCE.Lift(
+    _UniffiHelpers.RustCallWithError(FfiConverterTypeFfiError.INSTANCE, (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_ferry_ffi_fn_method_ferrycore_ssh_settings(thisPtr, FfiConverterString.INSTANCE.Lower(@id), ref _status)
+)));
+    }
+    
     
     /// <summary>
     /// Signs in with Ferry's own SSO device flow: sends `CoreEvent::DeviceCode`, opens the browser,
@@ -4391,6 +4591,36 @@ class FfiConverterTypeAwsProfile: FfiConverterRustBuffer<AwsProfile> {
             FfiConverterString.INSTANCE.Write(value.Name, stream);
             FfiConverterTypeProfileKind.INSTANCE.Write(value.Kind, stream);
             FfiConverterOptionalString.INSTANCE.Write(value.Region, stream);
+    }
+}
+
+
+
+internal record DetectedPort (
+    ushort Port, 
+    string? Label
+) {
+}
+
+class FfiConverterTypeDetectedPort: FfiConverterRustBuffer<DetectedPort> {
+    public static FfiConverterTypeDetectedPort INSTANCE = new FfiConverterTypeDetectedPort();
+
+    public override DetectedPort Read(BigEndianStream stream) {
+        return new DetectedPort(
+            Port: FfiConverterUInt16.INSTANCE.Read(stream),
+            Label: FfiConverterOptionalString.INSTANCE.Read(stream)
+        );
+    }
+
+    public override int AllocationSize(DetectedPort value) {
+        return 0
+            + FfiConverterUInt16.INSTANCE.AllocationSize(value.Port)
+            + FfiConverterOptionalString.INSTANCE.AllocationSize(value.Label);
+    }
+
+    public override void Write(DetectedPort value, BigEndianStream stream) {
+            FfiConverterUInt16.INSTANCE.Write(value.Port, stream);
+            FfiConverterOptionalString.INSTANCE.Write(value.Label, stream);
     }
 }
 
@@ -4893,6 +5123,47 @@ class FfiConverterTypeSourceStatus: FfiConverterRustBuffer<SourceStatus> {
             FfiConverterString.INSTANCE.Write(value.Source, stream);
             FfiConverterUInt32.INSTANCE.Write(value.HostCount, stream);
             FfiConverterOptionalTypeErrorInfo.INSTANCE.Write(value.Error, stream);
+    }
+}
+
+
+
+/// <summary>
+/// SSH settings for one EC2 host. `saved` is false until the user saves them (the shell then asks).
+/// </summary>
+internal record SshSettings (
+    string User, 
+    SshAuth Auth, 
+    string? IdentityFile, 
+    bool Saved
+) {
+}
+
+class FfiConverterTypeSshSettings: FfiConverterRustBuffer<SshSettings> {
+    public static FfiConverterTypeSshSettings INSTANCE = new FfiConverterTypeSshSettings();
+
+    public override SshSettings Read(BigEndianStream stream) {
+        return new SshSettings(
+            User: FfiConverterString.INSTANCE.Read(stream),
+            Auth: FfiConverterTypeSshAuth.INSTANCE.Read(stream),
+            IdentityFile: FfiConverterOptionalString.INSTANCE.Read(stream),
+            Saved: FfiConverterBoolean.INSTANCE.Read(stream)
+        );
+    }
+
+    public override int AllocationSize(SshSettings value) {
+        return 0
+            + FfiConverterString.INSTANCE.AllocationSize(value.User)
+            + FfiConverterTypeSshAuth.INSTANCE.AllocationSize(value.Auth)
+            + FfiConverterOptionalString.INSTANCE.AllocationSize(value.IdentityFile)
+            + FfiConverterBoolean.INSTANCE.AllocationSize(value.Saved);
+    }
+
+    public override void Write(SshSettings value, BigEndianStream stream) {
+            FfiConverterString.INSTANCE.Write(value.User, stream);
+            FfiConverterTypeSshAuth.INSTANCE.Write(value.Auth, stream);
+            FfiConverterOptionalString.INSTANCE.Write(value.IdentityFile, stream);
+            FfiConverterBoolean.INSTANCE.Write(value.Saved, stream);
     }
 }
 
@@ -5761,6 +6032,104 @@ class FfiConverterTypeHostState: FfiConverterRustBuffer<HostState> {
 
 
 
+internal record MuxOp {
+    
+    public record Check: MuxOp {}
+    
+    
+    public record Probe: MuxOp {}
+    
+    
+    public record Forward (
+        ushort Local,
+        ushort Remote
+    ) : MuxOp {}
+    
+    public record Cancel (
+        ushort Local,
+        ushort Remote
+    ) : MuxOp {}
+    
+
+    
+}
+
+class FfiConverterTypeMuxOp : FfiConverterRustBuffer<MuxOp>{
+    public static FfiConverterRustBuffer<MuxOp> INSTANCE = new FfiConverterTypeMuxOp();
+
+    public override MuxOp Read(BigEndianStream stream) {
+        var value = stream.ReadInt();
+        switch (value) {
+            case 1:
+                return new MuxOp.Check(
+                );
+            case 2:
+                return new MuxOp.Probe(
+                );
+            case 3:
+                return new MuxOp.Forward(
+                    FfiConverterUInt16.INSTANCE.Read(stream),
+                    FfiConverterUInt16.INSTANCE.Read(stream)
+                );
+            case 4:
+                return new MuxOp.Cancel(
+                    FfiConverterUInt16.INSTANCE.Read(stream),
+                    FfiConverterUInt16.INSTANCE.Read(stream)
+                );
+            default:
+                throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypeMuxOp.Read()", value));
+        }
+    }
+
+    public override int AllocationSize(MuxOp value) {
+        switch (value) {
+            case MuxOp.Check variant_value:
+                return 4;
+            case MuxOp.Probe variant_value:
+                return 4;
+            case MuxOp.Forward variant_value:
+                return 4
+                    + FfiConverterUInt16.INSTANCE.AllocationSize(variant_value.Local)
+                    + FfiConverterUInt16.INSTANCE.AllocationSize(variant_value.Remote);
+            case MuxOp.Cancel variant_value:
+                return 4
+                    + FfiConverterUInt16.INSTANCE.AllocationSize(variant_value.Local)
+                    + FfiConverterUInt16.INSTANCE.AllocationSize(variant_value.Remote);
+            default:
+                throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypeMuxOp.AllocationSize()", value));
+        }
+    }
+
+    public override void Write(MuxOp value, BigEndianStream stream) {
+        switch (value) {
+            case MuxOp.Check variant_value:
+                stream.WriteInt(1);
+                break;
+            case MuxOp.Probe variant_value:
+                stream.WriteInt(2);
+                break;
+            case MuxOp.Forward variant_value:
+                stream.WriteInt(3);
+                FfiConverterUInt16.INSTANCE.Write(variant_value.Local, stream);
+                FfiConverterUInt16.INSTANCE.Write(variant_value.Remote, stream);
+                break;
+            case MuxOp.Cancel variant_value:
+                stream.WriteInt(4);
+                FfiConverterUInt16.INSTANCE.Write(variant_value.Local, stream);
+                FfiConverterUInt16.INSTANCE.Write(variant_value.Remote, stream);
+                break;
+            default:
+                throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypeMuxOp.Write()", value));
+        }
+    }
+}
+
+
+
+
+
+
+
 internal enum PowerAction: int {
     Start,
     Stop,
@@ -5961,6 +6330,45 @@ class FfiConverterTypeShellFlavor: FfiConverterRustBuffer<ShellFlavor> {
             case ShellFlavor.PowerShell: stream.WriteInt(2); break;
             case ShellFlavor.Cmd: stream.WriteInt(3); break;
             default: throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypeShellFlavor.Write()", value));
+        }
+    }
+}
+
+
+
+
+
+
+
+internal enum SshAuth: int {
+    Default,
+    Key,
+    Password
+}
+
+class FfiConverterTypeSshAuth: FfiConverterRustBuffer<SshAuth> {
+    public static FfiConverterTypeSshAuth INSTANCE = new FfiConverterTypeSshAuth();
+
+    public override SshAuth Read(BigEndianStream stream) {
+        var value = stream.ReadInt();
+        switch (value) {
+            case 1: return SshAuth.Default;
+            case 2: return SshAuth.Key;
+            case 3: return SshAuth.Password;
+            default: throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypeSshAuth.Read()", value));
+        }
+    }
+
+    public override int AllocationSize(SshAuth value) {
+        return 4;
+    }
+
+    public override void Write(SshAuth value, BigEndianStream stream) {
+        switch (value) {
+            case SshAuth.Default: stream.WriteInt(1); break;
+            case SshAuth.Key: stream.WriteInt(2); break;
+            case SshAuth.Password: stream.WriteInt(3); break;
+            default: throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypeSshAuth.Write()", value));
         }
     }
 }
@@ -6344,6 +6752,37 @@ class FfiConverterOptionalTypeConnectMethod: FfiConverterRustBuffer<ConnectMetho
 
 
 
+class FfiConverterOptionalSequenceTypeDetectedPort: FfiConverterRustBuffer<DetectedPort[]?> {
+    public static FfiConverterOptionalSequenceTypeDetectedPort INSTANCE = new FfiConverterOptionalSequenceTypeDetectedPort();
+
+    public override DetectedPort[]? Read(BigEndianStream stream) {
+        if (stream.ReadByte() == 0) {
+            return null;
+        }
+        return FfiConverterSequenceTypeDetectedPort.INSTANCE.Read(stream);
+    }
+
+    public override int AllocationSize(DetectedPort[]? value) {
+        if (value == null) {
+            return 1;
+        } else {
+            return 1 + FfiConverterSequenceTypeDetectedPort.INSTANCE.AllocationSize((DetectedPort[])value);
+        }
+    }
+
+    public override void Write(DetectedPort[]? value, BigEndianStream stream) {
+        if (value == null) {
+            stream.WriteByte(0);
+        } else {
+            stream.WriteByte(1);
+            FfiConverterSequenceTypeDetectedPort.INSTANCE.Write((DetectedPort[])value, stream);
+        }
+    }
+}
+
+
+
+
 class FfiConverterSequenceString: FfiConverterRustBuffer<string[]> {
     public static FfiConverterSequenceString INSTANCE = new FfiConverterSequenceString();
 
@@ -6429,6 +6868,52 @@ class FfiConverterSequenceTypeAwsProfile: FfiConverterRustBuffer<AwsProfile[]> {
 
         stream.WriteInt(value.Length);
         var writerFn = FfiConverterTypeAwsProfile.INSTANCE.Write;
+        value.ForEach(item => writerFn(item, stream));
+    }
+}
+
+
+
+
+class FfiConverterSequenceTypeDetectedPort: FfiConverterRustBuffer<DetectedPort[]> {
+    public static FfiConverterSequenceTypeDetectedPort INSTANCE = new FfiConverterSequenceTypeDetectedPort();
+
+    public override DetectedPort[]  Read(BigEndianStream stream) {
+        var length = stream.ReadInt();
+        if (length == 0) {
+            return [];
+        }
+
+        var result = new DetectedPort[length];
+        var readFn = FfiConverterTypeDetectedPort.INSTANCE.Read;
+        for (int i = 0; i < length; i++) {
+            result[i] = readFn(stream);
+        }
+        return result;
+    }
+
+    public override int AllocationSize(DetectedPort[]  value) {
+        var sizeForLength = 4;
+
+        // details/1-empty-list-as-default-method-parameter.md
+        if (value == null) {
+            return sizeForLength;
+        }
+
+        var allocationSizeFn = FfiConverterTypeDetectedPort.INSTANCE.AllocationSize;
+        var sizeForItems = value.Sum(item => allocationSizeFn(item));
+        return sizeForLength + sizeForItems;
+    }
+
+    public override void Write(DetectedPort[] value, BigEndianStream stream) {
+        // details/1-empty-list-as-default-method-parameter.md
+        if (value == null) {
+            stream.WriteInt(0);
+            return;
+        }
+
+        stream.WriteInt(value.Length);
+        var writerFn = FfiConverterTypeDetectedPort.INSTANCE.Write;
         value.ForEach(item => writerFn(item, stream));
     }
 }
@@ -6885,5 +7370,27 @@ internal static class _UniFFIAsync {
 }
 #pragma warning restore 8625
 internal static class FerryFfiMethods {
+    /// <summary>
+    /// `preferred`, or the next of the following 20 ports free on 127.0.0.1.
+    /// </summary>
+    public static ushort? FreeLocalPort(ushort @preferred) {
+        return FfiConverterOptionalUInt16.INSTANCE.Lift(
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_ferry_ffi_fn_func_free_local_port(FfiConverterUInt16.INSTANCE.Lower(@preferred), ref _status)
+));
+    }
+
+
+    /// <summary>
+    /// Ports from one line of `MuxOp::Probe` output; `None` when the line is not a probe line.
+    /// </summary>
+    public static DetectedPort[]? ParsePorts(string @line) {
+        return FfiConverterOptionalSequenceTypeDetectedPort.INSTANCE.Lift(
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_ferry_ffi_fn_func_parse_ports(FfiConverterString.INSTANCE.Lower(@line), ref _status)
+));
+    }
+
+
 }
 

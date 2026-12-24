@@ -39,6 +39,8 @@ final class SettingsModel {
     private(set) var launchError: String?
     var terminal = "TerminalApp"
     var resolveOnDemand = false
+    var ec2Method = "SshOverSsm"
+    var detectPorts = true
     var logLevel = "info"
     private(set) var profiles: [ProfileSetting] = []
     private(set) var profilesError: String?
@@ -63,6 +65,8 @@ final class SettingsModel {
         guard let bridge else { return }
         terminal = await bridge.setting(SettingKey.terminal) ?? "TerminalApp"
         resolveOnDemand = await bridge.setting(SettingKey.resolveOnDemand) == "true"
+        ec2Method = await bridge.setting(SettingKey.ec2Method) ?? "SshOverSsm"
+        detectPorts = await bridge.setting(SettingKey.detectPorts) != "false"
         logLevel = await bridge.setting(SettingKey.logLevel) ?? "info"
         panel.readOnly = await bridge.setting(SettingKey.readOnly) == "true"
         for i in tools.indices {
@@ -99,6 +103,16 @@ final class SettingsModel {
             launchError = error.localizedDescription
         }
         launchAtLogin = SMAppService.mainApp.status == .enabled
+    }
+
+    func setEc2Method(_ value: String) {
+        ec2Method = value
+        save(SettingKey.ec2Method, value)
+    }
+
+    func setDetectPorts(_ on: Bool) {
+        detectPorts = on
+        save(SettingKey.detectPorts, on ? "true" : "false")
     }
 
     func setTerminal(_ value: String) {

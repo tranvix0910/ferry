@@ -935,8 +935,9 @@ public protocol FerryCoreProtocol: AnyObject, Sendable {
     func powerPlan(id: String, action: PowerAction) throws  -> PowerPlan
     
     /**
-     * Argv for an in-app terminal tab: `<ferry> connect <id> --method <m>`. Records the connect in
-     * history like `connect` does; the CLI handles the session token itself.
+     * Argv for an in-app terminal tab: `<ferry> connect <id> --method <m>`, or for SSH over SSM the
+     * ssh command itself as a connection master (see `mux_argv`). Records the connect in history
+     * like `connect` does; the CLI handles the session token itself.
      */
     func connectArgv(id: String, method: ConnectMethod?) throws  -> [String]
     
@@ -969,6 +970,19 @@ public protocol FerryCoreProtocol: AnyObject, Sendable {
      * Regions enabled for the profile's account (`ec2:DescribeRegions`), for the Settings region picker.
      */
     func describeRegions(profile: String) async throws  -> [String]
+    
+    /**
+     * ssh argv for `op` over the master of the host's in-app SSH-over-SSM tab. It opens no new
+     * SSM session and never prompts; without a master it just exits non-zero.
+     */
+    func muxArgv(id: String, op: MuxOp) throws  -> [String]
+    
+    /**
+     * Saves the host's SSH user and auth. `identity_file` is used only with `SshAuth::Key`.
+     */
+    func setSshSettings(id: String, user: String, auth: SshAuth, identityFile: String?) throws 
+    
+    func sshSettings(id: String) throws  -> SshSettings
     
     /**
      * Signs in with Ferry's own SSO device flow: sends `CoreEvent::DeviceCode`, opens the browser,
@@ -1488,8 +1502,9 @@ open func powerPlan(id: String, action: PowerAction)throws  -> PowerPlan  {
 }
     
     /**
-     * Argv for an in-app terminal tab: `<ferry> connect <id> --method <m>`. Records the connect in
-     * history like `connect` does; the CLI handles the session token itself.
+     * Argv for an in-app terminal tab: `<ferry> connect <id> --method <m>`, or for SSH over SSM the
+     * ssh command itself as a connection master (see `mux_argv`). Records the connect in history
+     * like `connect` does; the CLI handles the session token itself.
      */
 open func connectArgv(id: String, method: ConnectMethod?)throws  -> [String]  {
     return try  FfiConverterSequenceString.lift(try rustCallWithError(FfiConverterTypeFfiError_lift) {
@@ -1589,6 +1604,46 @@ open func describeRegions(profile: String)async throws  -> [String]  {
             liftFunc: FfiConverterSequenceString.lift,
             errorHandler: FfiConverterTypeFfiError_lift
         )
+}
+    
+    /**
+     * ssh argv for `op` over the master of the host's in-app SSH-over-SSM tab. It opens no new
+     * SSM session and never prompts; without a master it just exits non-zero.
+     */
+open func muxArgv(id: String, op: MuxOp)throws  -> [String]  {
+    return try  FfiConverterSequenceString.lift(try rustCallWithError(FfiConverterTypeFfiError_lift) {
+        uniffiCallStatus in
+    uniffi_ferry_ffi_fn_method_ferrycore_mux_argv(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterTypeMuxOp_lower(op),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Saves the host's SSH user and auth. `identity_file` is used only with `SshAuth::Key`.
+     */
+open func setSshSettings(id: String, user: String, auth: SshAuth, identityFile: String?)throws   {try rustCallWithError(FfiConverterTypeFfiError_lift) {
+        uniffiCallStatus in
+    uniffi_ferry_ffi_fn_method_ferrycore_set_ssh_settings(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterString.lower(user),
+        FfiConverterTypeSshAuth_lower(auth),
+        FfiConverterOptionString.lower(identityFile),uniffiCallStatus
+    )
+}
+}
+    
+open func sshSettings(id: String)throws  -> SshSettings  {
+    return try  FfiConverterTypeSshSettings_lift(try rustCallWithError(FfiConverterTypeFfiError_lift) {
+        uniffiCallStatus in
+    uniffi_ferry_ffi_fn_method_ferrycore_ssh_settings(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+})
 }
     
     /**
@@ -1867,6 +1922,60 @@ public func FfiConverterTypeAwsProfile_lift(_ buf: RustBuffer) throws -> AwsProf
 #endif
 public func FfiConverterTypeAwsProfile_lower(_ value: AwsProfile) -> RustBuffer {
     return FfiConverterTypeAwsProfile.lower(value)
+}
+
+
+public struct DetectedPort: Equatable, Hashable {
+    public var port: UInt16
+    public var label: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(port: UInt16, label: String?) {
+        self.port = port
+        self.label = label
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension DetectedPort: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeDetectedPort: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> DetectedPort {
+        return
+            try DetectedPort(
+                port: FfiConverterUInt16.read(from: &buf), 
+                label: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: DetectedPort, into buf: inout [UInt8]) {
+        FfiConverterUInt16.write(value.port, into: &buf)
+        FfiConverterOptionString.write(value.label, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeDetectedPort_lift(_ buf: RustBuffer) throws -> DetectedPort {
+    return try FfiConverterTypeDetectedPort.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeDetectedPort_lower(_ value: DetectedPort) -> RustBuffer {
+    return FfiConverterTypeDetectedPort.lower(value)
 }
 
 
@@ -2633,6 +2742,71 @@ public func FfiConverterTypeSourceStatus_lift(_ buf: RustBuffer) throws -> Sourc
 #endif
 public func FfiConverterTypeSourceStatus_lower(_ value: SourceStatus) -> RustBuffer {
     return FfiConverterTypeSourceStatus.lower(value)
+}
+
+
+/**
+ * SSH settings for one EC2 host. `saved` is false until the user saves them (the shell then asks).
+ */
+public struct SshSettings: Equatable, Hashable {
+    public var user: String
+    public var auth: SshAuth
+    public var identityFile: String?
+    public var saved: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(user: String, auth: SshAuth, identityFile: String?, saved: Bool) {
+        self.user = user
+        self.auth = auth
+        self.identityFile = identityFile
+        self.saved = saved
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SshSettings: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSshSettings: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SshSettings {
+        return
+            try SshSettings(
+                user: FfiConverterString.read(from: &buf), 
+                auth: FfiConverterTypeSshAuth.read(from: &buf), 
+                identityFile: FfiConverterOptionString.read(from: &buf), 
+                saved: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SshSettings, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.user, into: &buf)
+        FfiConverterTypeSshAuth.write(value.auth, into: &buf)
+        FfiConverterOptionString.write(value.identityFile, into: &buf)
+        FfiConverterBool.write(value.saved, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSshSettings_lift(_ buf: RustBuffer) throws -> SshSettings {
+    return try FfiConverterTypeSshSettings.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSshSettings_lower(_ value: SshSettings) -> RustBuffer {
+    return FfiConverterTypeSshSettings.lower(value)
 }
 
 
@@ -3597,6 +3771,94 @@ public func FfiConverterTypeHostState_lower(_ value: HostState) -> RustBuffer {
 
 
 
+public enum MuxOp: Equatable, Hashable {
+    
+    case check
+    case probe
+    case forward(local: UInt16, remote: UInt16
+    )
+    case cancel(local: UInt16, remote: UInt16
+    )
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension MuxOp: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeMuxOp: FfiConverterRustBuffer {
+    typealias SwiftType = MuxOp
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> MuxOp {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .check
+        
+        case 2: return .probe
+        
+        case 3: return .forward(local: try FfiConverterUInt16.read(from: &buf), remote: try FfiConverterUInt16.read(from: &buf)
+        )
+        
+        case 4: return .cancel(local: try FfiConverterUInt16.read(from: &buf), remote: try FfiConverterUInt16.read(from: &buf)
+        )
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: MuxOp, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .check:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .probe:
+            writeInt(&buf, Int32(2))
+        
+        
+        case let .forward(local,remote):
+            writeInt(&buf, Int32(3))
+            FfiConverterUInt16.write(local, into: &buf)
+            FfiConverterUInt16.write(remote, into: &buf)
+            
+        
+        case let .cancel(local,remote):
+            writeInt(&buf, Int32(4))
+            FfiConverterUInt16.write(local, into: &buf)
+            FfiConverterUInt16.write(remote, into: &buf)
+            
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMuxOp_lift(_ buf: RustBuffer) throws -> MuxOp {
+    return try FfiConverterTypeMuxOp.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMuxOp_lower(_ value: MuxOp) -> RustBuffer {
+    return FfiConverterTypeMuxOp.lower(value)
+}
+
+
+
+
 public enum PowerAction: Equatable, Hashable {
     
     case start
@@ -3917,6 +4179,79 @@ public func FfiConverterTypeShellFlavor_lift(_ buf: RustBuffer) throws -> ShellF
 #endif
 public func FfiConverterTypeShellFlavor_lower(_ value: ShellFlavor) -> RustBuffer {
     return FfiConverterTypeShellFlavor.lower(value)
+}
+
+
+
+
+public enum SshAuth: Equatable, Hashable {
+    
+    case `default`
+    case key
+    case password
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension SshAuth: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSshAuth: FfiConverterRustBuffer {
+    typealias SwiftType = SshAuth
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SshAuth {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .`default`
+        
+        case 2: return .key
+        
+        case 3: return .password
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: SshAuth, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .`default`:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .key:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .password:
+            writeInt(&buf, Int32(3))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSshAuth_lift(_ buf: RustBuffer) throws -> SshAuth {
+    return try FfiConverterTypeSshAuth.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSshAuth_lower(_ value: SshAuth) -> RustBuffer {
+    return FfiConverterTypeSshAuth.lower(value)
 }
 
 
@@ -4304,6 +4639,30 @@ fileprivate struct FfiConverterOptionTypeConnectMethod: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionSequenceTypeDetectedPort: FfiConverterRustBuffer {
+    typealias SwiftType = [DetectedPort]?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterSequenceTypeDetectedPort.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterSequenceTypeDetectedPort.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceString: FfiConverterRustBuffer {
     typealias SwiftType = [String]
 
@@ -4346,6 +4705,31 @@ fileprivate struct FfiConverterSequenceTypeAwsProfile: FfiConverterRustBuffer {
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeAwsProfile.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeDetectedPort: FfiConverterRustBuffer {
+    typealias SwiftType = [DetectedPort]
+
+    public static func write(_ value: [DetectedPort], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeDetectedPort.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [DetectedPort] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [DetectedPort]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeDetectedPort.read(from: &buf))
         }
         return seq
     }
@@ -4573,6 +4957,29 @@ fileprivate func uniffiFutureContinuationCallback(handle: UInt64, pollResult: In
         print("uniffiFutureContinuationCallback invalid handle")
     }
 }
+/**
+ * `preferred`, or the next of the following 20 ports free on 127.0.0.1. Privileged ports map to
+ * 8000 above them (80 -> 8080), since binding them needs root.
+ */
+public func freeLocalPort(preferred: UInt16) -> UInt16?  {
+    return try!  FfiConverterOptionUInt16.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_ferry_ffi_fn_func_free_local_port(
+        FfiConverterUInt16.lower(preferred),uniffiCallStatus
+    )
+})
+}
+/**
+ * Ports from one line of `MuxOp::Probe` output; `None` when the line is not a probe line.
+ */
+public func parsePorts(line: String) -> [DetectedPort]?  {
+    return try!  FfiConverterOptionSequenceTypeDetectedPort.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_ferry_ffi_fn_func_parse_ports(
+        FfiConverterString.lower(line),uniffiCallStatus
+    )
+})
+}
 
 private enum InitializationResult {
     case ok
@@ -4588,6 +4995,12 @@ private let initializationResult: InitializationResult = {
     let scaffolding_contract_version = ffi_ferry_ffi_uniffi_contract_version()
     if bindings_contract_version != scaffolding_contract_version {
         return InitializationResult.contractVersionMismatch
+    }
+    if (uniffi_ferry_ffi_checksum_func_free_local_port() != 62232) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_ferry_ffi_checksum_func_parse_ports() != 54608) {
+        return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_ferry_ffi_checksum_method_eventlistener_on_event() != 64828) {
         return InitializationResult.apiChecksumMismatch
@@ -4682,7 +5095,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_ferry_ffi_checksum_method_ferrycore_power_plan() != 60414) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_ferry_ffi_checksum_method_ferrycore_connect_argv() != 59734) {
+    if (uniffi_ferry_ffi_checksum_method_ferrycore_connect_argv() != 52812) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_ferry_ffi_checksum_method_ferrycore_create_key_profile() != 19528) {
@@ -4701,6 +5114,15 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_ferry_ffi_checksum_method_ferrycore_describe_regions() != 33569) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_ferry_ffi_checksum_method_ferrycore_mux_argv() != 46264) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_ferry_ffi_checksum_method_ferrycore_set_ssh_settings() != 47968) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_ferry_ffi_checksum_method_ferrycore_ssh_settings() != 12446) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_ferry_ffi_checksum_method_ferrycore_sso_login_native() != 26213) {

@@ -82,6 +82,15 @@ internal static class HostFilters
     /// The confirm button stays off until a production host's name is typed exactly (the core checks it again).
     public static bool CanConfirm(PowerPlan plan, string? typed) => !plan.RequiresTypedName || typed == plan.HostName;
 
+    /// Methods offered by "Connect with…". SSH on an EC2 host works only when it matches an SSH config entry; the core says so if not.
+    public static ConnectMethod[] Methods(HostKind kind) =>
+        kind == HostKind.Ec2 ? [ConnectMethod.SshOverSsm, ConnectMethod.SsmShell, ConnectMethod.Ssh] : [ConnectMethod.Ssh];
+
+    /// True when connecting would run SSH over SSM (asked for, or the host's default when `method` is null)
+    /// and the user never saved SSH settings for the host: the shell asks for them first.
+    public static bool NeedsSshSettings(ConnectMethod? method, ConnectMethod? defaultMethod, bool saved) =>
+        (method ?? defaultMethod) == ConnectMethod.SshOverSsm && !saved;
+
     /// Only https links leave the app through the shell (console deep link, SSO verification page).
     public static bool IsHttps(string? url) =>
         Uri.TryCreate(url, UriKind.Absolute, out var u) && u.Scheme == Uri.UriSchemeHttps;

@@ -40,7 +40,7 @@ enum ScreenshotRenderer {
             let settings = SettingsModel.sample()
             let panes: [(String, AnyView)] = [
                 ("general", AnyView(GeneralSettings(model: settings))), ("aws", AnyView(AwsSettings(model: settings))),
-                ("ssh", AnyView(SshSettings(model: settings))), ("advanced", AnyView(AdvancedSettings(model: settings))),
+                ("ssh", AnyView(SshSettingsTab(model: settings))), ("advanced", AnyView(AdvancedSettings(model: settings))),
             ]
             for (pane, view) in panes {
                 render(view.frame(width: 560, height: pane == "advanced" ? 520 : 420).background(.background), scheme,

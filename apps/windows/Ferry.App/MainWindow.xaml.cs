@@ -211,6 +211,7 @@ internal sealed partial class MainWindow : Window
         }
         if (detail.IsEc2 && ViewModel.ConsoleUrl(row) is { } url)
             menu.Items.Add(MenuItem("OpenConsoleMenu", Icons.For(IconKey.Console), () => Dialogs.OpenUrl(url)));
+        if (detail.IsEc2) menu.Items.Add(MenuItem("SshSettingsMenu", Icon.Key, () => Dialogs.SshSettings(root, ViewModel, row)));
         if (menu.Items.Count > 0) menu.Items.Add(new MenuFlyoutSeparator());
 
         var groups = new MenuFlyoutSubItem { Text = Strings.Get("AddToGroupMenu"), Icon = new FluentIcons.WinUI.FluentIcon { Icon = Icons.For(IconKey.Group) } };
@@ -273,7 +274,7 @@ internal sealed partial class MainWindow : Window
                 ShowConnectWith();
                 break;
             case VirtualKey.Enter:
-                if (ViewModel.SelectedHost is { } r) await ViewModel.Connect(r, null);
+                if (ViewModel.SelectedHost is { } r) await Connect(r, null);
                 break;
             // In the search box, Ctrl+C copies the host command only when no text is selected.
             case VirtualKey.C when ctrl && (!inSearch || HostSearchView.SelectionEmpty(SearchBox)):
@@ -295,7 +296,7 @@ internal sealed partial class MainWindow : Window
 
     private async void OnItemInvoked(ItemsView sender, ItemsViewItemInvokedEventArgs e)
     {
-        if (e.InvokedItem is HostRow row) await ViewModel.Connect(row, null);
+        if (e.InvokedItem is HostRow row) await Connect(row, null);
     }
 
     private void OnSelectionChanged(ItemsView sender, ItemsViewSelectionChangedEventArgs e)
@@ -322,13 +323,15 @@ internal sealed partial class MainWindow : Window
         if (ViewModel.SelectedHost is not { } row) return;
         // Anchor to the detail pane button when visible, else under the search box.
         FrameworkElement anchor = ViewModel.IsDetailOpen ? ConnectWithButton : SearchBox;
-        HostSearchView.ShowConnectWith(anchor, ViewModel, row, ViewModel.Connect);
+        HostSearchView.ShowConnectWith(anchor, ViewModel, row, Connect);
     }
 
     private async void OnConnectClick(object sender, RoutedEventArgs e)
     {
-        if (ViewModel.SelectedHost is { } row) await ViewModel.Connect(row, null);
+        if (ViewModel.SelectedHost is { } row) await Connect(row, null);
     }
+
+    private async Task Connect(HostRow row, ConnectMethod? method) => await Dialogs.Connect(Content.XamlRoot, ViewModel, row, method);
 
     private void OnConnectWithClick(object sender, RoutedEventArgs e) => ShowConnectWith();
 

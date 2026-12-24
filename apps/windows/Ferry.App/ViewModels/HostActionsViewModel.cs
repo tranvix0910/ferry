@@ -43,9 +43,37 @@ internal abstract partial class HostActionsViewModel : ObservableObject
     /// Last connect or refresh failure; null hides the InfoBar.
     public string? ErrorMessage { get => _errorMessage; set => SetProperty(ref _errorMessage, value); }
 
-    /// Methods offered by "Connect with…". SSH on an EC2 host works only when it matches an SSH config entry; the core says so if not.
-    public static ConnectMethod[] Methods(HostRow row) =>
-        row.Host.Kind == HostKind.Ec2 ? [ConnectMethod.SsmShell, ConnectMethod.Ssh, ConnectMethod.SshOverSsm] : [ConnectMethod.Ssh];
+    /// Only EC2 hosts have SSH settings. A failed read returns false so Connect shows the core's error instead.
+    public bool NeedsSshSettings(HostRow row, ConnectMethod? method)
+    {
+        if (row.Host.Kind != HostKind.Ec2) return false;
+        try
+        {
+            var defaultMethod = method is null ? Core.HostDetail(row.Host.Id)?.DefaultMethod : null;
+            return HostFilters.NeedsSshSettings(method, defaultMethod, Core.SshSettings(row.Host.Id).Saved);
+        }
+        catch (FfiException)
+        {
+            return false;
+        }
+    }
+
+    public SshSettings? SshSettings(HostRow row)
+    {
+        ErrorMessage = null;
+        try
+        {
+            return Core.SshSettings(row.Host.Id);
+        }
+        catch (FfiException e)
+        {
+            ShowError(e, row.Name);
+            return null;
+        }
+    }
+
+    public void SetSshSettings(HostRow row, string user, SshAuth auth, string? identityFile) =>
+        Core.SetSshSettings(row.Host.Id, user, auth, identityFile);
 
     /// Null method = the host's default (PLAN §4.6).
     public async Task<bool> Connect(HostRow row, ConnectMethod? method)

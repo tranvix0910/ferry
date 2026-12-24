@@ -4,6 +4,19 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-24
+
+### Changed
+
+- Connect to an online EC2 instance now uses SSH over SSM by default. SSM Shell stays in Connect With, and Settings > General > Connect to EC2 with switches the default back. `ferry connect` follows the same setting (`connect.ec2`).
+- macOS: the Terminal section's toolbar shows only its own items. The host buttons (Refresh, Copy, Connect, Details) had nothing to act on there.
+- macOS: on a connect tab the AWS profile menu shows the host's profile, locked, and offers a new shell with it.
+
+### Added
+
+- SSH Settings per EC2 instance: user, and a key file, a password typed in the terminal (never stored), or ssh's defaults. Ferry asks the first time you connect with SSH over SSM; change them later from the host menu.
+- macOS: the built-in terminal lists ports listening on an SSH-over-SSM host (Linux, from `/proc/net/tcp`) and forwards them to localhost with one click, or automatically per host. Both reuse the tab's own ssh connection (ControlMaster), so no extra SSM session or IAM permission is needed. Settings > General > Detect listening ports turns it off.
+
 ## [0.4.1] - 2026-12-23
 
 ### Changed

@@ -75,6 +75,10 @@ final class PanelModel {
     var powerRequest: PowerRequest?
     /// Add Host / Edit Host sheet, presented by the main window.
     var hostEditor: ManualHostEditorModel?
+    /// SSH Settings sheet for an EC2 host, presented by the main window.
+    var sshSetup: SshSetupModel?
+    /// Bumped to ask the app to show the main window (for sheets the panel cannot host).
+    private(set) var windowRequests = 0
     /// Profile -> account id and instance count, from the cache. Settings shows these.
     private(set) var accounts: [String: String] = [:]
     private(set) var hostCounts: [String: Int] = [:]
@@ -288,6 +292,15 @@ final class PanelModel {
         guard let bridge else { return }
         Task {
             do {
+                // SSH over SSM needs a user and key for this instance: ask once, then connect.
+                if let detail = await bridge.hostDetail(hostID), detail.summary.kind == .ec2,
+                   (method ?? detail.defaultMethod) == .sshOverSsm,
+                   (try? await bridge.sshSettings(hostID).saved) == false {
+                    editSsh(hostID, title: detail.summary.name) { [weak self] in
+                        self?.connect(hostID: hostID, method: .sshOverSsm)
+                    }
+                    return
+                }
                 if await bridge.setting(SettingKey.terminal) == TerminalModel.builtin {
                     let title = await bridge.hostDetail(hostID)?.summary.name ?? hostID
                     try await TerminalModel.shared.openConnect(hostID: hostID, title: title, method: method)
@@ -298,6 +311,13 @@ final class PanelModel {
                 show(errorMessage(error))
             }
         }
+    }
+
+    /// Shows the SSH Settings sheet in the main window; `then` runs after Save.
+    func editSsh(_ hostID: String, title: String? = nil, then: (() -> Void)? = nil) {
+        guard let bridge else { return }
+        sshSetup = SshSetupModel(hostID: hostID, title: title ?? hosts.first { $0.id == hostID }?.name ?? hostID, bridge: bridge, then: then)
+        windowRequests += 1
     }
 
     func copyCommand(_ row: RowID? = nil) {

@@ -204,23 +204,41 @@ fn injection_rejected() {
 
 #[test]
 fn default_methods() {
-    assert_eq!(default_method(&ssh_host("a"), &[]), Some(ConnectMethod::Ssh));
     assert_eq!(
-        default_method(&manual("h", None, 22), &[]),
+        default_method(&ssh_host("a"), &[], ConnectMethod::SshOverSsm),
+        Some(ConnectMethod::Ssh)
+    );
+    assert_eq!(
+        default_method(&manual("h", None, 22), &[], ConnectMethod::SshOverSsm),
         Some(ConnectMethod::Ssh)
     );
     let online = ec2("i-0123abcd", "us-east-1", "p", SsmStatus::Online);
-    assert_eq!(default_method(&online, &[]), Some(ConnectMethod::SsmShell));
-    let mut offline = ec2("i-0123abcd", "us-east-1", "p", SsmStatus::ConnectionLost);
-    assert_eq!(default_method(&offline, &[]), None);
     assert_eq!(
-        default_method(&offline, &[ssh_host("i-0123abcd")]),
+        default_method(&online, &[], ConnectMethod::SshOverSsm),
+        Some(ConnectMethod::SshOverSsm)
+    );
+    assert_eq!(
+        default_method(&online, &[], ConnectMethod::SsmShell),
+        Some(ConnectMethod::SsmShell)
+    );
+    let dir = tempfile::tempdir().unwrap();
+    let store = crate::store::Store::open(dir.path()).unwrap();
+    assert_eq!(ec2_method(&store).unwrap(), ConnectMethod::SshOverSsm);
+    store.set_setting(EC2_METHOD_SETTING, "SsmShell").unwrap();
+    assert_eq!(ec2_method(&store).unwrap(), ConnectMethod::SsmShell);
+    let mut offline = ec2("i-0123abcd", "us-east-1", "p", SsmStatus::ConnectionLost);
+    assert_eq!(default_method(&offline, &[], ConnectMethod::SshOverSsm), None);
+    assert_eq!(
+        default_method(&offline, &[ssh_host("i-0123abcd")], ConnectMethod::SshOverSsm),
         Some(ConnectMethod::Ssh)
     );
     offline.addresses.public_dns = Some("ec2-1-2-3-4.compute.amazonaws.com".into());
     let mut by_dns = ssh_host("web-prod");
     by_dns.addresses.public_dns = offline.addresses.public_dns.clone();
-    assert_eq!(default_method(&offline, &[by_dns]), Some(ConnectMethod::Ssh));
+    assert_eq!(
+        default_method(&offline, &[by_dns], ConnectMethod::SshOverSsm),
+        Some(ConnectMethod::Ssh)
+    );
 }
 
 #[test]

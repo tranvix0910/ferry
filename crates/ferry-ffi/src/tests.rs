@@ -65,7 +65,7 @@ fn host_detail_maps_fields() {
     let d = core.host_detail(id).unwrap();
     assert_eq!(d.summary.kind, HostKind::Ec2);
     assert_eq!(d.account_id.as_deref(), Some("123456789012"));
-    assert_eq!(d.default_method, Some(ConnectMethod::SsmShell));
+    assert_eq!(d.default_method, Some(ConnectMethod::SshOverSsm));
     assert!(d.tags.iter().any(|t| t.key == "env"));
     assert!(core.host_detail("ssh:nope".into()).is_none());
 }

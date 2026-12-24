@@ -505,8 +505,7 @@ private struct HostActions: View {
     }
 
     @ViewBuilder private var methodButtons: some View {
-        Button("SSM Shell") { model.connect(row, method: .ssmShell) }
-        Button("SSH") { model.connect(row, method: .ssh) }
+        ConnectMethodButtons(kind: model.host(row)?.kind ?? .ec2) { model.connect(row, method: $0) }
     }
 }
 
@@ -520,14 +519,20 @@ private struct ConnectWithMenu: View {
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, Theme.spacing)
-            Button { model.connect(row, method: .ssmShell) } label: {
-                Label("SSM Shell", systemImage: "lock.shield").frame(maxWidth: .infinity, alignment: .leading)
+            if model.host(row)?.kind ?? .ec2 == .ec2 {
+                Button { model.connect(row, method: .sshOverSsm) } label: {
+                    Label("SSH over SSM", systemImage: IconKey.hostSsh.symbol()).frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .keyboardShortcut("1", modifiers: [])
+                Button { model.connect(row, method: .ssmShell) } label: {
+                    Label("SSM Shell", systemImage: "lock.shield").frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .keyboardShortcut("2", modifiers: [])
             }
-            .keyboardShortcut("1", modifiers: [])
             Button { model.connect(row, method: .ssh) } label: {
-                Label("SSH", systemImage: IconKey.hostSsh.symbol()).frame(maxWidth: .infinity, alignment: .leading)
+                Label("SSH", systemImage: "terminal").frame(maxWidth: .infinity, alignment: .leading)
             }
-            .keyboardShortcut("2", modifiers: [])
+            .keyboardShortcut("3", modifiers: [])
         }
         .buttonStyle(.borderless)
         .symbolRenderingMode(.hierarchical)

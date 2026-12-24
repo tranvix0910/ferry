@@ -46,6 +46,9 @@ internal sealed class CoreBridge : EventListener, IDisposable
     // Built-in terminal and AWS profile editing. Create/delete back up ~/.aws/config and credentials first (core contract).
     /// `ferry connect` argv for an in-app terminal tab; records the connect in Recent.
     public string[] ConnectArgv(string id, ConnectMethod? method) => Ready().ConnectArgv(id, method);
+    /// EC2 hosts only (SSH over SSM). Key auth needs an existing absolute key path; passwords are never stored.
+    public SshSettings SshSettings(string id) => Ready().SshSettings(id);
+    public void SetSshSettings(string id, string user, SshAuth auth, string? identityFile) => Ready().SetSshSettings(id, user, auth, identityFile);
     public string ProfileSwitchCommand(string? profile, ShellFlavor shell) => Ready().ProfileSwitchCommand(profile, shell);
     public void CreateSsoProfile(SsoProfileInput input) => Ready().CreateSsoProfile(input);
     /// The input holds the secret access key: never log it.

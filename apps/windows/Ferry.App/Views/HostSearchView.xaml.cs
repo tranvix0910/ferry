@@ -118,14 +118,14 @@ internal sealed partial class HostSearchView : UserControl
 
     private async Task Connect(HostRow row, ConnectMethod? method)
     {
-        if (await ViewModel.Connect(row, method)) _dismiss();
+        if (await Dialogs.Connect(XamlRoot, ViewModel, row, method)) _dismiss();
     }
 
     /// "Connect with…" menu, shared with the main window.
     public static void ShowConnectWith(FrameworkElement anchor, HostActionsViewModel vm, HostRow row, Func<HostRow, ConnectMethod?, Task> connect)
     {
         var menu = new MenuFlyout();
-        foreach (var method in HostActionsViewModel.Methods(row))
+        foreach (var method in HostFilters.Methods(row.Host.Kind))
         {
             var m = method;
             var item = new MenuFlyoutItem
@@ -145,6 +145,16 @@ internal sealed partial class HostSearchView : UserControl
             menu.Items.Add(item);
         }
         menu.Items.Add(new MenuFlyoutSeparator());
+        if (row.Host.Kind == HostKind.Ec2)
+        {
+            var ssh = new MenuFlyoutItem
+            {
+                Text = Strings.Get("SshSettingsMenu"),
+                Icon = new FluentIcons.WinUI.FluentIcon { Icon = FluentIcons.Common.Icon.Key },
+            };
+            ssh.Click += async (_, _) => await Dialogs.SshSettings(anchor.XamlRoot, vm, row);
+            menu.Items.Add(ssh);
+        }
         menu.Items.Add(new MenuFlyoutItem
         {
             Text = Strings.Get("CopyCommand"),
