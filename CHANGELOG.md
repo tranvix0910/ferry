@@ -4,6 +4,8 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-30
+
 ### Added
 
 - macOS: Files browses a host over SFTP, with download, upload (also by drag and drop), progress and cancel. It uses the system `ssh` and the host's SSH settings, over SSM for EC2. Password logins are not supported there yet.
@@ -12,7 +14,6 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 ### Fixed
 
 - Exported `AWS_ACCESS_KEY_ID` keys no longer override the profile: Ferry always uses each profile's own credentials, and picking a profile in the built-in terminal clears exported keys in that shell.
-
 - macOS: the empty Terminal section keeps its tab strip at the top instead of the middle of the window.
 - macOS: SSH Settings saves the user name as typed when an input method (e.g. Vietnamese Telex) is still composing it.
 - Stopping a tunnel, or quitting, no longer waits for an AWS `StartSession` call that is still in flight.
