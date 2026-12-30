@@ -246,6 +246,9 @@ internal static class Dialogs
         var secret = new PasswordBox { Header = Strings.Get("ProfileSecretHeader") };
         secret.PasswordChanged += (_, _) => form.SecretAccessKey = secret.Password;
         key.Children.Add(secret);
+        var token = new PasswordBox { Header = Strings.Get("ProfileTokenHeader"), PlaceholderText = Strings.Get("ProfileTokenPlaceholder") };
+        token.PasswordChanged += (_, _) => form.SessionToken = token.Password;
+        key.Children.Add(token);
         kind.SelectionChanged += (_, _) =>
         {
             form.IsSso = kind.SelectedIndex == 0;

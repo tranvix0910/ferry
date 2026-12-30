@@ -4895,10 +4895,17 @@ class FfiConverterTypeHostSummary: FfiConverterRustBuffer<HostSummary> {
 
 
 
+/// <param name="SessionToken">
+/// Required for temporary keys (`ASIA…`).
+/// </param>
 internal record KeyProfileInput (
     string Name, 
     string AccessKeyId, 
     string SecretAccessKey, 
+    /// <summary>
+    /// Required for temporary keys (`ASIA…`).
+    /// </summary>
+    string? SessionToken, 
     string? Region
 ) {
 }
@@ -4911,6 +4918,7 @@ class FfiConverterTypeKeyProfileInput: FfiConverterRustBuffer<KeyProfileInput> {
             Name: FfiConverterString.INSTANCE.Read(stream),
             AccessKeyId: FfiConverterString.INSTANCE.Read(stream),
             SecretAccessKey: FfiConverterString.INSTANCE.Read(stream),
+            SessionToken: FfiConverterOptionalString.INSTANCE.Read(stream),
             Region: FfiConverterOptionalString.INSTANCE.Read(stream)
         );
     }
@@ -4920,6 +4928,7 @@ class FfiConverterTypeKeyProfileInput: FfiConverterRustBuffer<KeyProfileInput> {
             + FfiConverterString.INSTANCE.AllocationSize(value.Name)
             + FfiConverterString.INSTANCE.AllocationSize(value.AccessKeyId)
             + FfiConverterString.INSTANCE.AllocationSize(value.SecretAccessKey)
+            + FfiConverterOptionalString.INSTANCE.AllocationSize(value.SessionToken)
             + FfiConverterOptionalString.INSTANCE.AllocationSize(value.Region);
     }
 
@@ -4927,6 +4936,7 @@ class FfiConverterTypeKeyProfileInput: FfiConverterRustBuffer<KeyProfileInput> {
             FfiConverterString.INSTANCE.Write(value.Name, stream);
             FfiConverterString.INSTANCE.Write(value.AccessKeyId, stream);
             FfiConverterString.INSTANCE.Write(value.SecretAccessKey, stream);
+            FfiConverterOptionalString.INSTANCE.Write(value.SessionToken, stream);
             FfiConverterOptionalString.INSTANCE.Write(value.Region, stream);
     }
 }

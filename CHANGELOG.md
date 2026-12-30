@@ -4,7 +4,13 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+### Added
+
+- New Profile takes a session token, so temporary access keys (`ASIA…`) work.
+
 ### Fixed
+
+- Exported `AWS_ACCESS_KEY_ID` keys no longer override the profile: Ferry always uses each profile's own credentials, and picking a profile in the built-in terminal clears exported keys in that shell.
 
 - macOS: the empty Terminal section keeps its tab strip at the top instead of the middle of the window.
 - macOS: SSH Settings saves the user name as typed when an input method (e.g. Vietnamese Telex) is still composing it.

@@ -97,11 +97,8 @@ pub async fn start_session(host: &Host) -> Result<Session, CoreError> {
 /// `ssm:StartSession` with a document and its parameters (port forwarding, PLAN §4.7).
 pub async fn start_session_doc(host: &Host, doc: Option<&SessionDoc>) -> Result<Session, CoreError> {
     let (profile, region, instance_id) = ec2_parts(host)?;
-    let config = aws_config::defaults(aws_config::BehaviorVersion::latest())
-        .profile_name(profile)
-        .region(aws_types::region::Region::new(region.to_owned()))
-        .load()
-        .await;
+    let region = aws_types::region::Region::new(region.to_owned());
+    let config = crate::aws::credentials::sdk_config_in(profile, region).await;
     let out = aws_sdk_ssm::Client::new(&config)
         .start_session()
         .target(instance_id)

@@ -103,6 +103,10 @@ final class TerminalModel {
         env["COLORTERM"] = "truecolor"
         if env["LANG"] == nil { env["LANG"] = "en_US.UTF-8" }
         env["AWS_PROFILE"] = profile
+        if profile != nil {
+            // Exported keys would win over AWS_PROFILE.
+            for key in ["AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN"] { env[key] = nil }
+        }
         // Variables Xcode or the app runtime set for Ferry itself.
         for key in env.keys where key.hasPrefix("__CF") || key.hasPrefix("XPC_") || key == "FERRY_DATA_DIR" {
             env[key] = nil

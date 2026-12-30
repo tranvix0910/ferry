@@ -2374,14 +2374,22 @@ public struct KeyProfileInput: Equatable, Hashable {
     public var name: String
     public var accessKeyId: String
     public var secretAccessKey: String
+    /**
+     * Required for temporary keys (`ASIA…`).
+     */
+    public var sessionToken: String?
     public var region: String?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(name: String, accessKeyId: String, secretAccessKey: String, region: String?) {
+    public init(name: String, accessKeyId: String, secretAccessKey: String, 
+        /**
+         * Required for temporary keys (`ASIA…`).
+         */sessionToken: String?, region: String?) {
         self.name = name
         self.accessKeyId = accessKeyId
         self.secretAccessKey = secretAccessKey
+        self.sessionToken = sessionToken
         self.region = region
     }
 
@@ -2404,6 +2412,7 @@ public struct FfiConverterTypeKeyProfileInput: FfiConverterRustBuffer {
                 name: FfiConverterString.read(from: &buf), 
                 accessKeyId: FfiConverterString.read(from: &buf), 
                 secretAccessKey: FfiConverterString.read(from: &buf), 
+                sessionToken: FfiConverterOptionString.read(from: &buf), 
                 region: FfiConverterOptionString.read(from: &buf)
         )
     }
@@ -2412,6 +2421,7 @@ public struct FfiConverterTypeKeyProfileInput: FfiConverterRustBuffer {
         FfiConverterString.write(value.name, into: &buf)
         FfiConverterString.write(value.accessKeyId, into: &buf)
         FfiConverterString.write(value.secretAccessKey, into: &buf)
+        FfiConverterOptionString.write(value.sessionToken, into: &buf)
         FfiConverterOptionString.write(value.region, into: &buf)
     }
 }

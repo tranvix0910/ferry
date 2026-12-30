@@ -62,6 +62,8 @@ pub struct KeyProfile {
     pub name: String,
     pub access_key_id: String,
     pub secret_access_key: String,
+    /// Required for temporary keys (`ASIA…`).
+    pub session_token: Option<String>,
     pub region: Option<String>,
 }
 
@@ -71,6 +73,7 @@ impl std::fmt::Debug for KeyProfile {
             .field("name", &self.name)
             .field("access_key_id", &self.access_key_id)
             .field("secret_access_key", &"(hidden)")
+            .field("session_token", &self.session_token.as_ref().map(|_| "(hidden)"))
             .field("region", &self.region)
             .finish()
     }
@@ -124,13 +127,24 @@ pub fn create_key(files: &AwsFiles, p: &KeyProfile) -> Result<(), CoreError> {
         // Never echo a secret back, not even in an error.
         return Err(invalid("secret access key", "(hidden)"));
     }
+    let token = p
+        .session_token
+        .as_deref()
+        .map(str::trim)
+        .filter(|t| !t.is_empty());
+    // AWS sets no maximum token length; this only stops pasted junk.
+    let ok_token = token.map_or(!id.starts_with("ASIA"), |t| t.len() <= 16384 && plain(t));
+    if !ok_token {
+        return Err(invalid(
+            "session token",
+            if token.is_some() { "(hidden)" } else { "" },
+        ));
+    }
     let region = optional_region(&p.region)?;
 
-    append_section(
-        &files.credentials,
-        name,
-        &[("aws_access_key_id", id), ("aws_secret_access_key", secret)],
-    )?;
+    let mut body = vec![("aws_access_key_id", id), ("aws_secret_access_key", secret)];
+    body.extend(token.map(|t| ("aws_session_token", t)));
+    append_section(&files.credentials, name, &body)?;
     if let Some(r) = region {
         append_section(&files.config, &config_header(name), &[("region", r)])?;
     }
@@ -301,6 +315,7 @@ mod tests {
             name: name.into(),
             access_key_id: "AKIAIOSFODNN7EXAMPLE".into(),
             secret_access_key: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY".into(),
+            session_token: None,
             region: Some("ap-southeast-1".into()),
         }
     }
@@ -430,6 +445,29 @@ mod tests {
         .unwrap();
         assert!(delete(&f, "default").unwrap());
         assert_eq!(std::fs::read_to_string(&f.config).unwrap(), "[profile x]\n");
+    }
+
+    #[test]
+    fn temporary_keys_need_and_keep_their_session_token() {
+        let (_dir, f) = files();
+        let mut k = key("temp");
+        k.access_key_id = "ASIAIOSFODNN7EXAMPLE".into();
+        let refused = |value: &str| CoreError::Invalid {
+            field: "session token",
+            value: value.into(),
+        };
+        assert_eq!(create_key(&f, &k).unwrap_err(), refused(""));
+        k.session_token = Some("abc\n[evil]".into());
+        assert_eq!(create_key(&f, &k).unwrap_err(), refused("(hidden)"));
+        assert!(!f.credentials.exists());
+        k.session_token = Some(" IQoJb3JpZ2lu//EXAMPLETOKEN== \n".into());
+        create_key(&f, &k).unwrap();
+        assert!(
+            std::fs::read_to_string(&f.credentials)
+                .unwrap()
+                .ends_with("\naws_session_token = IQoJb3JpZ2lu//EXAMPLETOKEN==\n")
+        );
+        assert!(!format!("{k:?}").contains("EXAMPLETOKEN"));
     }
 
     #[test]

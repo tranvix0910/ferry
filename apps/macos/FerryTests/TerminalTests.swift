@@ -19,6 +19,13 @@ struct TerminalTests {
         #expect(!env.contains { $0.hasPrefix("AWS_PROFILE=") })
     }
 
+    @Test func profileDropsInheritedKeys() {
+        let base = ["AWS_ACCESS_KEY_ID": "a", "AWS_SECRET_ACCESS_KEY": "b", "AWS_SESSION_TOKEN": "c"]
+        let env = TerminalModel.environment(base: base, profile: "work")
+        #expect(env.filter { $0.hasPrefix("AWS_") } == ["AWS_PROFILE=work"])
+        #expect(TerminalModel.environment(base: base, profile: nil).contains("AWS_SESSION_TOKEN=c"))
+    }
+
     @Test func loginShellFallsBackToZsh() {
         #expect(TerminalModel.loginShell(["SHELL": "/opt/homebrew/bin/fish"]) == "/opt/homebrew/bin/fish")
         #expect(TerminalModel.loginShell(["SHELL": "fish"]) == "/bin/zsh")
