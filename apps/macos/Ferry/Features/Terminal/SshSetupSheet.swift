@@ -27,7 +27,8 @@ final class SshSetupModel: Identifiable {
     }
 
     func load() async {
-        guard let s = try? await bridge.sshSettings(hostID) else { return }
+        // Never overwrite what was typed while the core was busy.
+        guard let s = try? await bridge.sshSettings(hostID), user.isEmpty else { return }
         user = s.user
         auth = s.auth
         keyFile = s.identityFile ?? ""
@@ -87,6 +88,7 @@ struct SshSetupSheet: View {
                 Button("Cancel", role: .cancel) { dismiss() }
                     .keyboardShortcut(.cancelAction)
                 Button("Save") {
+                    commitEditing()
                     Task { if await model.save() { dismiss() } }
                 }
                 .keyboardShortcut(.defaultAction)
@@ -104,6 +106,14 @@ struct SshSetupSheet: View {
         case .password: "ssh asks for the password in the terminal. Ferry never stores it."
         case .default: "ssh tries your agent and ~/.ssh/id_* keys."
         }
+    }
+
+    /// Input methods (e.g. Vietnamese Telex) keep the last word as marked text, which has not
+    /// reached `model.user` yet: accept it, then end editing so the binding updates before `save`.
+    private func commitEditing() {
+        let window = NSApp.keyWindow
+        (window?.firstResponder as? NSTextView)?.unmarkText()
+        window?.makeFirstResponder(nil)
     }
 
     private func chooseKey() {

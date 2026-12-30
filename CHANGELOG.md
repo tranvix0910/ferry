@@ -4,6 +4,11 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+### Fixed
+
+- macOS: the empty Terminal section keeps its tab strip at the top instead of the middle of the window.
+- macOS: SSH Settings saves the user name as typed when an input method (e.g. Vietnamese Telex) is still composing it.
+
 ## [0.5.0] - 2026-12-24
 
 ### Changed
