@@ -12,8 +12,7 @@ struct MainWindowView: View {
         .searchable(text: $model.query, placement: .toolbar, prompt: Text("Search hosts, instance IDs, IPs"))
         .toolbar { MainToolbar(model: model) }
         .navigationTitle(title)
-        .navigationSubtitle(model.sidebar == .terminal
-            ? Text("\(TerminalModel.shared.sessions.count) Sessions") : Text("\(model.rows.count) Hosts"))
+        .navigationSubtitle(subtitle)
         .frame(minWidth: 820, minHeight: 440)
         .focusedSceneValue(\.mainWindow, model)
         .task { await model.start() }
@@ -44,8 +43,8 @@ struct MainWindowView: View {
                     .navigationSplitViewColumnWidth(min: 200, ideal: 230, max: 320)
             } detail: {
                 detail
-                    .inspector(isPresented: Binding(get: { model.showInspector && model.sidebar != .terminal },
-                                                    set: { if model.sidebar != .terminal { model.showInspector = $0 } })) {
+                    .inspector(isPresented: Binding(get: { model.showInspector && model.sidebar.showsHosts },
+                                                    set: { if model.sidebar.showsHosts { model.showInspector = $0 } })) {
                         HostInspector(model: model)
                             .inspectorColumnWidth(min: 300, ideal: 320, max: 420)
                     }
@@ -57,7 +56,16 @@ struct MainWindowView: View {
         switch model.sidebar {
         case .tunnels: TunnelsView(model: model.panel.tunnels)
         case .terminal: TerminalWindowView(model: .shared)
+        case .files: FilesView(model: model.files, main: model)
         default: HostTable(model: model)
+        }
+    }
+
+    private var subtitle: Text {
+        switch model.sidebar {
+        case .terminal: Text("\(TerminalModel.shared.sessions.count) Sessions")
+        case .files: Text(verbatim: model.files.host?.name ?? "")
+        default: Text("\(model.rows.count) Hosts")
         }
     }
 
@@ -68,6 +76,7 @@ struct MainWindowView: View {
         case .favorites: String(localized: "Favorites")
         case .tunnels: String(localized: "Tunnels")
         case .terminal: String(localized: "Terminal")
+        case .files: String(localized: "Files")
         case let .group(id): model.panel.groups.first { $0.id == id }?.name ?? String(localized: "Group")
         case let .aws(profile): profile
         case .ssh: String(localized: "SSH Config")
@@ -91,6 +100,7 @@ private struct Sidebar: View {
                 row("Favorites", .favorite, .favorites, count: model.panel.favorites.count, filled: true)
                 row("Tunnels", .tunnel, .tunnels, count: model.panel.tunnels.active.count)
                 row("Terminal", .terminal, .terminal, count: TerminalModel.shared.sessions.count)
+                row("Files", .files, .files, count: nil)
             }
             Section {
                 ForEach(model.panel.groups, id: \.id) { group in
@@ -309,6 +319,7 @@ private struct HostMenu: View {
         Menu("Connect With") {
             ConnectMethodButtons(kind: host.kind) { model.selection = id; model.connect(method: $0) }
         }
+        Button("Browse Files", systemImage: IconKey.files.symbol()) { model.browseFiles(host) }
         Divider()
         Button("Copy Connect Command", systemImage: IconKey.copy.symbol()) {
             model.selection = id
@@ -405,8 +416,8 @@ private struct MainToolbar: ToolbarContent {
     @Bindable var model: MainWindowModel
 
     var body: some ToolbarContent {
-        // Terminal has its own toolbar items (profile menu); host actions there have nothing to act on.
-        if model.sidebar != .terminal {
+        // Terminal and Files have their own toolbar items; host actions there have nothing to act on.
+        if model.sidebar.showsHosts {
             hostItems
         }
     }

@@ -12,6 +12,7 @@ pub mod library;
 pub mod logging;
 pub mod messages;
 pub mod model;
+pub mod sftp;
 pub mod store;
 pub mod tunnel;
 pub mod validate;

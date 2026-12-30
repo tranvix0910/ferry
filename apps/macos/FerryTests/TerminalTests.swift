@@ -179,3 +179,26 @@ struct SshSetupTests {
         #expect(await TerminalModel.run(["/nonexistent"]) == -1)
     }
 }
+
+@MainActor
+struct FilesTests {
+    @Test func typedPaths() {
+        #expect(FilesModel.target("/var/log", in: "/home/me") == "/var/log")
+        #expect(FilesModel.target("logs", in: "/home/me") == "/home/me/logs")
+        #expect(FilesModel.target("~", in: "/etc") == ".")
+        #expect(FilesModel.target("~/app", in: "/etc") == "app")
+    }
+
+    @Test func monitorCarriesCancel() {
+        let monitor = TransferMonitor { _, _ in }
+        #expect(monitor.onProgress(done: 1, total: 2))
+        monitor.cancel()
+        #expect(!monitor.onProgress(done: 2, total: 2))
+    }
+
+    @Test func filesHasNoHostActions() {
+        let main = MainWindowModel.sample(sidebar: .files)
+        #expect(main.rows.isEmpty && !SidebarItem.files.showsHosts)
+        #expect(!main.files.canTransfer)
+    }
+}

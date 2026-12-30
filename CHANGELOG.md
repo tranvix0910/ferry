@@ -6,6 +6,7 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ### Added
 
+- macOS: Files browses a host over SFTP, with download, upload (also by drag and drop), progress and cancel. It uses the system `ssh` and the host's SSH settings, over SSM for EC2. Password logins are not supported there yet.
 - New Profile takes a session token, so temporary access keys (`ASIA…`) work.
 
 ### Fixed

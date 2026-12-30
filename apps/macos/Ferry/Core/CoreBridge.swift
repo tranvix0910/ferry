@@ -166,6 +166,11 @@ actor CoreBridge {
         try ready().muxArgv(id: id, tab: tab, op: op)
     }
 
+    /// Connects over SSH; the session then talks to the host directly, not through this actor.
+    func sftpOpen(_ id: String) async throws -> SftpSession {
+        try await ready().sftpOpen(id: id)
+    }
+
     func setting(_ key: String) -> String? {
         (try? core?.setting(key: key)) ?? nil
     }

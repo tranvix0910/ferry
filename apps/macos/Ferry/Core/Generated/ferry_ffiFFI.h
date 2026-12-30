@@ -250,6 +250,13 @@ typedef void (*UniffiCallbackInterfaceEventListenerMethod0)(uint64_t, RustBuffer
     );
 
 #endif
+#ifndef UNIFFI_FFIDEF_CALLBACK_INTERFACE_TRANSFER_LISTENER_METHOD0
+#define UNIFFI_FFIDEF_CALLBACK_INTERFACE_TRANSFER_LISTENER_METHOD0
+typedef void (*UniffiCallbackInterfaceTransferListenerMethod0)(uint64_t, uint64_t, uint64_t, int8_t* _Nonnull, 
+        RustCallStatus *_Nonnull uniffiCallStatus
+    );
+
+#endif
 #ifndef UNIFFI_FFIDEF_V_TABLE_CALLBACK_INTERFACE_EVENT_LISTENER
 #define UNIFFI_FFIDEF_V_TABLE_CALLBACK_INTERFACE_EVENT_LISTENER
 typedef struct UniffiVTableCallbackInterfaceEventListener {
@@ -257,6 +264,15 @@ typedef struct UniffiVTableCallbackInterfaceEventListener {
     UniffiCallbackInterfaceClone _Nonnull uniffiClone;
     UniffiCallbackInterfaceEventListenerMethod0 _Nonnull onEvent;
 } UniffiVTableCallbackInterfaceEventListener;
+
+#endif
+#ifndef UNIFFI_FFIDEF_V_TABLE_CALLBACK_INTERFACE_TRANSFER_LISTENER
+#define UNIFFI_FFIDEF_V_TABLE_CALLBACK_INTERFACE_TRANSFER_LISTENER
+typedef struct UniffiVTableCallbackInterfaceTransferListener {
+    UniffiCallbackInterfaceFree _Nonnull uniffiFree;
+    UniffiCallbackInterfaceClone _Nonnull uniffiClone;
+    UniffiCallbackInterfaceTransferListenerMethod0 _Nonnull onProgress;
+} UniffiVTableCallbackInterfaceTransferListener;
 
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_CLONE_EVENTLISTENER
@@ -479,6 +495,11 @@ uint64_t uniffi_ferry_ffi_fn_method_ferrycore_caller_identity(uint64_t ptr, Rust
 uint64_t uniffi_ferry_ffi_fn_method_ferrycore_describe_regions(uint64_t ptr, RustBuffer profile
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_SFTP_OPEN
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_SFTP_OPEN
+uint64_t uniffi_ferry_ffi_fn_method_ferrycore_sftp_open(uint64_t ptr, RustBuffer id
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_MUX_ARGV
 #define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_MUX_ARGV
 RustBuffer uniffi_ferry_ffi_fn_method_ferrycore_mux_argv(uint64_t ptr, RustBuffer id, RustBuffer tab, RustBuffer op, RustCallStatus *_Nonnull out_status
@@ -532,6 +553,61 @@ uint64_t uniffi_ferry_ffi_fn_method_ferrycore_stop_tunnel(uint64_t ptr, RustBuff
 #ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_TUNNELS
 #define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_TUNNELS
 RustBuffer uniffi_ferry_ffi_fn_method_ferrycore_tunnels(uint64_t ptr, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_CLONE_SFTPSESSION
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_CLONE_SFTPSESSION
+uint64_t uniffi_ferry_ffi_fn_clone_sftpsession(uint64_t handle, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_FREE_SFTPSESSION
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_FREE_SFTPSESSION
+void uniffi_ferry_ffi_fn_free_sftpsession(uint64_t handle, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_SFTPSESSION_CLOSE
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_SFTPSESSION_CLOSE
+void uniffi_ferry_ffi_fn_method_sftpsession_close(uint64_t ptr, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_SFTPSESSION_DOWNLOAD
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_SFTPSESSION_DOWNLOAD
+uint64_t uniffi_ferry_ffi_fn_method_sftpsession_download(uint64_t ptr, RustBuffer from, RustBuffer to, uint64_t listener
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_SFTPSESSION_LIST
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_SFTPSESSION_LIST
+uint64_t uniffi_ferry_ffi_fn_method_sftpsession_list(uint64_t ptr, RustBuffer path
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_SFTPSESSION_RESOLVE
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_SFTPSESSION_RESOLVE
+uint64_t uniffi_ferry_ffi_fn_method_sftpsession_resolve(uint64_t ptr, RustBuffer path
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_SFTPSESSION_UPLOAD
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_SFTPSESSION_UPLOAD
+uint64_t uniffi_ferry_ffi_fn_method_sftpsession_upload(uint64_t ptr, RustBuffer from, RustBuffer dir, int8_t replace, uint64_t listener
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_CLONE_TRANSFERLISTENER
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_CLONE_TRANSFERLISTENER
+uint64_t uniffi_ferry_ffi_fn_clone_transferlistener(uint64_t handle, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_FREE_TRANSFERLISTENER
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_FREE_TRANSFERLISTENER
+void uniffi_ferry_ffi_fn_free_transferlistener(uint64_t handle, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_INIT_CALLBACK_VTABLE_TRANSFERLISTENER
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_INIT_CALLBACK_VTABLE_TRANSFERLISTENER
+void uniffi_ferry_ffi_fn_init_callback_vtable_transferlistener(const UniffiVTableCallbackInterfaceTransferListener* _Nonnull vtable
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_TRANSFERLISTENER_ON_PROGRESS
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_TRANSFERLISTENER_ON_PROGRESS
+int8_t uniffi_ferry_ffi_fn_method_transferlistener_on_progress(uint64_t ptr, uint64_t done, uint64_t total, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_FUNC_FREE_LOCAL_PORT
@@ -1044,6 +1120,12 @@ uint16_t uniffi_ferry_ffi_checksum_method_ferrycore_describe_regions(void
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_SFTP_OPEN
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_SFTP_OPEN
+uint16_t uniffi_ferry_ffi_checksum_method_ferrycore_sftp_open(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_MUX_ARGV
 #define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_MUX_ARGV
 uint16_t uniffi_ferry_ffi_checksum_method_ferrycore_mux_argv(void
@@ -1107,6 +1189,42 @@ uint16_t uniffi_ferry_ffi_checksum_method_ferrycore_stop_tunnel(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_TUNNELS
 #define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_FERRYCORE_TUNNELS
 uint16_t uniffi_ferry_ffi_checksum_method_ferrycore_tunnels(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_SFTPSESSION_CLOSE
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_SFTPSESSION_CLOSE
+uint16_t uniffi_ferry_ffi_checksum_method_sftpsession_close(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_SFTPSESSION_DOWNLOAD
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_SFTPSESSION_DOWNLOAD
+uint16_t uniffi_ferry_ffi_checksum_method_sftpsession_download(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_SFTPSESSION_LIST
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_SFTPSESSION_LIST
+uint16_t uniffi_ferry_ffi_checksum_method_sftpsession_list(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_SFTPSESSION_RESOLVE
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_SFTPSESSION_RESOLVE
+uint16_t uniffi_ferry_ffi_checksum_method_sftpsession_resolve(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_SFTPSESSION_UPLOAD
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_SFTPSESSION_UPLOAD
+uint16_t uniffi_ferry_ffi_checksum_method_sftpsession_upload(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_TRANSFERLISTENER_ON_PROGRESS
+#define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_CHECKSUM_METHOD_TRANSFERLISTENER_ON_PROGRESS
+uint16_t uniffi_ferry_ffi_checksum_method_transferlistener_on_progress(void
     
 );
 #endif

@@ -774,6 +774,10 @@ static class _UniFFILib {
     public delegate void UniffiCallbackInterfaceEventListenerMethod0(
         ulong @uniffiHandle,RustBuffer @event,IntPtr @uniffiOutReturn,ref UniffiRustCallStatus _uniffi_out_err
     );
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate void UniffiCallbackInterfaceTransferListenerMethod0(
+        ulong @uniffiHandle,ulong @done,ulong @total,IntPtr /*sbyte*/ @uniffiOutReturn,ref UniffiRustCallStatus _uniffi_out_err
+    );
     [StructLayout(LayoutKind.Sequential)]
     public struct UniffiVTableCallbackInterfaceEventListener
     {
@@ -781,6 +785,32 @@ static class _UniFFILib {
         public IntPtr @uniffiClone;
         public IntPtr @onEvent;
     }
+    [StructLayout(LayoutKind.Sequential)]
+    public struct UniffiVTableCallbackInterfaceTransferListener
+    {
+        public IntPtr @uniffiFree;
+        public IntPtr @uniffiClone;
+        public IntPtr @onProgress;
+    }
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     
     
     
@@ -949,6 +979,7 @@ static class _UniFFILib {
         _UniFFILib.uniffiCheckApiChecksums();
         
         UniffiCallbackInterfaceEventListener.Register();
+        UniffiCallbackInterfaceTransferListener.Register();
         }
 
     #if NET8_0_OR_GREATER
@@ -1443,6 +1474,17 @@ static class _UniFFILib {
     [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+     ulong uniffi_ferry_ffi_fn_method_ferrycore_sftp_open(ulong @ptr,RustBuffer @id
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
      RustBuffer uniffi_ferry_ffi_fn_method_ferrycore_mux_argv(ulong @ptr,RustBuffer @id,RustBuffer @tab,RustBuffer @op,ref UniffiRustCallStatus _uniffi_out_err
     );
 
@@ -1554,6 +1596,127 @@ static class _UniFFILib {
     public static extern
 #endif
      RustBuffer uniffi_ferry_ffi_fn_method_ferrycore_tunnels(ulong @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ulong uniffi_ferry_ffi_fn_clone_sftpsession(ulong @handle,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     void uniffi_ferry_ffi_fn_free_sftpsession(ulong @handle,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     void uniffi_ferry_ffi_fn_method_sftpsession_close(ulong @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ulong uniffi_ferry_ffi_fn_method_sftpsession_download(ulong @ptr,RustBuffer @from,RustBuffer @to,ulong @listener
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ulong uniffi_ferry_ffi_fn_method_sftpsession_list(ulong @ptr,RustBuffer @path
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ulong uniffi_ferry_ffi_fn_method_sftpsession_resolve(ulong @ptr,RustBuffer @path
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ulong uniffi_ferry_ffi_fn_method_sftpsession_upload(ulong @ptr,RustBuffer @from,RustBuffer @dir,sbyte @replace,ulong @listener
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ulong uniffi_ferry_ffi_fn_clone_transferlistener(ulong @handle,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     void uniffi_ferry_ffi_fn_free_transferlistener(ulong @handle,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     void uniffi_ferry_ffi_fn_init_callback_vtable_transferlistener(IntPtr /*_UniFFILib.UniffiVTableCallbackInterfaceTransferListener*/ @vtable
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     sbyte uniffi_ferry_ffi_fn_method_transferlistener_on_progress(ulong @ptr,ulong @done,ulong @total,ref UniffiRustCallStatus _uniffi_out_err
     );
 
     #if NET8_0_OR_GREATER
@@ -2598,6 +2761,17 @@ static class _UniFFILib {
     [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+     ushort uniffi_ferry_ffi_checksum_method_ferrycore_sftp_open(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
      ushort uniffi_ferry_ffi_checksum_method_ferrycore_mux_argv(
     );
 
@@ -2709,6 +2883,72 @@ static class _UniFFILib {
     public static extern
 #endif
      ushort uniffi_ferry_ffi_checksum_method_ferrycore_tunnels(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_ferry_ffi_checksum_method_sftpsession_close(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_ferry_ffi_checksum_method_sftpsession_download(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_ferry_ffi_checksum_method_sftpsession_list(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_ferry_ffi_checksum_method_sftpsession_resolve(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_ferry_ffi_checksum_method_sftpsession_upload(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("ferry_ffi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_ferry_ffi_checksum_method_transferlistener_on_progress(
     );
 
     #if NET8_0_OR_GREATER
@@ -2983,6 +3223,12 @@ static class _UniFFILib {
             }
         }
         {
+            var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_ferrycore_sftp_open();
+            if (checksum != 18327) {
+                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_sftp_open` checksum `18327`, library returned `{checksum}`");
+            }
+        }
+        {
             var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_ferrycore_mux_argv();
             if (checksum != 6836) {
                 throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_mux_argv` checksum `6836`, library returned `{checksum}`");
@@ -3046,6 +3292,42 @@ static class _UniFFILib {
             var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_ferrycore_tunnels();
             if (checksum != 12026) {
                 throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_tunnels` checksum `12026`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_sftpsession_close();
+            if (checksum != 56280) {
+                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_sftpsession_close` checksum `56280`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_sftpsession_download();
+            if (checksum != 400) {
+                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_sftpsession_download` checksum `400`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_sftpsession_list();
+            if (checksum != 20482) {
+                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_sftpsession_list` checksum `20482`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_sftpsession_resolve();
+            if (checksum != 36781) {
+                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_sftpsession_resolve` checksum `36781`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_sftpsession_upload();
+            if (checksum != 56748) {
+                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_sftpsession_upload` checksum `56748`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_transferlistener_on_progress();
+            if (checksum != 45366) {
+                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_transferlistener_on_progress` checksum `45366`, library returned `{checksum}`");
             }
         }
         {
@@ -3667,6 +3949,12 @@ internal interface IFerryCore {
     /// </summary>
     /// <exception cref="FfiException"></exception>
     Task<string[]> DescribeRegions(string @profile);
+    /// <summary>
+    /// Opens an SFTP session: over SSM with the host's SSH settings for EC2, plain ssh otherwise.
+    /// ssh cannot prompt here, so password auth and unknown host keys fail (`Password`, `HostKey`).
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    Task<SftpSession> SftpOpen(string @id);
     /// <summary>
     /// ssh argv for `op` over the master of the in-app SSH-over-SSM tab `tab` (the id given to
     /// `connect_argv`). It opens no new SSM session and never prompts; without a master it just
@@ -4349,6 +4637,32 @@ internal class FerryCore : IFerryCore, IDisposable {
     }
     
     /// <summary>
+    /// Opens an SFTP session: over SSM with the host's SSH settings for EC2, plain ssh otherwise.
+    /// ssh cannot prompt here, so password auth and unknown host keys fail (`Password`, `HostKey`).
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    public async Task<SftpSession> SftpOpen(string @id) {
+    return await _UniFFIAsync.UniffiRustCallAsync(
+        // Get rust future
+        CallWithPointer(thisPtr => {
+            return _UniFFILib.uniffi_ferry_ffi_fn_method_ferrycore_sftp_open(thisPtr, FfiConverterString.INSTANCE.Lower(@id));
+        }),
+        // Poll
+        (ulong future, IntPtr continuation, ulong data) => _UniFFILib.ffi_ferry_ffi_rust_future_poll_u64(future, continuation, data),
+        // Complete
+        (ulong future, ref UniffiRustCallStatus status) => {
+            return _UniFFILib.ffi_ferry_ffi_rust_future_complete_u64(future, ref status);
+        },
+        // Free
+        (ulong future) => _UniFFILib.ffi_ferry_ffi_rust_future_free_u64(future),
+        // Lift
+        (result) => FfiConverterTypeSftpSession.INSTANCE.Lift(result),
+        // Error
+        FfiConverterTypeFfiError.INSTANCE
+    );
+    }
+    
+    /// <summary>
     /// ssh argv for `op` over the master of the in-app SSH-over-SSM tab `tab` (the id given to
     /// `connect_argv`). It opens no new SSM session and never prompts; without a master it just
     /// exits non-zero.
@@ -4530,6 +4844,493 @@ class FfiConverterTypeFerryCore: FfiConverter<FerryCore, ulong> {
     }
 
     public override void Write(FerryCore value, BigEndianStream stream) {
+        stream.WriteULong(Lower(value));
+    }
+}
+
+
+
+/// <summary>
+/// One ssh connection to one host. Dropping it disconnects.
+/// </summary>
+internal interface ISftpSession {
+    /// <summary>
+    /// Ends ssh; requests in flight fail.
+    /// </summary>
+    void Close();
+    /// <summary>
+    /// Downloads to the absolute local path `to`, replacing it only once complete.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    Task Download(string @from, string @to, TransferListener @listener);
+    /// <summary>
+    /// Directories first, then by name.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    Task<SftpEntry[]> List(string @path);
+    /// <summary>
+    /// Absolute form of `path`; `.` is the home directory.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    Task<string> Resolve(string @path);
+    /// <summary>
+    /// Uploads a local file into the remote `dir`; `Sftp` error `Exists` unless `replace`.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    Task<string> Upload(string @from, string @dir, bool @replace, TransferListener @listener);
+}
+/// <summary>
+/// One ssh connection to one host. Dropping it disconnects.
+/// </summary>
+internal class SftpSession : ISftpSession, IDisposable {
+    protected ulong pointer;
+    private int _wasDestroyed = 0;
+    private long _callCounter = 1;
+
+    public SftpSession(ulong pointer) {
+        this.pointer = pointer;
+    }
+
+    ~SftpSession() {
+        Destroy();
+    }
+
+    protected void FreeRustArcPtr() {
+        _UniffiHelpers.RustCall((ref UniffiRustCallStatus status) => {
+            _UniFFILib.uniffi_ferry_ffi_fn_free_sftpsession(this.pointer, ref status);
+        });
+    }
+
+    protected ulong CloneRustArcPtr() {
+        return _UniffiHelpers.RustCall((ref UniffiRustCallStatus status) => {
+            return _UniFFILib.uniffi_ferry_ffi_fn_clone_sftpsession(this.pointer, ref status);
+        });
+    }
+
+    public void Destroy()
+    {
+        // Only allow a single call to this method.
+        if (Interlocked.CompareExchange(ref _wasDestroyed, 1, 0) == 0)
+        {
+            // This decrement always matches the initial count of 1 given at creation time.
+            if (Interlocked.Decrement(ref _callCounter) == 0)
+            {
+                FreeRustArcPtr();
+            }
+        }
+    }
+
+    public void Dispose()
+    {
+        Destroy();
+        GC.SuppressFinalize(this); // Suppress finalization to avoid unnecessary GC overhead.
+    }
+
+    private void IncrementCallCounter() 
+    {
+        // Check and increment the call counter, to keep the object alive.
+        // This needs a compare-and-set retry loop in case of concurrent updates.
+        long count;
+        do
+        {
+            count = Interlocked.Read(ref _callCounter);
+            if (count == 0L) throw new System.ObjectDisposedException(String.Format("'{0}' object has already been destroyed", this.GetType().Name));
+            if (count == long.MaxValue) throw new System.OverflowException(String.Format("'{0}' call counter would overflow", this.GetType().Name));
+
+        } while (Interlocked.CompareExchange(ref _callCounter, count + 1, count) != count);
+    }
+
+    private void DecrementCallCounter() 
+    {
+        // This decrement always matches the increment we performed above.
+        if (Interlocked.Decrement(ref _callCounter) == 0) {
+            FreeRustArcPtr();
+        }
+    }
+
+    internal void CallWithPointer(Action<ulong> action)
+    {
+        IncrementCallCounter();
+        try {
+            action(CloneRustArcPtr());
+        }
+        finally {
+            DecrementCallCounter();
+        }
+    }
+
+    internal T CallWithPointer<T>(Func<ulong, T> func)
+    {   
+        IncrementCallCounter();
+        try {
+            return func(CloneRustArcPtr());
+        }
+        finally {
+            DecrementCallCounter();
+        }
+    }
+
+    
+    /// <summary>
+    /// Ends ssh; requests in flight fail.
+    /// </summary>
+    public void Close() {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_ferry_ffi_fn_method_sftpsession_close(thisPtr,  ref _status)
+));
+    }
+    
+    
+    
+    /// <summary>
+    /// Downloads to the absolute local path `to`, replacing it only once complete.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    public async Task Download(string @from, string @to, TransferListener @listener) {await _UniFFIAsync.UniffiRustCallAsync(
+        // Get rust future
+        CallWithPointer(thisPtr => {
+            return _UniFFILib.uniffi_ferry_ffi_fn_method_sftpsession_download(thisPtr, FfiConverterString.INSTANCE.Lower(@from), FfiConverterString.INSTANCE.Lower(@to), FfiConverterTypeTransferListener.INSTANCE.Lower(@listener));
+        }),
+        // Poll
+        (ulong future, IntPtr continuation, ulong data) => _UniFFILib.ffi_ferry_ffi_rust_future_poll_void(future, continuation, data),
+        // Complete
+        (ulong future, ref UniffiRustCallStatus status) => {_UniFFILib.ffi_ferry_ffi_rust_future_complete_void(future, ref status);
+        },
+        // Free
+        (ulong future) => _UniFFILib.ffi_ferry_ffi_rust_future_free_void(future),
+        // Error
+        FfiConverterTypeFfiError.INSTANCE
+    );
+    }
+    
+    /// <summary>
+    /// Directories first, then by name.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    public async Task<SftpEntry[]> List(string @path) {
+    return await _UniFFIAsync.UniffiRustCallAsync(
+        // Get rust future
+        CallWithPointer(thisPtr => {
+            return _UniFFILib.uniffi_ferry_ffi_fn_method_sftpsession_list(thisPtr, FfiConverterString.INSTANCE.Lower(@path));
+        }),
+        // Poll
+        (ulong future, IntPtr continuation, ulong data) => _UniFFILib.ffi_ferry_ffi_rust_future_poll_rust_buffer(future, continuation, data),
+        // Complete
+        (ulong future, ref UniffiRustCallStatus status) => {
+            return _UniFFILib.ffi_ferry_ffi_rust_future_complete_rust_buffer(future, ref status);
+        },
+        // Free
+        (ulong future) => _UniFFILib.ffi_ferry_ffi_rust_future_free_rust_buffer(future),
+        // Lift
+        (result) => FfiConverterSequenceTypeSftpEntry.INSTANCE.Lift(result),
+        // Error
+        FfiConverterTypeFfiError.INSTANCE
+    );
+    }
+    
+    /// <summary>
+    /// Absolute form of `path`; `.` is the home directory.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    public async Task<string> Resolve(string @path) {
+    return await _UniFFIAsync.UniffiRustCallAsync(
+        // Get rust future
+        CallWithPointer(thisPtr => {
+            return _UniFFILib.uniffi_ferry_ffi_fn_method_sftpsession_resolve(thisPtr, FfiConverterString.INSTANCE.Lower(@path));
+        }),
+        // Poll
+        (ulong future, IntPtr continuation, ulong data) => _UniFFILib.ffi_ferry_ffi_rust_future_poll_rust_buffer(future, continuation, data),
+        // Complete
+        (ulong future, ref UniffiRustCallStatus status) => {
+            return _UniFFILib.ffi_ferry_ffi_rust_future_complete_rust_buffer(future, ref status);
+        },
+        // Free
+        (ulong future) => _UniFFILib.ffi_ferry_ffi_rust_future_free_rust_buffer(future),
+        // Lift
+        (result) => FfiConverterString.INSTANCE.Lift(result),
+        // Error
+        FfiConverterTypeFfiError.INSTANCE
+    );
+    }
+    
+    /// <summary>
+    /// Uploads a local file into the remote `dir`; `Sftp` error `Exists` unless `replace`.
+    /// </summary>
+    /// <exception cref="FfiException"></exception>
+    public async Task<string> Upload(string @from, string @dir, bool @replace, TransferListener @listener) {
+    return await _UniFFIAsync.UniffiRustCallAsync(
+        // Get rust future
+        CallWithPointer(thisPtr => {
+            return _UniFFILib.uniffi_ferry_ffi_fn_method_sftpsession_upload(thisPtr, FfiConverterString.INSTANCE.Lower(@from), FfiConverterString.INSTANCE.Lower(@dir), FfiConverterBoolean.INSTANCE.Lower(@replace), FfiConverterTypeTransferListener.INSTANCE.Lower(@listener));
+        }),
+        // Poll
+        (ulong future, IntPtr continuation, ulong data) => _UniFFILib.ffi_ferry_ffi_rust_future_poll_rust_buffer(future, continuation, data),
+        // Complete
+        (ulong future, ref UniffiRustCallStatus status) => {
+            return _UniFFILib.ffi_ferry_ffi_rust_future_complete_rust_buffer(future, ref status);
+        },
+        // Free
+        (ulong future) => _UniFFILib.ffi_ferry_ffi_rust_future_free_rust_buffer(future),
+        // Lift
+        (result) => FfiConverterString.INSTANCE.Lift(result),
+        // Error
+        FfiConverterTypeFfiError.INSTANCE
+    );
+    }
+    
+
+    
+}
+class FfiConverterTypeSftpSession: FfiConverter<SftpSession, ulong> {
+    public static FfiConverterTypeSftpSession INSTANCE = new FfiConverterTypeSftpSession();
+
+
+    public override ulong Lower(SftpSession value) {
+        return value.CallWithPointer(thisPtr => thisPtr);
+    }
+
+    public override SftpSession Lift(ulong value) {
+        return new SftpSession(value);
+    }
+
+    public override SftpSession Read(BigEndianStream stream) {
+        return Lift(stream.ReadULong());
+    }
+
+    public override int AllocationSize(SftpSession value) {
+        return 8;
+    }
+
+    public override void Write(SftpSession value, BigEndianStream stream) {
+        stream.WriteULong(Lower(value));
+    }
+}
+
+
+
+/// <summary>
+/// Called on Rust threads at most every 100 ms, and once at the end.
+/// </summary>
+internal interface TransferListener {
+    /// <summary>
+    /// Return false to cancel the transfer.
+    /// </summary>
+    bool OnProgress(ulong @done, ulong @total);
+}
+/// <summary>
+/// Called on Rust threads at most every 100 ms, and once at the end.
+/// </summary>
+internal class TransferListenerImpl : TransferListener, IDisposable {
+    protected ulong pointer;
+    private int _wasDestroyed = 0;
+    private long _callCounter = 1;
+
+    public TransferListenerImpl(ulong pointer) {
+        this.pointer = pointer;
+    }
+
+    ~TransferListenerImpl() {
+        Destroy();
+    }
+
+    protected void FreeRustArcPtr() {
+        _UniffiHelpers.RustCall((ref UniffiRustCallStatus status) => {
+            _UniFFILib.uniffi_ferry_ffi_fn_free_transferlistener(this.pointer, ref status);
+        });
+    }
+
+    protected ulong CloneRustArcPtr() {
+        return _UniffiHelpers.RustCall((ref UniffiRustCallStatus status) => {
+            return _UniFFILib.uniffi_ferry_ffi_fn_clone_transferlistener(this.pointer, ref status);
+        });
+    }
+
+    public void Destroy()
+    {
+        // Only allow a single call to this method.
+        if (Interlocked.CompareExchange(ref _wasDestroyed, 1, 0) == 0)
+        {
+            // This decrement always matches the initial count of 1 given at creation time.
+            if (Interlocked.Decrement(ref _callCounter) == 0)
+            {
+                FreeRustArcPtr();
+            }
+        }
+    }
+
+    public void Dispose()
+    {
+        Destroy();
+        GC.SuppressFinalize(this); // Suppress finalization to avoid unnecessary GC overhead.
+    }
+
+    private void IncrementCallCounter() 
+    {
+        // Check and increment the call counter, to keep the object alive.
+        // This needs a compare-and-set retry loop in case of concurrent updates.
+        long count;
+        do
+        {
+            count = Interlocked.Read(ref _callCounter);
+            if (count == 0L) throw new System.ObjectDisposedException(String.Format("'{0}' object has already been destroyed", this.GetType().Name));
+            if (count == long.MaxValue) throw new System.OverflowException(String.Format("'{0}' call counter would overflow", this.GetType().Name));
+
+        } while (Interlocked.CompareExchange(ref _callCounter, count + 1, count) != count);
+    }
+
+    private void DecrementCallCounter() 
+    {
+        // This decrement always matches the increment we performed above.
+        if (Interlocked.Decrement(ref _callCounter) == 0) {
+            FreeRustArcPtr();
+        }
+    }
+
+    internal void CallWithPointer(Action<ulong> action)
+    {
+        IncrementCallCounter();
+        try {
+            action(CloneRustArcPtr());
+        }
+        finally {
+            DecrementCallCounter();
+        }
+    }
+
+    internal T CallWithPointer<T>(Func<ulong, T> func)
+    {   
+        IncrementCallCounter();
+        try {
+            return func(CloneRustArcPtr());
+        }
+        finally {
+            DecrementCallCounter();
+        }
+    }
+
+    
+    /// <summary>
+    /// Return false to cancel the transfer.
+    /// </summary>
+    public bool OnProgress(ulong @done, ulong @total) {
+        return CallWithPointer(thisPtr => FfiConverterBoolean.INSTANCE.Lift(
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_ferry_ffi_fn_method_transferlistener_on_progress(thisPtr, FfiConverterUInt64.INSTANCE.Lower(@done), FfiConverterUInt64.INSTANCE.Lower(@total), ref _status)
+)));
+    }
+    
+    
+
+    
+}
+class UniffiCallbackInterfaceTransferListener {
+    static void OnProgress(ulong @uniffiHandle,ulong @done,ulong @total,IntPtr /*sbyte*/ @uniffiOutReturn,ref UniffiRustCallStatus _uniffi_out_err) {
+        var handle = @uniffiHandle;
+        try {
+            if (!FfiConverterTypeTransferListener.INSTANCE.handleMap.TryGet(handle, out var uniffiObject)) {
+                throw new InternalException($"No callback in handlemap '{handle}'");
+            }
+            var result =
+            uniffiObject.OnProgress(
+                FfiConverterUInt64.INSTANCE.Lift(@done), 
+                FfiConverterUInt64.INSTANCE.Lift(@total));
+            unsafe {
+                *(sbyte*)uniffiOutReturn = FfiConverterBoolean.INSTANCE.Lower(result);
+            }
+
+            _uniffi_out_err.code = UniffiCallbackResponseStatus.SUCCESS;
+        }
+        catch (System.Exception e){
+            _uniffi_out_err.code = UniffiCallbackResponseStatus.UNEXPECTED_ERROR;
+            try {
+                _uniffi_out_err.error_buf = FfiConverterString.INSTANCE.Lower(e.Message);
+            }
+            catch {
+            }
+        }
+    }
+
+    static void UniffiFree(ulong @handle) {
+        FfiConverterTypeTransferListener.INSTANCE.handleMap.Remove(@handle);
+    }
+
+    static ulong UniffiClone(ulong @handle) {
+        try {
+            if (!FfiConverterTypeTransferListener.INSTANCE.handleMap.TryGet(@handle, out var obj)) {
+                throw new InternalException($"No callback in handlemap '{@handle}'");
+            }
+            return FfiConverterTypeTransferListener.INSTANCE.handleMap.Insert(obj);
+        } catch (System.Exception) {
+            return 0; // 0 is never a valid handle; ConcurrentHandleMap starts at 1
+        }
+    }
+    static _UniFFILib.UniffiCallbackInterfaceTransferListenerMethod0 _m0 = new _UniFFILib.UniffiCallbackInterfaceTransferListenerMethod0(OnProgress);
+    static _UniFFILib.UniffiCallbackInterfaceFree _callback_interface_free = new _UniFFILib.UniffiCallbackInterfaceFree(UniffiFree);
+    static _UniFFILib.UniffiCallbackInterfaceClone _callback_interface_clone = new _UniFFILib.UniffiCallbackInterfaceClone(UniffiClone);
+
+    private static GCHandle? _vtablePin;
+
+    public static void Register() {
+        if (_vtablePin.HasValue) return;
+        _UniFFILib.UniffiVTableCallbackInterfaceTransferListener _vtable = new _UniFFILib.UniffiVTableCallbackInterfaceTransferListener {
+            @onProgress = Marshal.GetFunctionPointerForDelegate(_m0),
+            @uniffiFree = Marshal.GetFunctionPointerForDelegate(_callback_interface_free),
+            @uniffiClone = Marshal.GetFunctionPointerForDelegate(_callback_interface_clone),
+        };
+
+        // Pin the vtable so the GC never moves it. The GCHandle is intentionally never freed —
+        // this pin must remain valid for the process lifetime.
+        _vtablePin = GCHandle.Alloc(_vtable, GCHandleType.Pinned);
+        _UniFFILib.uniffi_ferry_ffi_fn_init_callback_vtable_transferlistener(_vtablePin.Value.AddrOfPinnedObject());
+    }
+}
+
+
+
+
+class FfiConverterTypeTransferListener: FfiConverter<TransferListener, ulong> {
+    public ConcurrentHandleMap<TransferListener> handleMap = new ConcurrentHandleMap<TransferListener>();
+    
+    public static FfiConverterTypeTransferListener INSTANCE = new FfiConverterTypeTransferListener();
+
+    static FfiConverterTypeTransferListener() {
+        UniffiCallbackInterfaceTransferListener.Register();
+    }
+
+    public override ulong Lower(TransferListener value) {
+        if (value is TransferListenerImpl rustObj) {
+            // Rust-implemented object. Clone the handle and return it.
+            return rustObj.CallWithPointer(thisPtr => thisPtr);
+        } else {
+            // C# object, generate a new handle map entry and return it.
+            return handleMap.Insert(value);
+        }
+    }
+
+    public override TransferListener Lift(ulong value) {
+        if ((value & 1UL) == 0UL) {
+            // Rust-generated handle, construct a new wrapper.
+            return new TransferListenerImpl(value);
+        } else {
+            // C#-generated handle, retrieve and remove from the handle map.
+            if (handleMap.Remove(value, out var obj)) {
+                return obj;
+            } else {
+                throw new InternalException($"No callback in handlemap '{value}'");
+            }
+        }
+    }
+
+    public override TransferListener Read(BigEndianStream stream) {
+        return Lift(stream.ReadULong());
+    }
+
+    public override int AllocationSize(TransferListener value) {
+        return 8;
+    }
+
+    public override void Write(TransferListener value, BigEndianStream stream) {
         stream.WriteULong(Lower(value));
     }
 }
@@ -5108,6 +5909,58 @@ class FfiConverterTypeScanSummary: FfiConverterRustBuffer<ScanSummary> {
 
 
 
+/// <param name="Kind">
+/// What a link points to; `Other` for sockets, devices and broken links.
+/// </param>
+internal record SftpEntry (
+    string Name, 
+    string Path, 
+    /// <summary>
+    /// What a link points to; `Other` for sockets, devices and broken links.
+    /// </summary>
+    EntryKind Kind, 
+    bool Link, 
+    ulong Size, 
+    long? ModifiedUnix
+) {
+}
+
+class FfiConverterTypeSftpEntry: FfiConverterRustBuffer<SftpEntry> {
+    public static FfiConverterTypeSftpEntry INSTANCE = new FfiConverterTypeSftpEntry();
+
+    public override SftpEntry Read(BigEndianStream stream) {
+        return new SftpEntry(
+            Name: FfiConverterString.INSTANCE.Read(stream),
+            Path: FfiConverterString.INSTANCE.Read(stream),
+            Kind: FfiConverterTypeEntryKind.INSTANCE.Read(stream),
+            Link: FfiConverterBoolean.INSTANCE.Read(stream),
+            Size: FfiConverterUInt64.INSTANCE.Read(stream),
+            ModifiedUnix: FfiConverterOptionalInt64.INSTANCE.Read(stream)
+        );
+    }
+
+    public override int AllocationSize(SftpEntry value) {
+        return 0
+            + FfiConverterString.INSTANCE.AllocationSize(value.Name)
+            + FfiConverterString.INSTANCE.AllocationSize(value.Path)
+            + FfiConverterTypeEntryKind.INSTANCE.AllocationSize(value.Kind)
+            + FfiConverterBoolean.INSTANCE.AllocationSize(value.Link)
+            + FfiConverterUInt64.INSTANCE.AllocationSize(value.Size)
+            + FfiConverterOptionalInt64.INSTANCE.AllocationSize(value.ModifiedUnix);
+    }
+
+    public override void Write(SftpEntry value, BigEndianStream stream) {
+            FfiConverterString.INSTANCE.Write(value.Name, stream);
+            FfiConverterString.INSTANCE.Write(value.Path, stream);
+            FfiConverterTypeEntryKind.INSTANCE.Write(value.Kind, stream);
+            FfiConverterBoolean.INSTANCE.Write(value.Link, stream);
+            FfiConverterUInt64.INSTANCE.Write(value.Size, stream);
+            FfiConverterOptionalInt64.INSTANCE.Write(value.ModifiedUnix, stream);
+    }
+}
+
+
+
 internal record SourceStatus (
     string Source, 
     uint HostCount, 
@@ -5550,6 +6403,45 @@ class FfiConverterTypeCoreEvent : FfiConverterRustBuffer<CoreEvent>{
 
 
 
+internal enum EntryKind: int {
+    Dir,
+    File,
+    Other
+}
+
+class FfiConverterTypeEntryKind: FfiConverterRustBuffer<EntryKind> {
+    public static FfiConverterTypeEntryKind INSTANCE = new FfiConverterTypeEntryKind();
+
+    public override EntryKind Read(BigEndianStream stream) {
+        var value = stream.ReadInt();
+        switch (value) {
+            case 1: return EntryKind.Dir;
+            case 2: return EntryKind.File;
+            case 3: return EntryKind.Other;
+            default: throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypeEntryKind.Read()", value));
+        }
+    }
+
+    public override int AllocationSize(EntryKind value) {
+        return 4;
+    }
+
+    public override void Write(EntryKind value, BigEndianStream stream) {
+        switch (value) {
+            case EntryKind.Dir: stream.WriteInt(1); break;
+            case EntryKind.File: stream.WriteInt(2); break;
+            case EntryKind.Other: stream.WriteInt(3); break;
+            default: throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypeEntryKind.Write()", value));
+        }
+    }
+}
+
+
+
+
+
+
+
 /// <summary>
 /// Error kinds for shells; each shell owns the user-facing copy.
 /// </summary>
@@ -5725,6 +6617,28 @@ internal class FfiException: UniffiException {
         }
     }
     
+    /// <summary>
+    /// `kind`: see `ferry_core::sftp::SftpError`, plus `Password` (ssh would have to prompt).
+    /// </summary>
+    
+    public class Sftp : FfiException {
+        // Members
+        public string @kind;
+        public string @detail;
+
+        // Constructor
+        public Sftp(
+                string @kind, 
+                string @detail) : base(
+                "@kind" + "=" + @kind+ ", " +
+                "@detail" + "=" + @detail) {
+
+            this.@kind = @kind;
+
+            this.@detail = @detail;
+        }
+    }
+    
 
     
 }
@@ -5769,6 +6683,10 @@ class FfiConverterTypeFfiError : FfiConverterRustBuffer<FfiException>, CallStatu
                     FfiConverterUInt16.INSTANCE.Read(stream),
                     FfiConverterString.INSTANCE.Read(stream),
                     FfiConverterUInt32.INSTANCE.Read(stream));
+            case 11:
+                return new FfiException.Sftp(
+                    FfiConverterString.INSTANCE.Read(stream),
+                    FfiConverterString.INSTANCE.Read(stream));
             default:
                 throw new InternalException(String.Format("invalid error value '{0}' in FfiConverterTypeFfiError.Read()", value));
         }
@@ -5820,6 +6738,11 @@ class FfiConverterTypeFfiError : FfiConverterRustBuffer<FfiException>, CallStatu
                     + FfiConverterUInt16.INSTANCE.AllocationSize(variant_value.@port)
                     + FfiConverterString.INSTANCE.AllocationSize(variant_value.@by)
                     + FfiConverterUInt32.INSTANCE.AllocationSize(variant_value.@pid);
+
+            case FfiException.Sftp variant_value:
+                return 4
+                    + FfiConverterString.INSTANCE.AllocationSize(variant_value.@kind)
+                    + FfiConverterString.INSTANCE.AllocationSize(variant_value.@detail);
             default:
                 throw new InternalException(String.Format("invalid error value '{0}' in FfiConverterTypeFfiError.AllocationSize()", value));
         }
@@ -5870,6 +6793,11 @@ class FfiConverterTypeFfiError : FfiConverterRustBuffer<FfiException>, CallStatu
                 FfiConverterUInt16.INSTANCE.Write(variant_value.@port, stream);
                 FfiConverterString.INSTANCE.Write(variant_value.@by, stream);
                 FfiConverterUInt32.INSTANCE.Write(variant_value.@pid, stream);
+                break;
+            case FfiException.Sftp variant_value:
+                stream.WriteInt(11);
+                FfiConverterString.INSTANCE.Write(variant_value.@kind, stream);
+                FfiConverterString.INSTANCE.Write(variant_value.@detail, stream);
                 break;
             default:
                 throw new InternalException(String.Format("invalid error value '{0}' in FfiConverterTypeFfiError.Write()", value));
@@ -6611,6 +7539,37 @@ class FfiConverterOptionalUInt16: FfiConverterRustBuffer<ushort?> {
 
 
 
+class FfiConverterOptionalInt64: FfiConverterRustBuffer<long?> {
+    public static FfiConverterOptionalInt64 INSTANCE = new FfiConverterOptionalInt64();
+
+    public override long? Read(BigEndianStream stream) {
+        if (stream.ReadByte() == 0) {
+            return null;
+        }
+        return FfiConverterInt64.INSTANCE.Read(stream);
+    }
+
+    public override int AllocationSize(long? value) {
+        if (value == null) {
+            return 1;
+        } else {
+            return 1 + FfiConverterInt64.INSTANCE.AllocationSize((long)value);
+        }
+    }
+
+    public override void Write(long? value, BigEndianStream stream) {
+        if (value == null) {
+            stream.WriteByte(0);
+        } else {
+            stream.WriteByte(1);
+            FfiConverterInt64.INSTANCE.Write((long)value, stream);
+        }
+    }
+}
+
+
+
+
 class FfiConverterOptionalString: FfiConverterRustBuffer<string?> {
     public static FfiConverterOptionalString INSTANCE = new FfiConverterOptionalString();
 
@@ -7112,6 +8071,52 @@ class FfiConverterSequenceTypeManualHost: FfiConverterRustBuffer<ManualHost[]> {
 
         stream.WriteInt(value.Length);
         var writerFn = FfiConverterTypeManualHost.INSTANCE.Write;
+        value.ForEach(item => writerFn(item, stream));
+    }
+}
+
+
+
+
+class FfiConverterSequenceTypeSftpEntry: FfiConverterRustBuffer<SftpEntry[]> {
+    public static FfiConverterSequenceTypeSftpEntry INSTANCE = new FfiConverterSequenceTypeSftpEntry();
+
+    public override SftpEntry[]  Read(BigEndianStream stream) {
+        var length = stream.ReadInt();
+        if (length == 0) {
+            return [];
+        }
+
+        var result = new SftpEntry[length];
+        var readFn = FfiConverterTypeSftpEntry.INSTANCE.Read;
+        for (int i = 0; i < length; i++) {
+            result[i] = readFn(stream);
+        }
+        return result;
+    }
+
+    public override int AllocationSize(SftpEntry[]  value) {
+        var sizeForLength = 4;
+
+        // details/1-empty-list-as-default-method-parameter.md
+        if (value == null) {
+            return sizeForLength;
+        }
+
+        var allocationSizeFn = FfiConverterTypeSftpEntry.INSTANCE.AllocationSize;
+        var sizeForItems = value.Sum(item => allocationSizeFn(item));
+        return sizeForLength + sizeForItems;
+    }
+
+    public override void Write(SftpEntry[] value, BigEndianStream stream) {
+        // details/1-empty-list-as-default-method-parameter.md
+        if (value == null) {
+            stream.WriteInt(0);
+            return;
+        }
+
+        stream.WriteInt(value.Length);
+        var writerFn = FfiConverterTypeSftpEntry.INSTANCE.Write;
         value.ForEach(item => writerFn(item, stream));
     }
 }

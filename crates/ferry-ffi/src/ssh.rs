@@ -75,7 +75,11 @@ impl FerryCore {
         Some(dir)
     }
 
-    fn ssh_over_ssm(&self, host: &Host, control: Option<&Path>) -> Result<(Invocation, HostSsh), FfiError> {
+    pub(crate) fn ssh_over_ssm(
+        &self,
+        host: &Host,
+        control: Option<&Path>,
+    ) -> Result<(Invocation, HostSsh), FfiError> {
         if !matches!(host.source, HostSource::Ec2 { .. }) {
             return Err(not_ec2());
         }

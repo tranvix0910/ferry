@@ -23,11 +23,32 @@ extension FfiError {
             String(localized: "Invalid \(field): \(value)")
         case let .Io(message):
             message
+        case let .Sftp(kind, detail):
+            sftpMessage(kind, detail)
         case let .PortInUse(port, by, pid):
             by.isEmpty
                 ? String(localized: "Port \(String(port)) is already in use.")
                 : String(localized: "Port \(String(port)) is in use by \(by) (PID \(String(pid))).")
         }
+    }
+}
+
+/// Copy for `FfiError.Sftp` kinds (core: ferry_core::sftp::SftpError, tunnel::classify).
+private func sftpMessage(_ kind: String, _ detail: String) -> String {
+    switch kind {
+    case "Password":
+        String(localized: "Files needs a key: ssh cannot ask for a password here. Choose a key file in the host's SSH Settings.")
+    case "Auth":
+        String(localized: "The host refused the SSH user or key. Check the host's SSH Settings; a key with a passphrase must be in ssh-agent. (\(detail))")
+    case "HostKey":
+        String(localized: "The host's key is not known yet, or it changed. Connect once with SSH in a terminal to check it, then try again.")
+    case "Denied": String(localized: "Permission denied on the host.")
+    case "NotFound": String(localized: "No such file or folder on the host.")
+    case "NotAFile": String(localized: "Only regular files can be transferred, not folders.")
+    case "Exists": String(localized: "The file already exists on the host.")
+    case "Cancelled": String(localized: "Transfer cancelled.")
+    case "Closed": String(localized: "The connection to the host was lost.")
+    default: detail.isEmpty ? String(localized: "SFTP failed.") : String(localized: "SFTP failed: \(detail)")
     }
 }
 
