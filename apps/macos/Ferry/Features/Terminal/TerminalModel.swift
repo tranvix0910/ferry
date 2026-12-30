@@ -133,10 +133,10 @@ final class TerminalModel {
         guard let bridge else { return }
         let detail = await bridge.hostDetail(hostID)
         let method = method ?? detail?.defaultMethod
-        let argv = try await bridge.connectArgv(hostID, method: method)
         let ssh = method == .sshOverSsm
         let session = TerminalSession(title: title, isShell: false, profile: detail?.summary.profile,
                                       hostID: ssh ? hostID : nil)
+        let argv = try await bridge.connectArgv(hostID, method: method, tab: session.id.uuidString)
         add(session)
         session.start(argv: argv, environment: Self.environment(base: ProcessInfo.processInfo.environment, profile: nil))
         if ssh { Task { await watchPorts(session, hostID: hostID) } }
@@ -148,8 +148,8 @@ final class TerminalModel {
     /// Nothing here opens another SSM session or authenticates again.
     private func watchPorts(_ session: TerminalSession, hostID: String) async {
         guard let bridge, await bridge.setting(SettingKey.detectPorts) != "false",
-              let check = try? await bridge.muxArgv(hostID, .check),
-              let probeArgv = try? await bridge.muxArgv(hostID, .probe) else { return }
+              let check = try? await bridge.muxArgv(hostID, tab: session.id.uuidString, .check),
+              let probeArgv = try? await bridge.muxArgv(hostID, tab: session.id.uuidString, .probe) else { return }
         // Typing a password or passphrase can take a while.
         while session.running, await Self.run(check) != 0 {
             try? await Task.sleep(for: .seconds(2))
@@ -195,7 +195,7 @@ final class TerminalModel {
         }
         session.forwards[remote] = local // claims the port while ssh sets it up
         do {
-            let argv = try await bridge.muxArgv(hostID, .forward(local: local, remote: remote))
+            let argv = try await bridge.muxArgv(hostID, tab: session.id.uuidString, .forward(local: local, remote: remote))
             if await Self.run(argv) != 0 {
                 session.forwards[remote] = nil
                 error = String(localized: "Could not forward port \(remote).")
@@ -209,7 +209,7 @@ final class TerminalModel {
     func stopForward(_ remote: UInt16, in session: TerminalSession) async {
         guard let bridge, let hostID = session.hostID, let local = session.forwards[remote] else { return }
         session.forwards[remote] = nil
-        if let argv = try? await bridge.muxArgv(hostID, .cancel(local: local, remote: remote)) {
+        if let argv = try? await bridge.muxArgv(hostID, tab: session.id.uuidString, .cancel(local: local, remote: remote)) {
             _ = await Self.run(argv)
         }
     }

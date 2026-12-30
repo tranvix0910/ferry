@@ -110,11 +110,12 @@ struct TerminalSessionTests {
         try await bridge.setSshSettings(id, user: env["FERRY_E2E_SSH_USER"] ?? "ec2-user", auth: .key,
                                         identityFile: env["FERRY_E2E_SSH_KEY"])
         #expect(try await bridge.sshSettings(id).saved)
-        let argv = try await bridge.connectArgv(id, method: .sshOverSsm)
-        #expect(argv.contains("ControlMaster=auto"))
         let s = TerminalSession(title: "e2e", isShell: false, profile: nil, hostID: id)
+        let tab = s.id.uuidString
+        let argv = try await bridge.connectArgv(id, method: .sshOverSsm, tab: tab)
+        #expect(argv.contains("ControlMaster=auto"))
         s.start(argv: argv, environment: TerminalModel.environment(base: env, profile: nil))
-        let check = try await bridge.muxArgv(id, .check)
+        let check = try await bridge.muxArgv(id, tab: tab, .check)
         var up = false
         for _ in 0..<40 where !up {
             up = await TerminalModel.run(check) == 0
@@ -125,7 +126,7 @@ struct TerminalSessionTests {
         #expect(await wait(for: "FERRY_E2E_ip-", in: s, seconds: 20), "\(text(s))")
 
         // One probe line over the master.
-        let probe = try await bridge.muxArgv(id, .probe)
+        let probe = try await bridge.muxArgv(id, tab: tab, .probe)
         let p = Process()
         p.executableURL = URL(fileURLWithPath: probe[0])
         p.arguments = Array(probe.dropFirst())
@@ -138,9 +139,9 @@ struct TerminalSessionTests {
 
         // Forward the host's sshd and read its banner locally.
         let local = try #require(freeLocalPort(preferred: 18022))
-        #expect(await TerminalModel.run(try await bridge.muxArgv(id, .forward(local: local, remote: 22))) == 0)
+        #expect(await TerminalModel.run(try await bridge.muxArgv(id, tab: tab, .forward(local: local, remote: 22))) == 0)
         #expect(await TerminalModel.run(["/usr/bin/nc", "-z", "-w", "3", "127.0.0.1", "\(local)"]) == 0)
-        #expect(await TerminalModel.run(try await bridge.muxArgv(id, .cancel(local: local, remote: 22))) == 0)
+        #expect(await TerminalModel.run(try await bridge.muxArgv(id, tab: tab, .cancel(local: local, remote: 22))) == 0)
 
         s.type("exit")
         _ = await wait(for: "closed", in: s, seconds: 15)

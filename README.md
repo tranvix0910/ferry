@@ -184,7 +184,9 @@ flowchart LR
     win --> ffi
     ffi --> core
     cli --> core
-    core --> plat
+    ffi --> plat
+    cli --> plat
+    plat --> core
     core -- "AWS SDK" --> aws[("EC2, SSM, SSO")]
     plat -- "spawns" --> tools["aws ssm start-session<br/>session-manager-plugin<br/>ssh"]
 ```

@@ -936,10 +936,11 @@ public protocol FerryCoreProtocol: AnyObject, Sendable {
     
     /**
      * Argv for an in-app terminal tab: `<ferry> connect <id> --method <m>`, or for SSH over SSM the
-     * ssh command itself as a connection master (see `mux_argv`). Records the connect in history
-     * like `connect` does; the CLI handles the session token itself.
+     * ssh command itself. A `tab` id, unique per tab, makes that ssh a connection master (see
+     * `mux_argv`). Records the connect in history like `connect` does; the CLI handles the
+     * session token itself.
      */
-    func connectArgv(id: String, method: ConnectMethod?) throws  -> [String]
+    func connectArgv(id: String, method: ConnectMethod?, tab: String?) throws  -> [String]
     
     /**
      * Adds an access-key profile: keys to `~/.aws/credentials`, region to `~/.aws/config`.
@@ -972,10 +973,11 @@ public protocol FerryCoreProtocol: AnyObject, Sendable {
     func describeRegions(profile: String) async throws  -> [String]
     
     /**
-     * ssh argv for `op` over the master of the host's in-app SSH-over-SSM tab. It opens no new
-     * SSM session and never prompts; without a master it just exits non-zero.
+     * ssh argv for `op` over the master of the in-app SSH-over-SSM tab `tab` (the id given to
+     * `connect_argv`). It opens no new SSM session and never prompts; without a master it just
+     * exits non-zero.
      */
-    func muxArgv(id: String, op: MuxOp) throws  -> [String]
+    func muxArgv(id: String, tab: String, op: MuxOp) throws  -> [String]
     
     /**
      * Saves the host's SSH user and auth. `identity_file` is used only with `SshAuth::Key`.
@@ -1503,16 +1505,18 @@ open func powerPlan(id: String, action: PowerAction)throws  -> PowerPlan  {
     
     /**
      * Argv for an in-app terminal tab: `<ferry> connect <id> --method <m>`, or for SSH over SSM the
-     * ssh command itself as a connection master (see `mux_argv`). Records the connect in history
-     * like `connect` does; the CLI handles the session token itself.
+     * ssh command itself. A `tab` id, unique per tab, makes that ssh a connection master (see
+     * `mux_argv`). Records the connect in history like `connect` does; the CLI handles the
+     * session token itself.
      */
-open func connectArgv(id: String, method: ConnectMethod?)throws  -> [String]  {
+open func connectArgv(id: String, method: ConnectMethod?, tab: String?)throws  -> [String]  {
     return try  FfiConverterSequenceString.lift(try rustCallWithError(FfiConverterTypeFfiError_lift) {
         uniffiCallStatus in
     uniffi_ferry_ffi_fn_method_ferrycore_connect_argv(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(id),
-        FfiConverterOptionTypeConnectMethod.lower(method),uniffiCallStatus
+        FfiConverterOptionTypeConnectMethod.lower(method),
+        FfiConverterOptionString.lower(tab),uniffiCallStatus
     )
 })
 }
@@ -1607,15 +1611,17 @@ open func describeRegions(profile: String)async throws  -> [String]  {
 }
     
     /**
-     * ssh argv for `op` over the master of the host's in-app SSH-over-SSM tab. It opens no new
-     * SSM session and never prompts; without a master it just exits non-zero.
+     * ssh argv for `op` over the master of the in-app SSH-over-SSM tab `tab` (the id given to
+     * `connect_argv`). It opens no new SSM session and never prompts; without a master it just
+     * exits non-zero.
      */
-open func muxArgv(id: String, op: MuxOp)throws  -> [String]  {
+open func muxArgv(id: String, tab: String, op: MuxOp)throws  -> [String]  {
     return try  FfiConverterSequenceString.lift(try rustCallWithError(FfiConverterTypeFfiError_lift) {
         uniffiCallStatus in
     uniffi_ferry_ffi_fn_method_ferrycore_mux_argv(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(id),
+        FfiConverterString.lower(tab),
         FfiConverterTypeMuxOp_lower(op),uniffiCallStatus
     )
 })
@@ -5095,7 +5101,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_ferry_ffi_checksum_method_ferrycore_power_plan() != 60414) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_ferry_ffi_checksum_method_ferrycore_connect_argv() != 52812) {
+    if (uniffi_ferry_ffi_checksum_method_ferrycore_connect_argv() != 41913) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_ferry_ffi_checksum_method_ferrycore_create_key_profile() != 19528) {
@@ -5116,7 +5122,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_ferry_ffi_checksum_method_ferrycore_describe_regions() != 33569) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_ferry_ffi_checksum_method_ferrycore_mux_argv() != 46264) {
+    if (uniffi_ferry_ffi_checksum_method_ferrycore_mux_argv() != 6836) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_ferry_ffi_checksum_method_ferrycore_set_ssh_settings() != 47968) {

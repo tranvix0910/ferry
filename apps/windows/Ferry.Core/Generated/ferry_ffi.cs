@@ -1366,7 +1366,7 @@ static class _UniFFILib {
     [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
-     RustBuffer uniffi_ferry_ffi_fn_method_ferrycore_connect_argv(ulong @ptr,RustBuffer @id,RustBuffer @method,ref UniffiRustCallStatus _uniffi_out_err
+     RustBuffer uniffi_ferry_ffi_fn_method_ferrycore_connect_argv(ulong @ptr,RustBuffer @id,RustBuffer @method,RustBuffer @tab,ref UniffiRustCallStatus _uniffi_out_err
     );
 
     #if NET8_0_OR_GREATER
@@ -1443,7 +1443,7 @@ static class _UniFFILib {
     [DllImport("ferry_ffi", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
-     RustBuffer uniffi_ferry_ffi_fn_method_ferrycore_mux_argv(ulong @ptr,RustBuffer @id,RustBuffer @op,ref UniffiRustCallStatus _uniffi_out_err
+     RustBuffer uniffi_ferry_ffi_fn_method_ferrycore_mux_argv(ulong @ptr,RustBuffer @id,RustBuffer @tab,RustBuffer @op,ref UniffiRustCallStatus _uniffi_out_err
     );
 
     #if NET8_0_OR_GREATER
@@ -2942,8 +2942,8 @@ static class _UniFFILib {
         }
         {
             var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_ferrycore_connect_argv();
-            if (checksum != 52812) {
-                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_connect_argv` checksum `52812`, library returned `{checksum}`");
+            if (checksum != 41913) {
+                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_connect_argv` checksum `41913`, library returned `{checksum}`");
             }
         }
         {
@@ -2984,8 +2984,8 @@ static class _UniFFILib {
         }
         {
             var checksum = _UniFFILib.uniffi_ferry_ffi_checksum_method_ferrycore_mux_argv();
-            if (checksum != 46264) {
-                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_mux_argv` checksum `46264`, library returned `{checksum}`");
+            if (checksum != 6836) {
+                throw new UniffiContractChecksumException($"uniffi.ferry_ffi: uniffi bindings expected function `uniffi_ferry_ffi_checksum_method_ferrycore_mux_argv` checksum `6836`, library returned `{checksum}`");
             }
         }
         {
@@ -3631,11 +3631,12 @@ internal interface IFerryCore {
     PowerPlan PowerPlan(string @id, PowerAction @action);
     /// <summary>
     /// Argv for an in-app terminal tab: `<ferry> connect <id> --method <m>`, or for SSH over SSM the
-    /// ssh command itself as a connection master (see `mux_argv`). Records the connect in history
-    /// like `connect` does; the CLI handles the session token itself.
+    /// ssh command itself. A `tab` id, unique per tab, makes that ssh a connection master (see
+    /// `mux_argv`). Records the connect in history like `connect` does; the CLI handles the
+    /// session token itself.
     /// </summary>
     /// <exception cref="FfiException"></exception>
-    string[] ConnectArgv(string @id, ConnectMethod? @method);
+    string[] ConnectArgv(string @id, ConnectMethod? @method, string? @tab);
     /// <summary>
     /// Adds an access-key profile: keys to `~/.aws/credentials`, region to `~/.aws/config`.
     /// </summary>
@@ -3667,11 +3668,12 @@ internal interface IFerryCore {
     /// <exception cref="FfiException"></exception>
     Task<string[]> DescribeRegions(string @profile);
     /// <summary>
-    /// ssh argv for `op` over the master of the host's in-app SSH-over-SSM tab. It opens no new
-    /// SSM session and never prompts; without a master it just exits non-zero.
+    /// ssh argv for `op` over the master of the in-app SSH-over-SSM tab `tab` (the id given to
+    /// `connect_argv`). It opens no new SSM session and never prompts; without a master it just
+    /// exits non-zero.
     /// </summary>
     /// <exception cref="FfiException"></exception>
-    string[] MuxArgv(string @id, MuxOp @op);
+    string[] MuxArgv(string @id, string @tab, MuxOp @op);
     /// <summary>
     /// Saves the host's SSH user and auth. `identity_file` is used only with `SshAuth::Key`.
     /// </summary>
@@ -4233,14 +4235,15 @@ internal class FerryCore : IFerryCore, IDisposable {
     
     /// <summary>
     /// Argv for an in-app terminal tab: `<ferry> connect <id> --method <m>`, or for SSH over SSM the
-    /// ssh command itself as a connection master (see `mux_argv`). Records the connect in history
-    /// like `connect` does; the CLI handles the session token itself.
+    /// ssh command itself. A `tab` id, unique per tab, makes that ssh a connection master (see
+    /// `mux_argv`). Records the connect in history like `connect` does; the CLI handles the
+    /// session token itself.
     /// </summary>
     /// <exception cref="FfiException"></exception>
-    public string[] ConnectArgv(string @id, ConnectMethod? @method) {
+    public string[] ConnectArgv(string @id, ConnectMethod? @method, string? @tab) {
         return CallWithPointer(thisPtr => FfiConverterSequenceString.INSTANCE.Lift(
     _UniffiHelpers.RustCallWithError(FfiConverterTypeFfiError.INSTANCE, (ref UniffiRustCallStatus _status) =>
-    _UniFFILib.uniffi_ferry_ffi_fn_method_ferrycore_connect_argv(thisPtr, FfiConverterString.INSTANCE.Lower(@id), FfiConverterOptionalTypeConnectMethod.INSTANCE.Lower(@method), ref _status)
+    _UniFFILib.uniffi_ferry_ffi_fn_method_ferrycore_connect_argv(thisPtr, FfiConverterString.INSTANCE.Lower(@id), FfiConverterOptionalTypeConnectMethod.INSTANCE.Lower(@method), FfiConverterOptionalString.INSTANCE.Lower(@tab), ref _status)
 )));
     }
     
@@ -4346,14 +4349,15 @@ internal class FerryCore : IFerryCore, IDisposable {
     }
     
     /// <summary>
-    /// ssh argv for `op` over the master of the host's in-app SSH-over-SSM tab. It opens no new
-    /// SSM session and never prompts; without a master it just exits non-zero.
+    /// ssh argv for `op` over the master of the in-app SSH-over-SSM tab `tab` (the id given to
+    /// `connect_argv`). It opens no new SSM session and never prompts; without a master it just
+    /// exits non-zero.
     /// </summary>
     /// <exception cref="FfiException"></exception>
-    public string[] MuxArgv(string @id, MuxOp @op) {
+    public string[] MuxArgv(string @id, string @tab, MuxOp @op) {
         return CallWithPointer(thisPtr => FfiConverterSequenceString.INSTANCE.Lift(
     _UniffiHelpers.RustCallWithError(FfiConverterTypeFfiError.INSTANCE, (ref UniffiRustCallStatus _status) =>
-    _UniFFILib.uniffi_ferry_ffi_fn_method_ferrycore_mux_argv(thisPtr, FfiConverterString.INSTANCE.Lower(@id), FfiConverterTypeMuxOp.INSTANCE.Lower(@op), ref _status)
+    _UniFFILib.uniffi_ferry_ffi_fn_method_ferrycore_mux_argv(thisPtr, FfiConverterString.INSTANCE.Lower(@id), FfiConverterString.INSTANCE.Lower(@tab), FfiConverterTypeMuxOp.INSTANCE.Lower(@op), ref _status)
 )));
     }
     

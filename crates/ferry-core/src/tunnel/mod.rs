@@ -122,6 +122,7 @@ pub struct Spawned<C> {
 /// Builds and runs tunnel processes. The real one lives in `ferry-platform`.
 pub trait Spawner: Send + Sync + 'static {
     type Child: TunnelChild;
+    /// Stop drops this future: it must not hold a started child across an await.
     fn spawn(
         &self,
         preset: &TunnelPreset,
@@ -530,7 +531,20 @@ async fn run<S: Spawner>(sh: Arc<Shared<S>>, preset: TunnelPreset, mut ctl: mpsc
             sh.set(&preset, TunnelStatus::Starting);
         }
         first = false;
-        let (outcome, was_up) = match sh.spawner.spawn(&preset).await {
+        // `StartSession` can hang on a bad network, so Stop must work while it is in flight.
+        let spawned = {
+            let mut spawn = std::pin::pin!(sh.spawner.spawn(&preset));
+            loop {
+                tokio::select! {
+                    r = &mut spawn => break r,
+                    c = ctl.recv() => match c {
+                        Some(Ctl::Probe) => {}
+                        Some(Ctl::Stop) | None => return sh.set(&preset, TunnelStatus::Stopped),
+                    },
+                }
+            }
+        };
+        let (outcome, was_up) = match spawned {
             Err(o) => (o, false),
             Ok(sp) => match watch(&sh, &preset, sp, &mut ctl).await {
                 Watch::Stopped => return sh.set(&preset, TunnelStatus::Stopped),

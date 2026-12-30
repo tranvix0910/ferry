@@ -8,6 +8,8 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 - macOS: the empty Terminal section keeps its tab strip at the top instead of the middle of the window.
 - macOS: SSH Settings saves the user name as typed when an input method (e.g. Vietnamese Telex) is still composing it.
+- Stopping a tunnel, or quitting, no longer waits for an AWS `StartSession` call that is still in flight.
+- macOS: each SSH-over-SSM terminal tab has its own connection, so closing one no longer ends other tabs to the same host or their port forwards.
 
 ## [0.5.0] - 2026-12-24
 

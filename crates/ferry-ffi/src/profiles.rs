@@ -107,9 +107,15 @@ impl FerryCore {
     }
 
     /// Argv for an in-app terminal tab: `<ferry> connect <id> --method <m>`, or for SSH over SSM the
-    /// ssh command itself as a connection master (see `mux_argv`). Records the connect in history
-    /// like `connect` does; the CLI handles the session token itself.
-    pub fn connect_argv(&self, id: String, method: Option<ConnectMethod>) -> Result<Vec<String>, FfiError> {
+    /// ssh command itself. A `tab` id, unique per tab, makes that ssh a connection master (see
+    /// `mux_argv`). Records the connect in history like `connect` does; the CLI handles the
+    /// session token itself.
+    pub fn connect_argv(
+        &self,
+        id: String,
+        method: Option<ConnectMethod>,
+        tab: Option<String>,
+    ) -> Result<Vec<String>, FfiError> {
         validate::host_id(&id)?;
         let ec2 = self.ec2_method();
         let (method, host) = {
@@ -118,7 +124,7 @@ impl FerryCore {
             (inv.method(host, method, ec2)?, host.clone())
         };
         if method == ConnectMethod::SshOverSsm {
-            let argv = self.ssh_over_ssm_argv(&host)?;
+            let argv = self.ssh_over_ssm_argv(&host, tab.as_deref())?;
             if lock(&self.store).record_connect(&id, method).is_ok() {
                 let _ = self.reload();
             }

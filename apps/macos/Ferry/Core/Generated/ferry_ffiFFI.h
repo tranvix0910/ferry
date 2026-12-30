@@ -446,7 +446,7 @@ RustBuffer uniffi_ferry_ffi_fn_method_ferrycore_power_plan(uint64_t ptr, RustBuf
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_CONNECT_ARGV
 #define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_CONNECT_ARGV
-RustBuffer uniffi_ferry_ffi_fn_method_ferrycore_connect_argv(uint64_t ptr, RustBuffer id, RustBuffer method, RustCallStatus *_Nonnull out_status
+RustBuffer uniffi_ferry_ffi_fn_method_ferrycore_connect_argv(uint64_t ptr, RustBuffer id, RustBuffer method, RustBuffer tab, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_CREATE_KEY_PROFILE
@@ -481,7 +481,7 @@ uint64_t uniffi_ferry_ffi_fn_method_ferrycore_describe_regions(uint64_t ptr, Rus
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_MUX_ARGV
 #define UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_MUX_ARGV
-RustBuffer uniffi_ferry_ffi_fn_method_ferrycore_mux_argv(uint64_t ptr, RustBuffer id, RustBuffer op, RustCallStatus *_Nonnull out_status
+RustBuffer uniffi_ferry_ffi_fn_method_ferrycore_mux_argv(uint64_t ptr, RustBuffer id, RustBuffer tab, RustBuffer op, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_FERRY_FFI_FN_METHOD_FERRYCORE_SET_SSH_SETTINGS
