@@ -57,7 +57,7 @@ fn binary(store: &Store, kind: BinaryKind) -> Option<PathBuf> {
         .or_else(|| Current.find_binary(kind))
 }
 
-fn pipe_lines(r: impl Read + Send + 'static, tx: mpsc::UnboundedSender<String>) {
+pub(crate) fn pipe_lines(r: impl Read + Send + 'static, tx: mpsc::UnboundedSender<String>) {
     std::thread::spawn(move || {
         for line in BufReader::new(r).lines() {
             let Ok(line) = line else { break };
@@ -115,6 +115,7 @@ impl Spawner for PlatformSpawner {
             args: inv.args,
             env: inv.env,
             capture_output: true,
+            pipe_stdin: false,
         };
         let child = Current
             .spawn_supervised(cmd)

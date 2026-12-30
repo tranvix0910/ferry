@@ -936,10 +936,11 @@ public protocol FerryCoreProtocol: AnyObject, Sendable {
     
     /**
      * Argv for an in-app terminal tab: `<ferry> connect <id> --method <m>`, or for SSH over SSM the
-     * ssh command itself as a connection master (see `mux_argv`). Records the connect in history
-     * like `connect` does; the CLI handles the session token itself.
+     * ssh command itself. A `tab` id, unique per tab, makes that ssh a connection master (see
+     * `mux_argv`). Records the connect in history like `connect` does; the CLI handles the
+     * session token itself.
      */
-    func connectArgv(id: String, method: ConnectMethod?) throws  -> [String]
+    func connectArgv(id: String, method: ConnectMethod?, tab: String?) throws  -> [String]
     
     /**
      * Adds an access-key profile: keys to `~/.aws/credentials`, region to `~/.aws/config`.
@@ -972,10 +973,17 @@ public protocol FerryCoreProtocol: AnyObject, Sendable {
     func describeRegions(profile: String) async throws  -> [String]
     
     /**
-     * ssh argv for `op` over the master of the host's in-app SSH-over-SSM tab. It opens no new
-     * SSM session and never prompts; without a master it just exits non-zero.
+     * Opens an SFTP session: over SSM with the host's SSH settings for EC2, plain ssh otherwise.
+     * ssh cannot prompt here, so password auth and unknown host keys fail (`Password`, `HostKey`).
      */
-    func muxArgv(id: String, op: MuxOp) throws  -> [String]
+    func sftpOpen(id: String) async throws  -> SftpSession
+    
+    /**
+     * ssh argv for `op` over the master of the in-app SSH-over-SSM tab `tab` (the id given to
+     * `connect_argv`). It opens no new SSM session and never prompts; without a master it just
+     * exits non-zero.
+     */
+    func muxArgv(id: String, tab: String, op: MuxOp) throws  -> [String]
     
     /**
      * Saves the host's SSH user and auth. `identity_file` is used only with `SshAuth::Key`.
@@ -1503,16 +1511,18 @@ open func powerPlan(id: String, action: PowerAction)throws  -> PowerPlan  {
     
     /**
      * Argv for an in-app terminal tab: `<ferry> connect <id> --method <m>`, or for SSH over SSM the
-     * ssh command itself as a connection master (see `mux_argv`). Records the connect in history
-     * like `connect` does; the CLI handles the session token itself.
+     * ssh command itself. A `tab` id, unique per tab, makes that ssh a connection master (see
+     * `mux_argv`). Records the connect in history like `connect` does; the CLI handles the
+     * session token itself.
      */
-open func connectArgv(id: String, method: ConnectMethod?)throws  -> [String]  {
+open func connectArgv(id: String, method: ConnectMethod?, tab: String?)throws  -> [String]  {
     return try  FfiConverterSequenceString.lift(try rustCallWithError(FfiConverterTypeFfiError_lift) {
         uniffiCallStatus in
     uniffi_ferry_ffi_fn_method_ferrycore_connect_argv(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(id),
-        FfiConverterOptionTypeConnectMethod.lower(method),uniffiCallStatus
+        FfiConverterOptionTypeConnectMethod.lower(method),
+        FfiConverterOptionString.lower(tab),uniffiCallStatus
     )
 })
 }
@@ -1607,15 +1617,37 @@ open func describeRegions(profile: String)async throws  -> [String]  {
 }
     
     /**
-     * ssh argv for `op` over the master of the host's in-app SSH-over-SSM tab. It opens no new
-     * SSM session and never prompts; without a master it just exits non-zero.
+     * Opens an SFTP session: over SSM with the host's SSH settings for EC2, plain ssh otherwise.
+     * ssh cannot prompt here, so password auth and unknown host keys fail (`Password`, `HostKey`).
      */
-open func muxArgv(id: String, op: MuxOp)throws  -> [String]  {
+open func sftpOpen(id: String)async throws  -> SftpSession  {
+    return
+        try  await uniffiRustCallAsync(
+            rustFutureFunc: {
+                uniffi_ferry_ffi_fn_method_ferrycore_sftp_open(
+                        self.uniffiCloneHandle(),FfiConverterString.lower(id)
+                )
+            },
+            pollFunc: ffi_ferry_ffi_rust_future_poll_u64,
+            completeFunc: ffi_ferry_ffi_rust_future_complete_u64,
+            freeFunc: ffi_ferry_ffi_rust_future_free_u64,
+            liftFunc: FfiConverterTypeSftpSession_lift,
+            errorHandler: FfiConverterTypeFfiError_lift
+        )
+}
+    
+    /**
+     * ssh argv for `op` over the master of the in-app SSH-over-SSM tab `tab` (the id given to
+     * `connect_argv`). It opens no new SSM session and never prompts; without a master it just
+     * exits non-zero.
+     */
+open func muxArgv(id: String, tab: String, op: MuxOp)throws  -> [String]  {
     return try  FfiConverterSequenceString.lift(try rustCallWithError(FfiConverterTypeFfiError_lift) {
         uniffiCallStatus in
     uniffi_ferry_ffi_fn_method_ferrycore_mux_argv(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(id),
+        FfiConverterString.lower(tab),
         FfiConverterTypeMuxOp_lower(op),uniffiCallStatus
     )
 })
@@ -1808,6 +1840,444 @@ public func FfiConverterTypeFerryCore_lift(_ handle: UInt64) throws -> FerryCore
 #endif
 public func FfiConverterTypeFerryCore_lower(_ value: FerryCore) -> UInt64 {
     return FfiConverterTypeFerryCore.lower(value)
+}
+
+
+
+
+
+
+/**
+ * One ssh connection to one host. Dropping it disconnects.
+ */
+public protocol SftpSessionProtocol: AnyObject, Sendable {
+    
+    /**
+     * Ends ssh; requests in flight fail.
+     */
+    func close() 
+    
+    /**
+     * Downloads to the absolute local path `to`, replacing it only once complete.
+     */
+    func download(from: String, to: String, listener: TransferListener) async throws 
+    
+    /**
+     * Directories first, then by name.
+     */
+    func list(path: String) async throws  -> [SftpEntry]
+    
+    /**
+     * Absolute form of `path`; `.` is the home directory.
+     */
+    func resolve(path: String) async throws  -> String
+    
+    /**
+     * Uploads a local file into the remote `dir`; `Sftp` error `Exists` unless `replace`.
+     */
+    func upload(from: String, dir: String, replace: Bool, listener: TransferListener) async throws  -> String
+    
+}
+/**
+ * One ssh connection to one host. Dropping it disconnects.
+ */
+open class SftpSession: SftpSessionProtocol, @unchecked Sendable {
+    fileprivate let handle: UInt64
+
+    /// Used to instantiate a [FFIObject] without an actual handle, for fakes in tests, mostly.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public struct NoHandle {
+        public init() {}
+    }
+
+    // TODO: We'd like this to be `private` but for Swifty reasons,
+    // we can't implement `FfiConverter` without making this `required` and we can't
+    // make it `required` without making it `public`.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    required public init(unsafeFromHandle handle: UInt64) {
+        self.handle = handle
+    }
+
+    // This constructor can be used to instantiate a fake object.
+    // - Parameter noHandle: Placeholder value so we can have a constructor separate from the default empty one that may be implemented for classes extending [FFIObject].
+    //
+    // - Warning:
+    //     Any object instantiated with this constructor cannot be passed to an actual Rust-backed object. Since there isn't a backing handle the FFI lower functions will crash.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public init(noHandle: NoHandle) {
+        self.handle = 0
+    }
+
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public func uniffiCloneHandle() -> UInt64 {
+        return try! rustCall { uniffi_ferry_ffi_fn_clone_sftpsession(self.handle, $0) }
+    }
+    // No primary constructor declared for this class.
+
+    deinit {
+        if handle == 0 {
+            // Mock objects have handle=0 don't try to free them
+            return
+        }
+
+        try! rustCall { uniffi_ferry_ffi_fn_free_sftpsession(handle, $0) }
+    }
+
+    
+
+    
+    /**
+     * Ends ssh; requests in flight fail.
+     */
+open func close()  {try! rustCall() {
+        uniffiCallStatus in
+    uniffi_ferry_ffi_fn_method_sftpsession_close(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Downloads to the absolute local path `to`, replacing it only once complete.
+     */
+open func download(from: String, to: String, listener: TransferListener)async throws   {
+    return
+        try  await uniffiRustCallAsync(
+            rustFutureFunc: {
+                uniffi_ferry_ffi_fn_method_sftpsession_download(
+                        self.uniffiCloneHandle(),FfiConverterString.lower(from),FfiConverterString.lower(to),FfiConverterTypeTransferListener_lower(listener)
+                )
+            },
+            pollFunc: ffi_ferry_ffi_rust_future_poll_void,
+            completeFunc: ffi_ferry_ffi_rust_future_complete_void,
+            freeFunc: ffi_ferry_ffi_rust_future_free_void,
+            liftFunc: { $0 },
+            errorHandler: FfiConverterTypeFfiError_lift
+        )
+}
+    
+    /**
+     * Directories first, then by name.
+     */
+open func list(path: String)async throws  -> [SftpEntry]  {
+    return
+        try  await uniffiRustCallAsync(
+            rustFutureFunc: {
+                uniffi_ferry_ffi_fn_method_sftpsession_list(
+                        self.uniffiCloneHandle(),FfiConverterString.lower(path)
+                )
+            },
+            pollFunc: ffi_ferry_ffi_rust_future_poll_rust_buffer,
+            completeFunc: ffi_ferry_ffi_rust_future_complete_rust_buffer,
+            freeFunc: ffi_ferry_ffi_rust_future_free_rust_buffer,
+            liftFunc: FfiConverterSequenceTypeSftpEntry.lift,
+            errorHandler: FfiConverterTypeFfiError_lift
+        )
+}
+    
+    /**
+     * Absolute form of `path`; `.` is the home directory.
+     */
+open func resolve(path: String)async throws  -> String  {
+    return
+        try  await uniffiRustCallAsync(
+            rustFutureFunc: {
+                uniffi_ferry_ffi_fn_method_sftpsession_resolve(
+                        self.uniffiCloneHandle(),FfiConverterString.lower(path)
+                )
+            },
+            pollFunc: ffi_ferry_ffi_rust_future_poll_rust_buffer,
+            completeFunc: ffi_ferry_ffi_rust_future_complete_rust_buffer,
+            freeFunc: ffi_ferry_ffi_rust_future_free_rust_buffer,
+            liftFunc: FfiConverterString.lift,
+            errorHandler: FfiConverterTypeFfiError_lift
+        )
+}
+    
+    /**
+     * Uploads a local file into the remote `dir`; `Sftp` error `Exists` unless `replace`.
+     */
+open func upload(from: String, dir: String, replace: Bool, listener: TransferListener)async throws  -> String  {
+    return
+        try  await uniffiRustCallAsync(
+            rustFutureFunc: {
+                uniffi_ferry_ffi_fn_method_sftpsession_upload(
+                        self.uniffiCloneHandle(),FfiConverterString.lower(from),FfiConverterString.lower(dir),FfiConverterBool.lower(replace),FfiConverterTypeTransferListener_lower(listener)
+                )
+            },
+            pollFunc: ffi_ferry_ffi_rust_future_poll_rust_buffer,
+            completeFunc: ffi_ferry_ffi_rust_future_complete_rust_buffer,
+            freeFunc: ffi_ferry_ffi_rust_future_free_rust_buffer,
+            liftFunc: FfiConverterString.lift,
+            errorHandler: FfiConverterTypeFfiError_lift
+        )
+}
+    
+
+    
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSftpSession: FfiConverter {
+    typealias FfiType = UInt64
+    typealias SwiftType = SftpSession
+
+    public static func lift(_ handle: UInt64) throws -> SftpSession {
+        return SftpSession(unsafeFromHandle: handle)
+    }
+
+    public static func lower(_ value: SftpSession) -> UInt64 {
+        return value.uniffiCloneHandle()
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SftpSession {
+        let handle: UInt64 = try readInt(&buf)
+        return try lift(handle)
+    }
+
+    public static func write(_ value: SftpSession, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSftpSession_lift(_ handle: UInt64) throws -> SftpSession {
+    return try FfiConverterTypeSftpSession.lift(handle)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSftpSession_lower(_ value: SftpSession) -> UInt64 {
+    return FfiConverterTypeSftpSession.lower(value)
+}
+
+
+
+
+
+
+/**
+ * Called on Rust threads at most every 100 ms, and once at the end.
+ */
+public protocol TransferListener: AnyObject, Sendable {
+    
+    /**
+     * Return false to cancel the transfer.
+     */
+    func onProgress(done: UInt64, total: UInt64)  -> Bool
+    
+}
+/**
+ * Called on Rust threads at most every 100 ms, and once at the end.
+ */
+open class TransferListenerImpl: TransferListener, @unchecked Sendable {
+    fileprivate let handle: UInt64
+
+    /// Used to instantiate a [FFIObject] without an actual handle, for fakes in tests, mostly.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public struct NoHandle {
+        public init() {}
+    }
+
+    // TODO: We'd like this to be `private` but for Swifty reasons,
+    // we can't implement `FfiConverter` without making this `required` and we can't
+    // make it `required` without making it `public`.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    required public init(unsafeFromHandle handle: UInt64) {
+        self.handle = handle
+    }
+
+    // This constructor can be used to instantiate a fake object.
+    // - Parameter noHandle: Placeholder value so we can have a constructor separate from the default empty one that may be implemented for classes extending [FFIObject].
+    //
+    // - Warning:
+    //     Any object instantiated with this constructor cannot be passed to an actual Rust-backed object. Since there isn't a backing handle the FFI lower functions will crash.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public init(noHandle: NoHandle) {
+        self.handle = 0
+    }
+
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public func uniffiCloneHandle() -> UInt64 {
+        return try! rustCall { uniffi_ferry_ffi_fn_clone_transferlistener(self.handle, $0) }
+    }
+    // No primary constructor declared for this class.
+
+    deinit {
+        if handle == 0 {
+            // Mock objects have handle=0 don't try to free them
+            return
+        }
+
+        try! rustCall { uniffi_ferry_ffi_fn_free_transferlistener(handle, $0) }
+    }
+
+    
+
+    
+    /**
+     * Return false to cancel the transfer.
+     */
+open func onProgress(done: UInt64, total: UInt64) -> Bool  {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_ferry_ffi_fn_method_transferlistener_on_progress(
+            self.uniffiCloneHandle(),
+        FfiConverterUInt64.lower(done),
+        FfiConverterUInt64.lower(total),uniffiCallStatus
+    )
+})
+}
+    
+
+    
+}
+
+
+
+// Put the implementation in a struct so we don't pollute the top-level namespace
+fileprivate struct UniffiCallbackInterfaceTransferListener {
+
+    // Create the VTable using a series of closures.
+    // Swift automatically converts these into C callback functions.
+    //
+    // Store the vtable directly.
+    static let vtable: UniffiVTableCallbackInterfaceTransferListener = UniffiVTableCallbackInterfaceTransferListener(
+        uniffiFree: { (uniffiHandle: UInt64) -> () in
+            do {
+                try FfiConverterTypeTransferListener.handleMap.remove(handle: uniffiHandle)
+            } catch {
+                print("Uniffi callback interface TransferListener: handle missing in uniffiFree")
+            }
+        },
+        uniffiClone: { (uniffiHandle: UInt64) -> UInt64 in
+            do {
+                return try FfiConverterTypeTransferListener.handleMap.clone(handle: uniffiHandle)
+            } catch {
+                fatalError("Uniffi callback interface TransferListener: handle missing in uniffiClone")
+            }
+        },
+        onProgress: { (
+            uniffiHandle: UInt64,
+            done: UInt64,
+            total: UInt64,
+            uniffiOutReturn: UnsafeMutablePointer<Int8>,
+            uniffiCallStatus: UnsafeMutablePointer<RustCallStatus>
+        ) in
+            let makeCall = {
+                () throws -> Bool in
+                guard let uniffiObj = try? FfiConverterTypeTransferListener.handleMap.get(handle: uniffiHandle) else {
+                    throw UniffiInternalError.unexpectedStaleHandle
+                }
+                return uniffiObj.onProgress(
+                     done: try FfiConverterUInt64.lift(done),
+                     total: try FfiConverterUInt64.lift(total)
+                )
+            }
+
+            
+            let writeReturn = { uniffiOutReturn.pointee = FfiConverterBool.lower($0) }
+            uniffiTraitInterfaceCall(
+                callStatus: uniffiCallStatus,
+                makeCall: makeCall,
+                writeReturn: writeReturn
+            )
+        }
+    )
+
+    // Rust stores this pointer for future callback invocations, so it must live
+    // for the process lifetime (not just for the init function call).
+    //
+    // `nonisolated(unsafe)` is needed under Swift 6 strict concurrency.
+    // This is safe because the pointee is initialized once during static init
+    // and never mutated by either side of the FFI.  Its fields are C function pointers.
+    nonisolated(unsafe) static let vtablePtr: UnsafePointer<UniffiVTableCallbackInterfaceTransferListener> = {
+        let ptr = UnsafeMutablePointer<UniffiVTableCallbackInterfaceTransferListener>.allocate(capacity: 1)
+        ptr.initialize(to: vtable)
+        return UnsafePointer(ptr)
+    }()
+}
+
+private func uniffiCallbackInitTransferListener() {
+    uniffi_ferry_ffi_fn_init_callback_vtable_transferlistener(UniffiCallbackInterfaceTransferListener.vtablePtr)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeTransferListener: FfiConverter {
+    fileprivate static let handleMap = UniffiHandleMap<TransferListener>()
+
+    typealias FfiType = UInt64
+    typealias SwiftType = TransferListener
+
+    public static func lift(_ handle: UInt64) throws -> TransferListener {
+        if ((handle & 1) == 0) {
+            // Rust-generated handle, construct a new class that uses the handle to implement the
+            // interface
+            return TransferListenerImpl(unsafeFromHandle: handle)
+        } else {
+            // Swift-generated handle, get the object from the handle map
+            return try handleMap.remove(handle: handle)
+        }
+    }
+
+    public static func lower(_ value: TransferListener) -> UInt64 {
+         if let rustImpl = value as? TransferListenerImpl {
+             // Rust-implemented object.  Clone the handle and return it
+            return rustImpl.uniffiCloneHandle()
+         } else {
+            // Swift object, generate a new vtable handle and return that.
+            return handleMap.insert(obj: value)
+         }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> TransferListener {
+        let handle: UInt64 = try readInt(&buf)
+        return try lift(handle)
+    }
+
+    public static func write(_ value: TransferListener, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTransferListener_lift(_ handle: UInt64) throws -> TransferListener {
+    return try FfiConverterTypeTransferListener.lift(handle)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTransferListener_lower(_ value: TransferListener) -> UInt64 {
+    return FfiConverterTypeTransferListener.lower(value)
 }
 
 
@@ -2368,14 +2838,22 @@ public struct KeyProfileInput: Equatable, Hashable {
     public var name: String
     public var accessKeyId: String
     public var secretAccessKey: String
+    /**
+     * Required for temporary keys (`ASIA…`).
+     */
+    public var sessionToken: String?
     public var region: String?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(name: String, accessKeyId: String, secretAccessKey: String, region: String?) {
+    public init(name: String, accessKeyId: String, secretAccessKey: String, 
+        /**
+         * Required for temporary keys (`ASIA…`).
+         */sessionToken: String?, region: String?) {
         self.name = name
         self.accessKeyId = accessKeyId
         self.secretAccessKey = secretAccessKey
+        self.sessionToken = sessionToken
         self.region = region
     }
 
@@ -2398,6 +2876,7 @@ public struct FfiConverterTypeKeyProfileInput: FfiConverterRustBuffer {
                 name: FfiConverterString.read(from: &buf), 
                 accessKeyId: FfiConverterString.read(from: &buf), 
                 secretAccessKey: FfiConverterString.read(from: &buf), 
+                sessionToken: FfiConverterOptionString.read(from: &buf), 
                 region: FfiConverterOptionString.read(from: &buf)
         )
     }
@@ -2406,6 +2885,7 @@ public struct FfiConverterTypeKeyProfileInput: FfiConverterRustBuffer {
         FfiConverterString.write(value.name, into: &buf)
         FfiConverterString.write(value.accessKeyId, into: &buf)
         FfiConverterString.write(value.secretAccessKey, into: &buf)
+        FfiConverterOptionString.write(value.sessionToken, into: &buf)
         FfiConverterOptionString.write(value.region, into: &buf)
     }
 }
@@ -2684,6 +3164,82 @@ public func FfiConverterTypeScanSummary_lift(_ buf: RustBuffer) throws -> ScanSu
 #endif
 public func FfiConverterTypeScanSummary_lower(_ value: ScanSummary) -> RustBuffer {
     return FfiConverterTypeScanSummary.lower(value)
+}
+
+
+public struct SftpEntry: Equatable, Hashable {
+    public var name: String
+    public var path: String
+    /**
+     * What a link points to; `Other` for sockets, devices and broken links.
+     */
+    public var kind: EntryKind
+    public var link: Bool
+    public var size: UInt64
+    public var modifiedUnix: Int64?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(name: String, path: String, 
+        /**
+         * What a link points to; `Other` for sockets, devices and broken links.
+         */kind: EntryKind, link: Bool, size: UInt64, modifiedUnix: Int64?) {
+        self.name = name
+        self.path = path
+        self.kind = kind
+        self.link = link
+        self.size = size
+        self.modifiedUnix = modifiedUnix
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SftpEntry: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSftpEntry: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SftpEntry {
+        return
+            try SftpEntry(
+                name: FfiConverterString.read(from: &buf), 
+                path: FfiConverterString.read(from: &buf), 
+                kind: FfiConverterTypeEntryKind.read(from: &buf), 
+                link: FfiConverterBool.read(from: &buf), 
+                size: FfiConverterUInt64.read(from: &buf), 
+                modifiedUnix: FfiConverterOptionInt64.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SftpEntry, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterString.write(value.path, into: &buf)
+        FfiConverterTypeEntryKind.write(value.kind, into: &buf)
+        FfiConverterBool.write(value.link, into: &buf)
+        FfiConverterUInt64.write(value.size, into: &buf)
+        FfiConverterOptionInt64.write(value.modifiedUnix, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSftpEntry_lift(_ buf: RustBuffer) throws -> SftpEntry {
+    return try FfiConverterTypeSftpEntry.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSftpEntry_lower(_ value: SftpEntry) -> RustBuffer {
+    return FfiConverterTypeSftpEntry.lower(value)
 }
 
 
@@ -3275,6 +3831,79 @@ public func FfiConverterTypeCoreEvent_lower(_ value: CoreEvent) -> RustBuffer {
 
 
 
+
+public enum EntryKind: Equatable, Hashable {
+    
+    case dir
+    case file
+    case other
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension EntryKind: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeEntryKind: FfiConverterRustBuffer {
+    typealias SwiftType = EntryKind
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> EntryKind {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .dir
+        
+        case 2: return .file
+        
+        case 3: return .other
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: EntryKind, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .dir:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .file:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .other:
+            writeInt(&buf, Int32(3))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeEntryKind_lift(_ buf: RustBuffer) throws -> EntryKind {
+    return try FfiConverterTypeEntryKind.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeEntryKind_lower(_ value: EntryKind) -> RustBuffer {
+    return FfiConverterTypeEntryKind.lower(value)
+}
+
+
+
 /**
  * Error kinds for shells; each shell owns the user-facing copy.
  */
@@ -3308,6 +3937,11 @@ enum FfiError: Swift.Error, Equatable, Hashable, Foundation.LocalizedError {
      * `pid` 0 and empty `by` when the OS does not say who holds the port.
      */
     case PortInUse(port: UInt16, by: String, pid: UInt32
+    )
+    /**
+     * `kind`: see `ferry_core::sftp::SftpError`, plus `Password` (ssh would have to prompt).
+     */
+    case Sftp(kind: String, detail: String
     )
 
     
@@ -3371,6 +4005,10 @@ public struct FfiConverterTypeFfiError: FfiConverterRustBuffer {
             port: try FfiConverterUInt16.read(from: &buf), 
             by: try FfiConverterString.read(from: &buf), 
             pid: try FfiConverterUInt32.read(from: &buf)
+            )
+        case 11: return .Sftp(
+            kind: try FfiConverterString.read(from: &buf), 
+            detail: try FfiConverterString.read(from: &buf)
             )
 
          default: throw UniffiInternalError.unexpectedEnumCase
@@ -3436,6 +4074,12 @@ public struct FfiConverterTypeFfiError: FfiConverterRustBuffer {
             FfiConverterUInt16.write(port, into: &buf)
             FfiConverterString.write(by, into: &buf)
             FfiConverterUInt32.write(pid, into: &buf)
+            
+        
+        case let .Sftp(kind,detail):
+            writeInt(&buf, Int32(11))
+            FfiConverterString.write(kind, into: &buf)
+            FfiConverterString.write(detail, into: &buf)
             
         }
     }
@@ -4519,6 +5163,30 @@ fileprivate struct FfiConverterOptionUInt16: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionInt64: FfiConverterRustBuffer {
+    typealias SwiftType = Int64?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterInt64.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterInt64.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionString: FfiConverterRustBuffer {
     typealias SwiftType = String?
 
@@ -4838,6 +5506,31 @@ fileprivate struct FfiConverterSequenceTypeManualHost: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeSftpEntry: FfiConverterRustBuffer {
+    typealias SwiftType = [SftpEntry]
+
+    public static func write(_ value: [SftpEntry], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeSftpEntry.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SftpEntry] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [SftpEntry]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeSftpEntry.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeSourceStatus: FfiConverterRustBuffer {
     typealias SwiftType = [SourceStatus]
 
@@ -5095,7 +5788,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_ferry_ffi_checksum_method_ferrycore_power_plan() != 60414) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_ferry_ffi_checksum_method_ferrycore_connect_argv() != 52812) {
+    if (uniffi_ferry_ffi_checksum_method_ferrycore_connect_argv() != 41913) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_ferry_ffi_checksum_method_ferrycore_create_key_profile() != 19528) {
@@ -5116,7 +5809,10 @@ private let initializationResult: InitializationResult = {
     if (uniffi_ferry_ffi_checksum_method_ferrycore_describe_regions() != 33569) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_ferry_ffi_checksum_method_ferrycore_mux_argv() != 46264) {
+    if (uniffi_ferry_ffi_checksum_method_ferrycore_sftp_open() != 18327) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_ferry_ffi_checksum_method_ferrycore_mux_argv() != 6836) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_ferry_ffi_checksum_method_ferrycore_set_ssh_settings() != 47968) {
@@ -5149,11 +5845,30 @@ private let initializationResult: InitializationResult = {
     if (uniffi_ferry_ffi_checksum_method_ferrycore_tunnels() != 12026) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_ferry_ffi_checksum_method_sftpsession_close() != 56280) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_ferry_ffi_checksum_method_sftpsession_download() != 400) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_ferry_ffi_checksum_method_sftpsession_list() != 20482) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_ferry_ffi_checksum_method_sftpsession_resolve() != 36781) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_ferry_ffi_checksum_method_sftpsession_upload() != 56748) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_ferry_ffi_checksum_method_transferlistener_on_progress() != 45366) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_ferry_ffi_checksum_constructor_ferrycore_new() != 26214) {
         return InitializationResult.apiChecksumMismatch
     }
 
     uniffiCallbackInitEventListener()
+    uniffiCallbackInitTransferListener()
     return InitializationResult.ok
 }()
 

@@ -3,10 +3,13 @@ import Observation
 
 /// Main window sidebar rows (PLAN §5.1): All Hosts, Recent, Favorites, Tunnels, groups, then one row per source.
 enum SidebarItem: Hashable {
-    case all, recent, favorites, tunnels, terminal
+    case all, recent, favorites, tunnels, terminal, files
     case group(id: String)
     case aws(profile: String)
     case ssh, manual
+
+    /// Terminal and Files have their own toolbar, and no host for the inspector to describe.
+    var showsHosts: Bool { self != .terminal && self != .files }
 }
 
 /// One Sources row: an AWS profile or the SSH config.
@@ -39,6 +42,7 @@ final class MainWindowModel {
     private(set) var detail: HostDetail?
 
     let panel: PanelModel
+    let files: FilesModel
     private let bridge: CoreBridge?
     private(set) var all: [HostSummary] = []
     private(set) var found: [HostSummary] = []
@@ -49,6 +53,7 @@ final class MainWindowModel {
     init(panel: PanelModel, bridge: CoreBridge? = .shared) {
         self.panel = panel
         self.bridge = bridge
+        files = FilesModel(bridge: bridge)
     }
 
     /// Hosts for the selected sidebar row and query, sorted by the table's sort order.
@@ -58,7 +63,7 @@ final class MainWindowModel {
         case .all: found
         case .recent: query.isEmpty ? recent : recent.filter { ids.contains($0.id) }
         case .favorites: found.filter { panel.isFavorite($0.id) }
-        case .tunnels, .terminal: []
+        case .tunnels, .terminal, .files: []
         case let .group(id):
             found.filter { [members = Set(panel.groups.first { $0.id == id }?.hostIds ?? [])] in members.contains($0.id) }
         case let .aws(profile): found.filter { $0.kind == .ec2 && $0.profile == profile }
@@ -134,6 +139,19 @@ final class MainWindowModel {
         showConnectWith = false
         guard let id = selection else { return }
         panel.connect(hostID: id, method: method)
+    }
+
+    /// Opens the host in Files. SSH over SSM needs a user and key for the instance: ask once, like Connect.
+    func browseFiles(_ host: HostSummary) {
+        sidebar = .files
+        Task {
+            if let bridge, host.kind == .ec2, host.ssm == .online,
+               (try? await bridge.sshSettings(host.id).saved) == false {
+                panel.editSsh(host.id, title: host.name) { [files] in Task { await files.connect(host) } }
+                return
+            }
+            await files.connect(host)
+        }
     }
 
     func copyCommand() {

@@ -136,15 +136,14 @@ fn auth_args(ssh: &HostSsh) -> Vec<String> {
     }
 }
 
-/// The ssh control socket for one host and user under `dir`, or `None` when the path would not
+/// The ssh control socket of one terminal tab under `dir`, or `None` when the path would not
 /// fit a unix socket (ssh adds a 17-byte suffix while creating it) or ssh cannot parse it.
-pub fn control_path(dir: &Path, host_id: &str, user: &str) -> Option<PathBuf> {
-    // FNV-1a: stable across builds, so the app and the CLI agree on the name.
-    let hash = format!("{host_id}\n{user}")
-        .bytes()
-        .fold(0xcbf2_9ce4_8422_2325_u64, |h, b| {
-            (h ^ u64::from(b)).wrapping_mul(0x100_0000_01b3)
-        });
+/// One socket per tab, not per host: closing a tab must not cut another tab's connection.
+pub fn control_path(dir: &Path, tab: &str) -> Option<PathBuf> {
+    // FNV-1a: any tab id becomes a short, safe file name.
+    let hash = tab.bytes().fold(0xcbf2_9ce4_8422_2325_u64, |h, b| {
+        (h ^ u64::from(b)).wrapping_mul(0x100_0000_01b3)
+    });
     let path = dir.join(format!("{hash:016x}"));
     let s = path.to_str()?;
     (cfg!(unix) && s.len() <= 85 && !s.contains('"') && !s.chars().any(char::is_control)).then_some(path)
@@ -431,10 +430,11 @@ mod tests {
     fn mux_and_ports() {
         let host = proxy_host("prod", "us-east-1", "i-0123abcd").unwrap();
         let dir = Path::new("/Users/a b/Library/Application Support/Ferry/mux");
-        let cp = control_path(dir, &host.id, "ubuntu").unwrap();
-        assert_eq!(cp, control_path(dir, &host.id, "ubuntu").unwrap());
-        assert_ne!(cp, control_path(dir, &host.id, "root").unwrap());
-        assert!(control_path(&Path::new("/x").join("y".repeat(90)), &host.id, "u").is_none());
+        let cp = control_path(dir, "tab-1").unwrap();
+        assert_eq!(cp, control_path(dir, "tab-1").unwrap());
+        assert_ne!(cp, control_path(dir, "tab-2").unwrap());
+        assert_eq!(control_path(dir, "../x").unwrap().parent(), Some(dir));
+        assert!(control_path(&Path::new("/x").join("y".repeat(90)), "tab-1").is_none());
         let inv = invocation(SSH.as_ref(), FERRY.as_ref(), &host, &target("ubuntu"), Some(&cp)).unwrap();
         assert_eq!(inv.args[..3], ["-o", "ControlMaster=auto", "-o"]);
         assert_eq!(inv.args[3], format!("ControlPath=\"{}\"", cp.display()));

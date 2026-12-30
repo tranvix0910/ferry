@@ -4,7 +4,7 @@
 
 use std::io;
 use std::path::{Path, PathBuf};
-use std::process::{Child, ChildStderr, ChildStdout, Command, ExitStatus, Stdio};
+use std::process::{Child, ChildStderr, ChildStdin, ChildStdout, Command, ExitStatus, Stdio};
 use std::sync::Mutex;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -83,6 +83,8 @@ pub struct SafeCommand {
     pub env: Vec<(String, String)>,
     /// Pipe stdout and stderr (take them with `SupervisedChild::take_output`) instead of closing them.
     pub capture_output: bool,
+    /// Pipe stdin (take it with `SupervisedChild::take_stdin`) instead of closing it.
+    pub pipe_stdin: bool,
 }
 
 impl SafeCommand {
@@ -92,6 +94,7 @@ impl SafeCommand {
             args: args.into_iter().map(Into::into).collect(),
             env: Vec::new(),
             capture_output: false,
+            pipe_stdin: false,
         }
     }
 
@@ -118,6 +121,9 @@ impl SafeCommand {
         if self.capture_output {
             cmd.stdout(Stdio::piped()).stderr(Stdio::piped());
         }
+        if self.pipe_stdin {
+            cmd.stdin(Stdio::piped());
+        }
         Ok(cmd)
     }
 }
@@ -139,6 +145,11 @@ impl SupervisedChild {
     pub fn take_output(&self) -> (Option<ChildStdout>, Option<ChildStderr>) {
         let mut c = self.child.lock().unwrap_or_else(|e| e.into_inner());
         (c.stdout.take(), c.stderr.take())
+    }
+
+    /// The piped stdin of a `pipe_stdin` command; `None` once taken.
+    pub fn take_stdin(&self) -> Option<ChildStdin> {
+        self.child.lock().unwrap_or_else(|e| e.into_inner()).stdin.take()
     }
 }
 
@@ -226,6 +237,7 @@ fn check_url(url: &str) -> io::Result<()> {
     }
 }
 
+pub mod sftp;
 pub mod tunnel;
 
 #[cfg(target_os = "macos")]

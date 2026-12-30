@@ -39,6 +39,8 @@ struct TerminalWindowView: View {
                     Button("New Shell") { model.openShell() }
                         .keyboardShortcut("t")
                 }
+                // Fills the pane, else the VStack centers and the tab strip floats mid-window.
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
         .frame(minWidth: 640, minHeight: 360)

@@ -51,6 +51,8 @@ internal static class TerminalLaunch
         {
             if (awsProfile.Length == 0 || awsProfile.Contains('\0')) throw new ArgumentException("bad profile name", nameof(awsProfile));
             env["AWS_PROFILE"] = awsProfile;
+            // Exported keys would win over AWS_PROFILE.
+            foreach (var key in new[] { "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN" }) env.Remove(key);
         }
         return string.Concat(env.Select(kv => $"{kv.Key}={kv.Value}\0")) + "\0";
     }

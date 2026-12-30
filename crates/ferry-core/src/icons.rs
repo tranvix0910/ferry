@@ -6,6 +6,7 @@ pub enum IconKey {
     HostSsh,
     HostManual,
     Terminal,
+    Files,
     Tunnel,
     TunnelUp,
     TunnelDown,

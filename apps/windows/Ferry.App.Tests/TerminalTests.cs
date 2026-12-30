@@ -50,6 +50,9 @@ public class TerminalTests
         Assert.Equal("A=1\0AWS_PROFILE=prod\0Path=C:\\bin\0\0", TerminalLaunch.EnvironmentBlock(parent, "prod"));
         Assert.Equal("A=1\0AWS_PROFILE=old\0Path=C:\\bin\0\0", TerminalLaunch.EnvironmentBlock(parent, null));
         Assert.Throws<ArgumentException>(() => TerminalLaunch.EnvironmentBlock(parent, "a\0b"));
+        parent["AWS_SESSION_TOKEN"] = "exported";
+        Assert.DoesNotContain("exported", TerminalLaunch.EnvironmentBlock(parent, "prod"));
+        Assert.Contains("exported", TerminalLaunch.EnvironmentBlock(parent, null));
     }
 
     private static AwsProfile Profile(string name) => new(name, ProfileKind.Sso, null);
@@ -123,10 +126,11 @@ public class TerminalTests
         f.AccessKeyId = "AKIAEXAMPLE0000000";
         Assert.Equal("ProfileSecretRequired", f.ErrorKey);
         f.SecretAccessKey = "secret/value";
+        f.SessionToken = " token== ";
         f.Region = " us-east-1 ";
         KeyProfileInput? sent = null;
         Assert.True(f.Save(_ => Assert.Fail("sso"), i => sent = i));
-        Assert.Equal(("ci", "AKIAEXAMPLE0000000", "secret/value", "us-east-1"), (sent!.Name, sent.AccessKeyId, sent.SecretAccessKey, sent.Region));
+        Assert.Equal(("ci", "AKIAEXAMPLE0000000", "secret/value", "token==", "us-east-1"), (sent!.Name, sent.AccessKeyId, sent.SecretAccessKey, sent.SessionToken, sent.Region));
     }
 
     [Fact]

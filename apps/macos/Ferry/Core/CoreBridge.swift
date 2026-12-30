@@ -150,8 +150,8 @@ actor CoreBridge {
         try ready().profileSwitchCommand(profile: profile, shell: shell)
     }
 
-    func connectArgv(_ id: String, method: ConnectMethod?) throws -> [String] {
-        try ready().connectArgv(id: id, method: method)
+    func connectArgv(_ id: String, method: ConnectMethod?, tab: String) throws -> [String] {
+        try ready().connectArgv(id: id, method: method, tab: tab)
     }
 
     func sshSettings(_ id: String) throws -> SshSettings {
@@ -162,8 +162,13 @@ actor CoreBridge {
         try ready().setSshSettings(id: id, user: user, auth: auth, identityFile: identityFile)
     }
 
-    func muxArgv(_ id: String, _ op: MuxOp) throws -> [String] {
-        try ready().muxArgv(id: id, op: op)
+    func muxArgv(_ id: String, tab: String, _ op: MuxOp) throws -> [String] {
+        try ready().muxArgv(id: id, tab: tab, op: op)
+    }
+
+    /// Connects over SSH; the session then talks to the host directly, not through this actor.
+    func sftpOpen(_ id: String) async throws -> SftpSession {
+        try await ready().sftpOpen(id: id)
     }
 
     func setting(_ key: String) -> String? {

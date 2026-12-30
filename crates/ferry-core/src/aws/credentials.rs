@@ -3,6 +3,9 @@
 use std::error::Error;
 use std::fmt::Debug;
 
+use aws_config::default_provider::region::DefaultRegionChain;
+use aws_config::profile::ProfileFileCredentialsProvider;
+use aws_config::provider_config::ProviderConfig;
 use aws_config::{BehaviorVersion, Region, SdkConfig};
 use aws_credential_types::provider::error::CredentialsError;
 use aws_sdk_sts::error::{DisplayErrorContext, ProvideErrorMetadata, SdkError};
@@ -12,19 +15,31 @@ use crate::CoreError;
 /// Used for STS and `DescribeRegions` when the profile sets no region.
 pub const FALLBACK_REGION: &str = "us-east-1";
 
-/// Loads the `aws-config` default chain for `profile` (SSO, credential_process, assume role, static keys).
+/// SDK config with `profile`'s own credentials (SSO, credential_process, assume role, static keys).
+/// Not the default chain: that one prefers `AWS_ACCESS_KEY_ID` from the environment, so every
+/// profile would silently run as whatever keys the user exported.
 pub async fn sdk_config(profile: &str) -> SdkConfig {
-    let conf = aws_config::defaults(BehaviorVersion::latest())
+    let region = DefaultRegionChain::builder()
         .profile_name(profile)
+        .build()
+        .region()
+        .await
+        .unwrap_or_else(|| Region::from_static(FALLBACK_REGION));
+    sdk_config_in(profile, region).await
+}
+
+/// [`sdk_config`] for a known region.
+pub async fn sdk_config_in(profile: &str, region: Region) -> SdkConfig {
+    let credentials = ProfileFileCredentialsProvider::builder()
+        .configure(&ProviderConfig::without_region().with_region(Some(region.clone())))
+        .profile_name(profile)
+        .build();
+    aws_config::defaults(BehaviorVersion::latest())
+        .profile_name(profile)
+        .region(region)
+        .credentials_provider(credentials)
         .load()
-        .await;
-    if conf.region().is_some() {
-        conf
-    } else {
-        conf.into_builder()
-            .region(Region::from_static(FALLBACK_REGION))
-            .build()
-    }
+        .await
 }
 
 /// Validates the profile's credentials and returns its 12-digit account id.
@@ -134,6 +149,60 @@ mod tests {
     use aws_sdk_sts::operation::get_caller_identity::{GetCallerIdentityError, GetCallerIdentityOutput};
     use aws_smithy_mocks::{RuleMode, mock, mock_client};
     use aws_smithy_types::error::ErrorMetadata;
+
+    /// Re-runs itself with keys exported, since a test cannot change its own environment safely.
+    #[tokio::test]
+    async fn profile_wins_over_exported_keys() {
+        use aws_credential_types::provider::ProvideCredentials;
+        const CHILD: &str = "FERRY_TEST_EXPORTED_KEYS";
+        if std::env::var_os(CHILD).is_some() {
+            let conf = sdk_config("temp").await;
+            assert_eq!(conf.region().unwrap().as_ref(), "eu-west-1");
+            let keys = conf.credentials_provider().unwrap().provide_credentials().await;
+            let keys = keys.unwrap();
+            assert_eq!(keys.access_key_id(), "ASIAPROFILE");
+            assert_eq!(keys.session_token(), Some("profile-token=="));
+            // No keys of its own is an error, not a fallback to the exported ones.
+            let conf = sdk_config("empty").await;
+            assert!(
+                conf.credentials_provider()
+                    .unwrap()
+                    .provide_credentials()
+                    .await
+                    .is_err()
+            );
+            return;
+        }
+        let dir = tempfile::tempdir().unwrap();
+        let (config, creds) = (dir.path().join("config"), dir.path().join("credentials"));
+        std::fs::write(
+            &config,
+            "[profile temp]\nregion = eu-west-1\n[profile empty]\nregion = eu-west-1\n",
+        )
+        .unwrap();
+        std::fs::write(
+            &creds,
+            "[temp]\naws_access_key_id = ASIAPROFILE\naws_secret_access_key = s\naws_session_token = profile-token==\n",
+        )
+        .unwrap();
+        let out = std::process::Command::new(std::env::current_exe().unwrap())
+            .args([
+                "--exact",
+                "aws::credentials::tests::profile_wins_over_exported_keys",
+            ])
+            .env(CHILD, "1")
+            .env("AWS_CONFIG_FILE", &config)
+            .env("AWS_SHARED_CREDENTIALS_FILE", &creds)
+            .env("AWS_ACCESS_KEY_ID", "ASIAEXPORTED")
+            .env("AWS_SECRET_ACCESS_KEY", "exported")
+            .env("AWS_SESSION_TOKEN", "exported-token")
+            .env_remove("AWS_REGION")
+            .env_remove("AWS_DEFAULT_REGION")
+            .output()
+            .unwrap();
+        let text = String::from_utf8_lossy(&out.stdout);
+        assert!(out.status.success() && text.contains("1 passed"), "{text}");
+    }
 
     #[tokio::test]
     async fn valid_profile_returns_account() {

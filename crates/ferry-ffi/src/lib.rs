@@ -132,6 +132,9 @@ pub enum FfiError {
     /// `pid` 0 and empty `by` when the OS does not say who holds the port.
     #[error("port {port} is in use by {by} ({pid})")]
     PortInUse { port: u16, by: String, pid: u32 },
+    /// `kind`: see `ferry_core::sftp::SftpError`, plus `Password` (ssh would have to prompt).
+    #[error("sftp {kind}: {detail}")]
+    Sftp { kind: String, detail: String },
 }
 
 impl From<CoreError> for FfiError {
@@ -735,6 +738,7 @@ mod library;
 mod power;
 mod profiles;
 mod settings_ext;
+mod sftp;
 mod ssh;
 mod sso;
 mod tunnels;

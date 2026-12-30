@@ -40,7 +40,7 @@ try core.createSsoProfile(input: SsoProfileInput(
     accountId: "111111111111", roleName: "Dev", region: "eu-west-1"))
 try core.createKeyProfile(input: KeyProfileInput(
     name: "ffi-key", accessKeyId: "AKIAIOSFODNN7EXAMPLE",
-    secretAccessKey: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY", region: nil))
+    secretAccessKey: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY", sessionToken: nil, region: nil))
 var kinds = Dictionary(uniqueKeysWithValues: try await core.profiles().map { ($0.name, $0.kind) })
 precondition(kinds["ffi-sso"] == .sso && kinds["ffi-key"] == .static, "\(kinds)")
 let deleted = try core.deleteProfile(name: "ffi-key")
@@ -49,6 +49,6 @@ precondition(deleted && !again)
 kinds = Dictionary(uniqueKeysWithValues: try await core.profiles().map { ($0.name, $0.kind) })
 precondition(kinds["ffi-key"] == nil && kinds["ffi-sso"] == .sso, "\(kinds)")
 let line = try core.profileSwitchCommand(profile: "ffi-sso", shell: .posix)
-precondition(line == "export AWS_PROFILE='ffi-sso'", line)
+precondition(line.hasSuffix("; export AWS_PROFILE='ffi-sso'"), line)
 
 print("swift ffi ok: \(greeting) / \(pong) / callback received / typed error")

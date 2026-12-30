@@ -75,7 +75,11 @@ impl FerryCore {
         Some(dir)
     }
 
-    fn ssh_over_ssm(&self, host: &Host, control: Option<&Path>) -> Result<(Invocation, HostSsh), FfiError> {
+    pub(crate) fn ssh_over_ssm(
+        &self,
+        host: &Host,
+        control: Option<&Path>,
+    ) -> Result<(Invocation, HostSsh), FfiError> {
         if !matches!(host.source, HostSource::Ec2 { .. }) {
             return Err(not_ec2());
         }
@@ -83,8 +87,7 @@ impl FerryCore {
             binary: "ferry".into(),
         })?;
         let target = proxy_ssm::host_ssh(&lock(&self.store), host)?;
-        let control = control.and_then(|d| proxy_ssm::control_path(d, &host.id, &target.user));
-        let inv = proxy_ssm::invocation(&self.ssh()?, &ferry, host, &target, control.as_deref())?;
+        let inv = proxy_ssm::invocation(&self.ssh()?, &ferry, host, &target, control)?;
         Ok((inv, target))
     }
 
@@ -93,9 +96,10 @@ impl FerryCore {
         Ok(self.ssh_over_ssm(host, None)?.0.redacted())
     }
 
-    /// The in-app tab's ssh argv, a connection master that `mux_argv` reuses.
-    pub(crate) fn ssh_over_ssm_argv(&self, host: &Host) -> Result<Vec<String>, FfiError> {
-        let (inv, _) = self.ssh_over_ssm(host, self.mux_dir().as_deref())?;
+    /// The in-app tab's ssh argv; with a `tab` id, a connection master that `mux_argv` reuses.
+    pub(crate) fn ssh_over_ssm_argv(&self, host: &Host, tab: Option<&str>) -> Result<Vec<String>, FfiError> {
+        let control = tab.and_then(|t| proxy_ssm::control_path(&self.mux_dir()?, t));
+        let (inv, _) = self.ssh_over_ssm(host, control.as_deref())?;
         Ok(std::iter::once(inv.program.to_string_lossy().into_owned())
             .chain(inv.args)
             .collect())
@@ -134,14 +138,15 @@ impl FerryCore {
         )?)
     }
 
-    /// ssh argv for `op` over the master of the host's in-app SSH-over-SSM tab. It opens no new
-    /// SSM session and never prompts; without a master it just exits non-zero.
-    pub fn mux_argv(&self, id: String, op: MuxOp) -> Result<Vec<String>, FfiError> {
+    /// ssh argv for `op` over the master of the in-app SSH-over-SSM tab `tab` (the id given to
+    /// `connect_argv`). It opens no new SSM session and never prompts; without a master it just
+    /// exits non-zero.
+    pub fn mux_argv(&self, id: String, tab: String, op: MuxOp) -> Result<Vec<String>, FfiError> {
         let host = self.ec2_host(&id)?;
         let target = proxy_ssm::host_ssh(&lock(&self.store), &host)?;
         let dir = self.mux_dir().ok_or_else(|| io_err("ssh control directory"))?;
-        let control = proxy_ssm::control_path(&dir, &host.id, &target.user)
-            .ok_or_else(|| io_err("ssh control path too long"))?;
+        let control =
+            proxy_ssm::control_path(&dir, &tab).ok_or_else(|| io_err("ssh control path too long"))?;
         let args = proxy_ssm::mux_args(&control, &target.user, &host, op)?;
         Ok(std::iter::once(self.ssh()?.to_string_lossy().into_owned())
             .chain(args)

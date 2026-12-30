@@ -21,6 +21,8 @@ pub struct KeyProfileInput {
     pub name: String,
     pub access_key_id: String,
     pub secret_access_key: String,
+    /// Required for temporary keys (`ASIA…`).
+    pub session_token: Option<String>,
     pub region: Option<String>,
 }
 
@@ -37,7 +39,8 @@ fn files() -> Result<AwsFiles, FfiError> {
     AwsFiles::from_env().ok_or_else(|| io_err("home directory not found"))
 }
 
-/// The line that sets (or with `None` clears) `AWS_PROFILE` in a running shell. Profile names are
+/// The line that sets (or with `None` clears) `AWS_PROFILE` in a running shell. Setting it also
+/// clears exported access keys, which the AWS CLI and SDKs prefer over `AWS_PROFILE`. Profile names are
 /// validated (no whitespace, quotes are not allowed through `profile_name`'s rules either way), so
 /// the line is safe to type into the shell.
 pub fn profile_switch_line(profile: Option<&str>, shell: ShellFlavor) -> Result<String, FfiError> {
@@ -58,9 +61,15 @@ pub fn profile_switch_line(profile: Option<&str>, shell: ShellFlavor) -> Result<
         });
     }
     Ok(match shell {
-        ShellFlavor::Posix => format!("export AWS_PROFILE='{p}'"),
-        ShellFlavor::PowerShell => format!("$env:AWS_PROFILE = '{p}'"),
-        ShellFlavor::Cmd => format!("set AWS_PROFILE={p}"),
+        ShellFlavor::Posix => format!(
+            "unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN; export AWS_PROFILE='{p}'"
+        ),
+        ShellFlavor::PowerShell => format!(
+            "Remove-Item Env:AWS_ACCESS_KEY_ID, Env:AWS_SECRET_ACCESS_KEY, Env:AWS_SESSION_TOKEN -ErrorAction SilentlyContinue; $env:AWS_PROFILE = '{p}'"
+        ),
+        ShellFlavor::Cmd => format!(
+            "set AWS_ACCESS_KEY_ID=&set AWS_SECRET_ACCESS_KEY=&set AWS_SESSION_TOKEN=&set AWS_PROFILE={p}"
+        ),
     })
 }
 
@@ -85,6 +94,7 @@ impl FerryCore {
             name: input.name,
             access_key_id: input.access_key_id,
             secret_access_key: input.secret_access_key,
+            session_token: input.session_token,
             region: input.region,
         };
         Ok(profile_edit::create_key(&files()?, &p)?)
@@ -107,9 +117,15 @@ impl FerryCore {
     }
 
     /// Argv for an in-app terminal tab: `<ferry> connect <id> --method <m>`, or for SSH over SSM the
-    /// ssh command itself as a connection master (see `mux_argv`). Records the connect in history
-    /// like `connect` does; the CLI handles the session token itself.
-    pub fn connect_argv(&self, id: String, method: Option<ConnectMethod>) -> Result<Vec<String>, FfiError> {
+    /// ssh command itself. A `tab` id, unique per tab, makes that ssh a connection master (see
+    /// `mux_argv`). Records the connect in history like `connect` does; the CLI handles the
+    /// session token itself.
+    pub fn connect_argv(
+        &self,
+        id: String,
+        method: Option<ConnectMethod>,
+        tab: Option<String>,
+    ) -> Result<Vec<String>, FfiError> {
         validate::host_id(&id)?;
         let ec2 = self.ec2_method();
         let (method, host) = {
@@ -118,7 +134,7 @@ impl FerryCore {
             (inv.method(host, method, ec2)?, host.clone())
         };
         if method == ConnectMethod::SshOverSsm {
-            let argv = self.ssh_over_ssm_argv(&host)?;
+            let argv = self.ssh_over_ssm_argv(&host, tab.as_deref())?;
             if lock(&self.store).record_connect(&id, method).is_ok() {
                 let _ = self.reload();
             }
@@ -150,15 +166,15 @@ mod tests {
         let p = Some("prod-admin");
         assert_eq!(
             profile_switch_line(p, ShellFlavor::Posix).unwrap(),
-            "export AWS_PROFILE='prod-admin'"
+            "unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN; export AWS_PROFILE='prod-admin'"
         );
         assert_eq!(
             profile_switch_line(p, ShellFlavor::PowerShell).unwrap(),
-            "$env:AWS_PROFILE = 'prod-admin'"
+            "Remove-Item Env:AWS_ACCESS_KEY_ID, Env:AWS_SECRET_ACCESS_KEY, Env:AWS_SESSION_TOKEN -ErrorAction SilentlyContinue; $env:AWS_PROFILE = 'prod-admin'"
         );
         assert_eq!(
             profile_switch_line(p, ShellFlavor::Cmd).unwrap(),
-            "set AWS_PROFILE=prod-admin"
+            "set AWS_ACCESS_KEY_ID=&set AWS_SECRET_ACCESS_KEY=&set AWS_SESSION_TOKEN=&set AWS_PROFILE=prod-admin"
         );
         assert_eq!(
             profile_switch_line(None, ShellFlavor::Posix).unwrap(),

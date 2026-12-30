@@ -41,6 +41,10 @@ internal sealed partial class NewProfileViewModel : ObservableObject
     private string _secretAccessKey = "";
     public string SecretAccessKey { get => _secretAccessKey; set { if (SetProperty(ref _secretAccessKey, value ?? "")) Validate(); } }
 
+    private string _sessionToken = "";
+    /// Only for temporary keys (ASIA…).
+    public string SessionToken { get => _sessionToken; set { if (SetProperty(ref _sessionToken, value ?? "")) Validate(); } }
+
     private string _region = "";
     /// Optional default region.
     public string Region { get => _region; set { if (SetProperty(ref _region, value ?? "")) Validate(); } }
@@ -62,7 +66,7 @@ internal sealed partial class NewProfileViewModel : ObservableObject
         try
         {
             if (IsSso) createSso(new SsoProfileInput(Name.Trim(), StartUrl.Trim(), SsoRegion.Trim(), AccountId.Trim(), RoleName.Trim(), region));
-            else createKey(new KeyProfileInput(Name.Trim(), AccessKeyId.Trim(), SecretAccessKey.Trim(), region));
+            else createKey(new KeyProfileInput(Name.Trim(), AccessKeyId.Trim(), SecretAccessKey.Trim(), SessionToken.Trim() is { Length: > 0 } t ? t : null, region));
             return true;
         }
         catch (FfiException.Invalid e)

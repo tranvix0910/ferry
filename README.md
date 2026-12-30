@@ -79,6 +79,9 @@ Run `ferry doctor` to see which tools, profiles and paths Ferry finds.
 - Built-in terminal tabs with an AWS profile picker that switches `AWS_PROFILE` in the running shell.
 - On macOS, ports listening on an SSH-over-SSM host show up in the terminal and forward to localhost in one click, over the same SSH connection.
 
+**Files (macOS)**
+- Browse a host over SFTP, download files, and upload with a file picker or drag and drop. EC2 goes over SSM, so no open port 22 is needed. Uses the host's key or ssh-agent; password logins are not supported here yet.
+
 **Tunnels**
 - Saved port-forward presets over SSM, to the instance or a remote host such as RDS, or over `ssh -L`.
 - Bound to 127.0.0.1 only, with port-conflict checks and start on launch.
@@ -184,7 +187,9 @@ flowchart LR
     win --> ffi
     ffi --> core
     cli --> core
-    core --> plat
+    ffi --> plat
+    cli --> plat
+    plat --> core
     core -- "AWS SDK" --> aws[("EC2, SSM, SSO")]
     plat -- "spawns" --> tools["aws ssm start-session<br/>session-manager-plugin<br/>ssh"]
 ```

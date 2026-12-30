@@ -23,6 +23,7 @@ struct ProfileEditorSheet: View {
                 case .accessKey:
                     TextField("Access Key ID", text: $model.accessKeyID, prompt: Text("AKIA…"))
                     SecureField("Secret Access Key", text: $model.secretAccessKey)
+                    SecureField("Session Token", text: $model.sessionToken, prompt: Text("Only for temporary keys (ASIA…)"))
                 }
                 TextField("Default Region", text: $model.region, prompt: Text("Optional, e.g. ap-southeast-1"))
                 Section {

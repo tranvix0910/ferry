@@ -24,6 +24,8 @@ final class ProfileEditorModel {
     var roleName = ""
     var accessKeyID = ""
     var secretAccessKey = ""
+    /// Only for temporary keys (ASIA…).
+    var sessionToken = ""
     private(set) var error: String?
     private(set) var saving = false
 
@@ -58,9 +60,11 @@ final class ProfileEditorModel {
                     accountId: accountID, roleName: roleName, region: region))
             case .accessKey:
                 try await bridge.createKeyProfile(KeyProfileInput(
-                    name: name, accessKeyId: accessKeyID, secretAccessKey: secretAccessKey, region: region))
+                    name: name, accessKeyId: accessKeyID, secretAccessKey: secretAccessKey,
+                    sessionToken: filled(sessionToken) ? sessionToken : nil, region: region))
             }
             secretAccessKey = ""
+            sessionToken = ""
             error = nil
             return name.trimmingCharacters(in: .whitespaces)
         } catch {

@@ -899,6 +899,12 @@
   <data name="ProfileSecretHeader" xml:space="preserve">
     <value>Secret access key</value>
   </data>
+  <data name="ProfileTokenHeader" xml:space="preserve">
+    <value>Session token</value>
+  </data>
+  <data name="ProfileTokenPlaceholder" xml:space="preserve">
+    <value>Only for temporary keys (ASIA…)</value>
+  </data>
   <data name="ProfileDefaultRegionHeader" xml:space="preserve">
     <value>Default region</value>
   </data>

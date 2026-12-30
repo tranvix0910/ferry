@@ -41,11 +41,16 @@ struct FakeSpawner {
     procs: Mutex<HashMap<u32, String>>,
     killed_pids: Mutex<Vec<u32>>,
     next_pid: AtomicU32,
+    /// `spawn` never returns, like `StartSession` on a dead network.
+    hang: AtomicBool,
 }
 
 impl Spawner for Arc<FakeSpawner> {
     type Child = FakeChild;
     async fn spawn(&self, _p: &TunnelPreset) -> Result<Spawned<FakeChild>, Outcome> {
+        if self.hang.load(Ordering::SeqCst) {
+            std::future::pending::<()>().await;
+        }
         let script = lock(&self.scripts).pop_front().unwrap_or(Ok(Script {
             lines: vec![],
             exit: None,
@@ -224,6 +229,23 @@ fn uuid_shape() {
     assert!(crate::validate::host_id(&format!("manual:{id}")).is_ok(), "{id}");
     assert_eq!(&id[14..15], "4");
     assert_ne!(new_id(), id);
+}
+
+#[tokio::test(start_paused = true)]
+async fn stop_works_while_spawn_hangs() {
+    let fake = Arc::new(FakeSpawner::default());
+    fake.hang.store(true, Ordering::SeqCst);
+    let (sup, _) = supervisor(&fake);
+    sup.start(preset(TunnelMethod::Ssm)).unwrap();
+    tokio::task::yield_now().await; // the task is now inside `spawn`
+    sup.network_changed(); // must not end the attempt
+    tokio::task::yield_now().await;
+    assert_eq!(sup.status("t1"), TunnelStatus::Starting);
+    tokio::time::timeout(Duration::from_secs(1), sup.stop("t1"))
+        .await
+        .expect("stop must not wait for spawn");
+    assert_eq!(sup.status("t1"), TunnelStatus::Stopped);
+    assert!(lock(&fake.spawned).is_empty());
 }
 
 #[tokio::test(start_paused = true)]

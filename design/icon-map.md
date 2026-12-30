@@ -9,6 +9,7 @@ Single source of truth for `ferry_core::icons::IconKey`. Names are a starting po
 | `HostSsh` | `terminal` | `WindowConsole` |
 | `HostManual` | `desktopcomputer` | `Desktop` |
 | `Terminal` | `apple.terminal` | `WindowConsole` |
+| `Files` | `externaldrive` | `FolderOpen` |
 | `Tunnel` | `point.3.connected.trianglepath.dotted` | `PlugConnected` |
 | `TunnelUp` | `bolt.horizontal.circle.fill` | `PlugConnected` (accent) |
 | `TunnelDown` | `bolt.horizontal.circle` | `PlugDisconnected` |
