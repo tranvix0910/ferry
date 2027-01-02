@@ -30,6 +30,23 @@ enum SampleData {
                   planToken: "sample-token")
     }
 
+    /// Remote listing for the Files screen. Times are fixed, so renders do not change from run to run.
+    static func files(_ path: String, uploaded: Bool = false) -> [SftpEntry] {
+        func entry(_ name: String, _ kind: EntryKind, _ size: UInt64, _ daysAgo: Int64) -> SftpEntry {
+            SftpEntry(name: name, path: path + "/" + name, kind: kind, link: false, size: size,
+                      modifiedUnix: 1_798_621_200 - daysAgo * 86_400 - Int64(size % 30_000))
+        }
+        if path == "/var/www" {
+            return [entry("api", .dir, 0, 1), entry("shared", .dir, 0, 12), entry("static", .dir, 0, 30),
+                    entry("health.txt", .file, 64, 41), entry("nginx.conf", .file, 2_318, 41)]
+        }
+        let new = uploaded ? [entry("release-0.6.0.tar.gz", .file, 48_300_000, 0)] : []
+        return [entry("config", .dir, 0, 2), entry("logs", .dir, 0, 0), entry("public", .dir, 0, 9),
+                entry(".env.example", .file, 412, 60), entry("docker-compose.yml", .file, 1_894, 9),
+                entry("package.json", .file, 2_761, 9), entry("README.md", .file, 5_120, 60)]
+            + new + [entry("server.js", .file, 18_432, 2)]
+    }
+
     static let profiles: [AwsProfile] = [
         AwsProfile(name: "dev", kind: .sso, region: "ap-southeast-1"),
         AwsProfile(name: "prod", kind: .ssoSession, region: "us-east-1"),

@@ -1,27 +1,20 @@
 <div align="center">
 
-<img src="design/app-icon/export/ferry-256.png" alt="Ferry app icon" width="128" height="128">
+<img src="docs/media/banner.png" alt="Ferry: EC2 and SSH hosts, files and tunnels, one search away" width="100%">
 
-# Ferry
+<br><br>
 
-**Find a host, press Enter, get a shell.**
-
-A menu bar (macOS) and tray (Windows) app for EC2 instances and SSH servers:
-SSM shells, SSH, SSH over SSM and port-forward tunnels, from one search box.
+A menu bar app for macOS and a tray app for Windows that opens shells, browses files<br>
+and forwards ports on your EC2 instances and SSH servers.
 
 [![CI](https://github.com/tranvix0910/ferry/actions/workflows/ci.yml/badge.svg)](https://github.com/tranvix0910/ferry/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/tranvix0910/ferry?label=release)](https://github.com/tranvix0910/ferry/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Platforms](https://img.shields.io/badge/platforms-macOS%2026%2B%20%7C%20Windows%2011-lightgrey)
 
-[Install](#install) · [Features](#features) · [Screenshots](#screenshots) · [CLI](#command-line) · [Building](#building) · [Architecture](#architecture)
+[Install](#install) · [Features](#features) · [Screenshots](#screenshots) · [CLI](#command-line) · [Architecture](#architecture) · [Building](#building)
 
-<br>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/main-window-inspector-dark.png">
-  <img src="docs/screenshots/main-window-inspector-light.png" alt="Ferry main window: sidebar with sources and groups, host table with SSM status, and the inspector for an EC2 instance" width="900">
-</picture>
+<img src="docs/media/overview.gif" alt="Ferry on macOS: browsing hosts and groups, searching for a host, uploading a file over SFTP and starting a tunnel" width="900">
 
 </div>
 
@@ -54,7 +47,7 @@ Get the latest build from [Releases](https://github.com/tranvix0910/ferry/releas
 | Windows 11 22H2+ x64 | `Ferry-win-x64-Setup.exe` | Or `Ferry-win-x64-Portable.zip` |
 | Windows 11 22H2+ Arm64 | `Ferry-win-arm64-Setup.exe` | Or `Ferry-win-arm64-Portable.zip` |
 
-Both apps update themselves from GitHub Releases (Sparkle on macOS, Velopack on Windows). Until signing is set up, Gatekeeper blocks the macOS app (right-click > Open) and SmartScreen warns on Windows.
+The Windows app updates itself from GitHub Releases. On macOS, update with `brew upgrade` or download the new `.dmg`; in-app updates are not enabled in release builds yet. Builds are not signed by Apple or Microsoft yet, so Gatekeeper blocks the macOS app until you run the `xattr` command above, and SmartScreen warns on Windows.
 
 ### Requirements
 
@@ -68,46 +61,63 @@ Run `ferry doctor` to see which tools, profiles and paths Ferry finds.
 
 ## Features
 
-<table>
-<tr>
-<td width="50%" valign="top">
+### Find a host and connect
 
-**Connect**
-- SSH over SSM by default for EC2 (`ssh` with `ferry proxy-ssm` as ProxyCommand, no open port 22), with the SSH user and key or password set per instance. SSM shell and plain SSH are in Connect With.
+Press Option-Space on macOS or Ctrl+Alt+Space on Windows, type a few letters, press Enter.
+
+<img src="docs/media/search.gif" alt="Quick Search narrowing the host list while typing" width="800">
+
+- Searches names, instance IDs, IPs and tags across every AWS profile and region, `~/.ssh/config`, and hosts you add by hand. Favorites and recent hosts rank first.
+- EC2 uses SSH over SSM by default, so port 22 stays closed. The SSH user and key or password are set per instance. SSM shell and plain SSH are in Connect With.
 - Opens in Terminal, iTerm2, Ghostty or WezTerm on macOS, and Windows Terminal or a console window on Windows.
-- Quick Search from anywhere: Option-Space on macOS, Ctrl+Alt+Space on Windows.
-- Built-in terminal tabs with an AWS profile picker that switches `AWS_PROFILE` in the running shell.
-- On macOS, ports listening on an SSH-over-SSM host show up in the terminal and forward to localhost in one click, over the same SSH connection.
+- Or stay in the app: terminal tabs with an AWS profile picker. On macOS they also list ports listening on the host and forward them to localhost in one click.
 
-**Files (macOS)**
-- Browse a host over SFTP, download files, and upload with a file picker or drag and drop. EC2 goes over SSM, so no open port 22 is needed. Uses the host's key or ssh-agent; password logins are not supported here yet.
+### Browse and transfer files
 
-**Tunnels**
-- Saved port-forward presets over SSM, to the instance or a remote host such as RDS, or over `ssh -L`.
-- Bound to 127.0.0.1 only, with port-conflict checks and start on launch.
-- Reconnect with backoff after sleep, network changes and SSM idle timeouts.
+On macOS, open a host in Files to browse it over SFTP, download, and upload with a file picker or drag and drop.
 
-</td>
-<td width="50%" valign="top">
+<img src="docs/media/files.gif" alt="Files: opening a folder on a host and uploading an archive with a progress bar" width="800">
 
-**Organize**
-- Inventory from every AWS profile and region, `~/.ssh/config`, and hosts you add by hand.
-- Favorites (Cmd-D / Ctrl+D), groups by drag and drop, and Recent from your connect history.
-- Search matches names, instance IDs, IPs and tags, with favorites and recent hosts ranked first.
+- EC2 goes over SSM here too, with the host's own SSH settings.
+- Asks before it replaces a file on the host. A cancelled download leaves your local file as it was.
+- Needs a key file or ssh-agent; password logins are not supported in Files yet.
 
-**AWS**
-- Native SSO sign-in (device flow) that writes the same token cache as the AWS CLI.
-- Create SSO or access-key profiles and delete profiles in the app; `~/.aws` files are backed up first.
-- Start, Stop and Reboot with a two-step confirmation. Hosts tagged as production require typing the name. Read-only mode turns the actions off.
-- Open in AWS Console, settings export and import, and notifications for tunnel failures and SSO expiry.
+### Keep tunnels up
 
-</td>
-</tr>
-</table>
+Save a port forward once, then switch it on from the menu bar.
+
+<img src="docs/media/tunnels.gif" alt="Tunnels: starting a database tunnel while another one reconnects" width="800">
+
+- Forwards over SSM to the instance or to a remote host such as RDS, or over `ssh -L`.
+- Reconnects with backoff after sleep, network changes and SSM idle timeouts.
+- Listens on 127.0.0.1 only, with port-conflict checks and start on launch.
+
+### Change production on purpose
+
+Start, stop and reboot instances with a two-step confirmation. Hosts tagged as production require typing the name.
+
+<img src="docs/media/power.gif" alt="Stop confirmation: the Stop button turns on only when the full host name is typed" width="800">
+
+- Read-only mode turns power actions off completely.
+
+### And the rest
+
+- **Organize:** favorites, groups by drag and drop, and Recent from your connect history.
+- **AWS sign-in:** native SSO (device flow) that writes the same token cache as the AWS CLI. Create SSO or access-key profiles, including temporary keys with a session token; `~/.aws` files are backed up first.
+- **Handy:** open an instance in the AWS Console, export and import settings, and get notified when a tunnel fails or SSO expires.
 
 ## Screenshots
 
-Screenshots follow your GitHub theme (light or dark). They are rendered from sample data, so glass controls show a material stand-in for live Liquid Glass.
+The images and GIFs on this page are rendered by the macOS app itself from sample data. Glass controls show a flat stand-in, because offscreen renders cannot draw live Liquid Glass.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/main-window-inspector-dark.png">
+  <img src="docs/screenshots/main-window-inspector-light.png" alt="Ferry main window: sidebar with sources and groups, host table with SSM status, and the inspector for an EC2 instance">
+</picture>
+
+<details>
+<summary><b>More screenshots</b></summary>
+<br>
 
 <table>
 <tr>
@@ -145,6 +155,8 @@ Screenshots follow your GitHub theme (light or dark). They are rendered from sam
 <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/settings-aws-dark.png"><img src="docs/screenshots/settings-aws-light.png" alt="AWS settings with profiles and regions"></picture></td>
 </tr>
 </table>
+
+</details>
 
 ## Command line
 
@@ -200,7 +212,7 @@ flowchart LR
 | [`crates/ferry-platform`](crates/ferry-platform) | OS layer: process supervision, terminal launchers, port owner lookup |
 | [`crates/ferry-ffi`](crates/ferry-ffi) | UniFFI bindings for Swift and C# |
 | [`crates/ferry-cli`](crates/ferry-cli) | The `ferry` command |
-| [`apps/macos`](apps/macos) | SwiftUI app, Sparkle updates |
+| [`apps/macos`](apps/macos) | SwiftUI app |
 | [`apps/windows`](apps/windows) | WinUI 3 app, Velopack installer |
 
 The design and its decisions are in [docs/PLAN.md](docs/PLAN.md).
@@ -240,7 +252,7 @@ Set `FERRY_DATA_DIR` to an absolute path to keep test runs away from your real d
 
 ## Status
 
-Ferry is alpha (v0.5). The macOS app and the CLI have been used against real AWS accounts: inventory across profiles, SSM shells in Terminal, iTerm2 and Ghostty, SSM tunnels and SSH over SSM. The Windows installer builds in CI and starts on Windows 11, but most Windows features still need a check on real hardware. Native SSO sign-in and EC2 power actions are tested against mocks only. Open work is tracked in [milestones](https://github.com/tranvix0910/ferry/milestones) and [issues](https://github.com/tranvix0910/ferry/issues).
+Ferry is alpha (v0.6). The macOS app and the CLI have been used against real AWS accounts: inventory across profiles, SSM shells in Terminal, iTerm2 and Ghostty, SSM tunnels and SSH over SSM. Files is new in v0.6 and has been tested over plain SSH, not yet over SSM. The Windows installer builds in CI and starts on Windows 11, but most Windows features still need a check on real hardware. Native SSO sign-in and EC2 power actions are tested against mocks only. Open work is tracked in [milestones](https://github.com/tranvix0910/ferry/milestones) and [issues](https://github.com/tranvix0910/ferry/issues).
 
 ## Contributing
 

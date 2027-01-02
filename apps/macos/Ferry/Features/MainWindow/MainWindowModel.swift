@@ -50,10 +50,10 @@ final class MainWindowModel {
     private(set) var profiles: [String] = []
     private var generation = 0
 
-    init(panel: PanelModel, bridge: CoreBridge? = .shared) {
+    init(panel: PanelModel, bridge: CoreBridge? = .shared, files: FilesModel? = nil) {
         self.panel = panel
         self.bridge = bridge
-        files = FilesModel(bridge: bridge)
+        self.files = files ?? FilesModel(bridge: bridge)
     }
 
     /// Hosts for the selected sidebar row and query, sorted by the table's sort order.
@@ -241,9 +241,11 @@ extension HostSummary {
 #if DEBUG
 extension MainWindowModel {
     /// Preview and screenshot model: sample data, no core.
-    static func sample(sidebar: SidebarItem = .all, inspector: Bool = false) -> MainWindowModel {
+    static func sample(sidebar: SidebarItem = .all, inspector: Bool = false, files: FilesModel? = nil,
+                       tunnels: [TunnelView] = []) -> MainWindowModel {
         let panel = PanelModel.sample(ssoExpired: true)
-        let m = MainWindowModel(panel: panel, bridge: nil)
+        panel.tunnels.replace(with: tunnels)
+        let m = MainWindowModel(panel: panel, bridge: nil, files: files)
         m.all = SampleData.hosts
         m.found = SampleData.hosts
         m.recent = Array(SampleData.hosts.prefix(2))
