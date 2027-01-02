@@ -219,3 +219,25 @@ extension SftpEntry: Identifiable {
         }
     }
 }
+
+#if DEBUG
+extension FilesModel {
+    /// Preview and screenshot model: sample data, no core. `uploading` is the progress of a sample upload.
+    static func sample(path: String = "/var/www/api", selected: String? = nil, uploaded: Bool = false,
+                       uploading: Double? = nil) -> FilesModel {
+        let m = FilesModel(bridge: nil)
+        m.host = SampleData.hosts[0]
+        m.connected = true
+        m.path = path
+        m.entries = SampleData.files(path, uploaded: uploaded)
+        m.selection = selected.map { path + "/" + $0 }
+        if let uploading {
+            var transfer = Transfer(name: "release-0.6.0.tar.gz", isUpload: true)
+            transfer.total = 48_300_000
+            transfer.done = UInt64(48_300_000 * uploading)
+            m.transfer = transfer
+        }
+        return m
+    }
+}
+#endif

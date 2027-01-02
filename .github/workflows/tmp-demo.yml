@@ -1,0 +1,38 @@
+name: Demo frames (temporary)
+on:
+  push:
+    branches: [claude/hopeful-rubin-jp0lse]
+permissions:
+  contents: read
+concurrency:
+  group: demo-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  CARGO_PROFILE_RELEASE_LTO: "false"
+  CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+  FERRY_HOST_ONLY: "1"
+jobs:
+  render:
+    runs-on: macos-26
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: scripts/build-apple.sh
+      - run: xcodebuild -project apps/macos/Ferry.xcodeproj -scheme Ferry -configuration Debug -derivedDataPath build/dd -skipPackagePluginValidation ONLY_ACTIVE_ARCH=YES build
+        env:
+          FERRY_SKIP_RUST: "1"
+      - name: Render
+        timeout-minutes: 8
+        run: |
+          export FERRY_DATA_DIR="$RUNNER_TEMP/data"; mkdir -p "$FERRY_DATA_DIR" out/demo out/screenshots
+          app=build/dd/Build/Products/Debug/Ferry.app/Contents/MacOS/Ferry
+          "$app" --render-demo "$PWD/out/demo"
+          "$app" --render-screenshots "$PWD/out/screenshots"
+          ls -la out/demo out/screenshots
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: frames
+          path: out
