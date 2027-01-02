@@ -8,11 +8,12 @@ concurrency:
   group: demo-${{ github.ref }}
   cancel-in-progress: true
 env:
+  CARGO_TERM_COLOR: always
   CARGO_PROFILE_RELEASE_LTO: "false"
   CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
-  FERRY_HOST_ONLY: "1"
+  RUSTFLAGS: -D warnings
 jobs:
-  render:
+  macos-app:
     strategy:
       fail-fast: false
       matrix:
@@ -22,7 +23,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin, x86_64-apple-darwin
       - uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
       - run: scripts/build-apple.sh
       - run: xcodebuild -project apps/macos/Ferry.xcodeproj -scheme Ferry -configuration Debug -derivedDataPath build/dd -skipPackagePluginValidation ONLY_ACTIVE_ARCH=YES build
         env:
