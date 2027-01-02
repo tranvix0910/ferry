@@ -41,6 +41,13 @@ cd apps/macos && xcodegen
 Ferry.app/Contents/MacOS/Ferry --render-screenshots docs/screenshots
 ```
 
+The README banner and GIFs in `docs/media/` come from the same renderer:
+
+```sh
+Ferry.app/Contents/MacOS/Ferry --render-demo /tmp/frames
+scripts/demo-media.py /tmp/frames
+```
+
 Offscreen windows cannot composite Liquid Glass, so these renders draw a material stand-in for glass controls.
 
 ## Icons
